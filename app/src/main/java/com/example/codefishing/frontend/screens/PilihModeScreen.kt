@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +63,7 @@ import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.core.nav.Screen
 import com.example.codefishing.frontend.components.Gambar
+import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.pemula.MODE_BELAJAR
 import com.example.codefishing.pemula.MODE_EXPERT
 import com.example.codefishing.ui.theme.LocalWarna
@@ -76,6 +78,12 @@ fun PilihModeScreen(nav: AppNavigator, padding: PaddingValues) {
     val c = LocalContainer.current
     val warna = LocalWarna.current
     val scope = rememberCoroutineScope()
+    val statistik by c.game.observeStatistik().collectAsState(null)
+    val sandboxTerbuka = AksesSandbox.terbuka(
+        pengalaman = c.progress.pengalamanPython,
+        selesai = statistik?.stage_selesai ?: 0,
+        dibukaManual = c.progress.sandboxDibukaManual,
+    )
     var tampil by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { tampil = true }
 
@@ -157,18 +165,37 @@ fun PilihModeScreen(nav: AppNavigator, padding: PaddingValues) {
                 Masuk(tampil, 90) {
                     KartuMode(
                         judul = t("Sandbox"),
-                        tag = t("Expert"),
-                        fakta = t("6 misi · mode bebas"),
-                        ikon = if (warna.gelap) Art.ikon_mode_expert else Art.ikon_mode_expert_terang,
+                        tag = if (sandboxTerbuka) t("Expert") else t("Terkunci"),
+                        fakta = if (sandboxTerbuka) {
+                            t("6 misi · mode bebas")
+                        } else {
+                            t(
+                                "Selesai {} dari {} stage belajar",
+                                (statistik?.stage_selesai ?: 0).coerceAtMost(AksesSandbox.SYARAT_STAGE),
+                                AksesSandbox.SYARAT_STAGE,
+                            )
+                        },
+                        ikon = when {
+                            !sandboxTerbuka -> Art.node_terkunci
+                            warna.gelap -> Art.ikon_mode_expert
+                            else -> Art.ikon_mode_expert_terang
+                        },
                         aksen = MaterialTheme.colorScheme.tertiary,
                         onAksen = MaterialTheme.colorScheme.onTertiary,
                         tinggi = tinggiKartu,
-                        onClickLabel = t("Pilih mode Sandbox"),
+                        aksi = if (sandboxTerbuka) "Play" else t("Buka"),
+                        onClickLabel = if (sandboxTerbuka) t("Pilih mode Sandbox") else t("Lihat syarat Mode Sandbox"),
                         onClick = {
                             c.audio.play(Sfx.Klik)
-                            scope.launch {
-                                c.game.masukMode(MODE_EXPERT)
+                            // Saat terkunci, mode terakhir tidak diubah; layar Sandbox menampilkan
+                            // gerbang syarat dan menawarkan jalan pintas ke Mode Belajar.
+                            if (!sandboxTerbuka) {
                                 nav.go(Screen.Sandbox)
+                            } else {
+                                scope.launch {
+                                    c.game.masukMode(MODE_EXPERT)
+                                    nav.go(Screen.Sandbox)
+                                }
                             }
                         },
                         latar = { PanelSandbox(warna.gelap, MaterialTheme.colorScheme.tertiary) },
@@ -256,6 +283,7 @@ private fun KartuMode(
     onClickLabel: String,
     onClick: () -> Unit,
     latar: @Composable BoxScope.() -> Unit,
+    aksi: String = "Play",
 ) {
     val warna = LocalWarna.current
     val interaksi = remember { MutableInteractionSource() }
@@ -366,7 +394,7 @@ private fun KartuMode(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    "Play",
+                    aksi,
                     color = onAksen,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,

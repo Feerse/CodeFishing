@@ -2,6 +2,7 @@ package com.example.codefishing.core.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.codefishing.pemula.PengalamanPython
 
 /**
  * Penyimpanan progres offline (SharedPreferences) untuk tahap kerangka.
@@ -14,6 +15,24 @@ class ProgressRepository(context: Context) {
     var onboardingSeen: Boolean
         get() = sp.getBoolean("onboarding_seen", false)
         set(v) = sp.edit().putBoolean("onboarding_seen", v).apply()
+
+    /**
+     * Jawaban pemain saat pengenalan: baru belajar Python atau sudah paham.
+     * Null berarti pertanyaan belum pernah dijawab (mis. pemasangan versi lama).
+     */
+    var pengalamanPython: PengalamanPython?
+        get() = PengalamanPython.dari(sp.getString("pengalaman_python", null))
+        set(v) = sp.edit().putString("pengalaman_python", v?.nilai).apply()
+
+    /** Pemain membuka Mode Sandbox sendiri dari layar gerbang (tanpa menunggu 5 stage). */
+    var sandboxDibukaManual: Boolean
+        get() = sp.getBoolean("sandbox_dibuka_manual", false)
+        set(v) = sp.edit().putBoolean("sandbox_dibuka_manual", v).apply()
+
+    /** Banner "Mode Sandbox terbuka!" sudah pernah ditampilkan, jadi tidak muncul lagi. */
+    var sandboxDiumumkan: Boolean
+        get() = sp.getBoolean("sandbox_diumumkan", false)
+        set(v) = sp.edit().putBoolean("sandbox_diumumkan", v).apply()
 
     var sfxOn: Boolean
         get() = sp.getBoolean("sfx_on", true)
@@ -71,14 +90,20 @@ class ProgressRepository(context: Context) {
         if (bintang > misiBintang(id)) sp.edit().putInt("misi_bintang_$id", bintang).apply()
     }
 
-    /** Hapus semua progres. Pengaturan suara dan status pengenalan ikut dijaga. */
+    /** Hapus semua progres. Pengaturan suara, status pengenalan, dan jawaban pengalaman dijaga. */
     fun resetProgres() {
         val sfx = sfxOn
         val music = musicOn
         val seen = onboardingSeen
+        val pengalaman = pengalamanPython
+        val sandboxManual = sandboxDibukaManual
         sp.edit().clear().apply()
         sfxOn = sfx
         musicOn = music
         onboardingSeen = seen
+        // Jawaban "sudah bisa Python" tetap dihormati setelah reset; pengumuman unlock dibuat ulang
+        // supaya perayaan "Sandbox terbuka" bisa muncul lagi pada permainan berikutnya.
+        pengalamanPython = pengalaman
+        sandboxDibukaManual = sandboxManual
     }
 }

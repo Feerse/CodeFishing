@@ -310,6 +310,8 @@ internal object KamusInggris {
 
         // Transisi berlayar
         "BERLAYAR MENUJU" to "SAILING TO",
+        "MENUJU STAGE BERIKUTNYA" to "SAILING TO THE NEXT STAGE",
+        "Siapkan kailmu, petualangan baru menanti…" to "Get your rod ready, a new adventure awaits…",
         "Menembus perairan dingin…" to "Crossing into cold waters…",
         "Kembali ke perairan hangat…" to "Back to warmer waters…",
         "Berlayar menuju {}" to "Sailing to {}",
@@ -393,6 +395,12 @@ internal object KamusInggris {
         "Semua program berjalan offline di perangkat. Tidak ada koneksi internet." to
             "All programs run offline on the device. No internet connection needed.",
         "Daftar" to "List",
+        "Info" to "Info",
+        "Lihat hasil" to "View result",
+        "Buka panduan lengkap" to "Open full guide",
+        "Butuh referensi perintah dan sintaks? Buka panduan lengkap." to
+            "Need the command and syntax reference? Open the full guide.",
+        "Tick {} · Tangkap {} · Sampah {}" to "Ticks {} · Catch {} · Trash {}",
         "Lanjut ke misi berikutnya" to "Continue to the next mission",
         "Semua misi selesai" to "All missions complete",
         "Kembali ke Daftar" to "Back to List",
@@ -528,6 +536,44 @@ internal object KamusInggris {
         "Menyiapkan album ikan..." to "Preparing the fish album...",
         "Menyiapkan halaman utama..." to "Preparing the home screen...",
         "Menyiapkan data permainan..." to "Preparing game data...",
+
+        // Gerbang Mode Sandbox dan pertanyaan pengalaman Python
+        "Mode Sandbox" to "Sandbox Mode",
+        "Mode Sandbox masih terkunci" to "Sandbox Mode is still locked",
+        "Selesaikan {} stage belajar dulu supaya kamu sudah mengenal variabel, tipe data, dan operator sebelum menulis program sendiri." to
+            "Finish {} Learn stages first so you know variables, data types, and operators before writing your own programs.",
+        "Kurang {} stage lagi." to "{} more stages to go.",
+        "Syarat sudah terpenuhi." to "Requirement met.",
+        "Ke Mode Belajar" to "Go to Learn Mode",
+        "Saya sudah bisa Python" to "I already know Python",
+        "Membuka Sandbox lebih awal tetap bisa dilakukan kapan saja." to
+            "You can still open Sandbox early at any time.",
+        "Buka Mode Sandbox?" to "Open Sandbox Mode?",
+        "Mode Sandbox membebaskanmu menulis program Python sendiri. Pastikan kamu sudah paham variabel dan tipe data agar tidak bingung." to
+            "Sandbox Mode lets you write your own Python programs. Make sure you understand variables and data types first.",
+        "Ya, buka" to "Yes, open",
+        "Selesai {} dari {} stage belajar" to "{} of {} Learn stages completed",
+        "Lihat syarat Mode Sandbox" to "View Sandbox Mode requirements",
+        "Mode Sandbox terbuka!" to "Sandbox Mode unlocked!",
+        "Kamu sudah menyelesaikan {} stage belajar. Sekarang kamu bisa menulis program Python sendiri di tab Expert." to
+            "You finished {} Learn stages. Now you can write your own Python programs in the Expert tab.",
+        "Coba Sandbox" to "Try Sandbox",
+        "Jawaban ini menentukan kapan Mode Sandbox terbuka." to
+            "This answer decides when Sandbox Mode opens.",
+        "Baru belajar" to "Just learning",
+        "Sudah bisa" to "Already know",
+        "Sandbox terbuka. Kamu bisa langsung menulis program." to
+            "Sandbox is open. You can start writing programs right away.",
+        "Terkunci · {} dari {} stage belajar selesai." to
+            "Locked · {} of {} Learn stages completed.",
+        "Apakah kamu baru belajar Python?" to "Are you new to Python?",
+        "Jawabanmu menentukan kapan Mode Sandbox terbuka. Bisa diubah nanti di Pengaturan." to
+            "Your answer decides when Sandbox Mode opens. You can change it later in Settings.",
+        "Aku baru di Python" to "I'm new to Python",
+        "Mulai dari dasar: Sandbox terbuka setelah {} stage kuis." to
+            "Start from the basics: Sandbox opens after {} quiz stages.",
+        "Aku sudah bisa Python" to "I already know Python",
+        "Mode Sandbox langsung terbuka untukmu." to "Sandbox Mode opens right away for you.",
 
         // Sisa label kecil
         "Umpan" to "Bait",

@@ -18,6 +18,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
@@ -46,10 +48,17 @@ import com.example.codefishing.frontend.components.Memuat
 import com.example.codefishing.frontend.components.TombolSekunder
 import com.example.codefishing.frontend.components.TombolUtama
 import com.example.codefishing.frontend.components.gambarIkan
+import com.example.codefishing.frontend.peta.AturanBerlayarStage
+import com.example.codefishing.frontend.peta.PermintaanBerlayar
+import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.ui.theme.LocalWarna
 
 @Composable
-fun HasilStageScreen(nav: AppNavigator, padding: PaddingValues) {
+fun HasilStageScreen(
+    nav: AppNavigator,
+    padding: PaddingValues,
+    onBerlayar: (PermintaanBerlayar) -> Unit,
+) {
     val c = LocalContainer.current
     val warna = LocalWarna.current
     val stageId = nav.current.stage.takeIf { it > 0 } ?: 1
@@ -62,6 +71,20 @@ fun HasilStageScreen(nav: AppNavigator, padding: PaddingValues) {
     if (stage == null) {
         Memuat(padding)
         return
+    }
+
+    val statistik by c.game.observeStatistik().collectAsState(null)
+    val sandboxTerbuka = AksesSandbox.terbuka(
+        pengalaman = c.progress.pengalamanPython,
+        selesai = statistik?.stage_selesai ?: 0,
+        dibukaManual = c.progress.sandboxDibukaManual,
+    )
+    // Banner hanya sekali per pemasangan: setelah ditampilkan, status disimpan agar tidak
+    // menghalangi hasil stage berikutnya.
+    val tampilkanBukaSandbox =
+        hasil?.lulus == true && sandboxTerbuka && !c.progress.sandboxDiumumkan
+    LaunchedEffect(tampilkanBukaSandbox) {
+        if (tampilkanBukaSandbox) c.progress.sandboxDiumumkan = true
     }
 
     Box(
@@ -100,6 +123,37 @@ fun HasilStageScreen(nav: AppNavigator, padding: PaddingValues) {
                 textAlign = TextAlign.Center,
             )
             Text(stage.nama, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+
+            if (tampilkanBukaSandbox) {
+                Kartu(
+                    Modifier.fillMaxWidth(),
+                    warna = warna.kartuLembut,
+                    warnaGaris = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            t("Mode Sandbox terbuka!"),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.tertiary,
+                        )
+                        Text(
+                            t(
+                                "Kamu sudah menyelesaikan {} stage belajar. Sekarang kamu bisa menulis program Python sendiri di tab Expert.",
+                                AksesSandbox.SYARAT_STAGE,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TombolSekunder(
+                            t("Coba Sandbox"),
+                            onClick = {
+                                c.audio.play(Sfx.Klik)
+                                nav.resetTo(Screen.Sandbox)
+                            },
+                        )
+                    }
+                }
+            }
 
             if (hasil != null) {
                 Bintang(
@@ -204,7 +258,21 @@ fun HasilStageScreen(nav: AppNavigator, padding: PaddingValues) {
                     teks = t(if (hasil.stageBerikutBoss) "Menuju Boss" else "Stage Berikutnya"),
                     onClick = {
                         c.audio.play(Sfx.KlikUtama)
-                        nav.replace(if (hasil.stageBerikutBoss) Screen.Boss else Screen.Materi, hasil.stageBerikut)
+                        val tujuan = AturanBerlayarStage.tujuan(
+                            dariNomor = hasil.stage.nomor,
+                            keNomor = hasil.stageBerikut,
+                            keNama = hasil.stageBerikutData?.nama,
+                            keBoss = hasil.stageBerikutBoss,
+                        )
+                        if (tujuan != null) {
+                            onBerlayar(tujuan)
+                        } else {
+                            // Cadangan bila data stage tujuan tidak tersedia (mis. hasil lama).
+                            nav.replace(
+                                if (hasil.stageBerikutBoss) Screen.Boss else Screen.Materi,
+                                hasil.stageBerikut,
+                            )
+                        }
                     },
                 )
             } else if (hasil != null && !hasil.lulus) {

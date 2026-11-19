@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -171,6 +172,13 @@ fun PapanMisi(
     /** Warna aksen misi: dipakai judul papan dan bingkai petak laut. */
     aksen: Color = Color.Transparent,
     onSelesaiAnimasi: () -> Unit = {},
+    /**
+     * Batas tinggi petak (termasuk bingkai). Dipakai layar Sandbox supaya papan selalu muat
+     * di sisa layar, berapa pun ukuran gridnya.
+     */
+    batasTinggi: Dp = 320.dp,
+    /** Versi rapat: legenda dan pesan panjang disembunyikan, petak menyesuaikan anggaran tinggi. */
+    ringkas: Boolean = false,
 ) {
     val c = LocalContainer.current
     val haptik = LocalHapticFeedback.current
@@ -411,7 +419,7 @@ fun PapanMisi(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(170.dp)
+                    .height(batasTinggi.coerceAtLeast(60.dp))
                     .background(warna.kodeLatar, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center,
             ) {
@@ -439,35 +447,38 @@ fun PapanMisi(
                 petaIkan = petaIkan,
                 error = hasil != null && !hasil.hasil.berhasil,
                 aksen = aksen,
+                batasTinggi = batasTinggi,
             )
         }
 
-        Text(
-            when {
-                memuat -> t("Menyiapkan petak laut...")
-                hasil == null -> t("Kapal mulai di (0, 0). Baris bawah = start.")
-                memutar -> t("Memutar simulasi program... tekan Lewati untuk langsung ke hasil.")
-                else -> t(
-                    "Kapal berakhir di ({}, {}) · {} ikan tersisa.",
-                    hasil.dunia.x,
-                    hasil.dunia.y,
-                    sisaIkan,
-                )
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            t("Bingkai oranye = kapal · Petak berisi ikan = tangkapan · Sepatu bot = sampah"),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-        )
-        if (terbuka.size < misi.grid * misi.grid) {
+        if (!ringkas) {
             Text(
-                t("Tanda ? = petak belum diperiksa. Pakai lihat() untuk membukanya, gratis tanpa tick."),
+                when {
+                    memuat -> t("Menyiapkan petak laut...")
+                    hasil == null -> t("Kapal mulai di (0, 0). Baris bawah = start.")
+                    memutar -> t("Memutar simulasi program... tekan Lewati untuk langsung ke hasil.")
+                    else -> t(
+                        "Kapal berakhir di ({}, {}) · {} ikan tersisa.",
+                        hasil.dunia.x,
+                        hasil.dunia.y,
+                        sisaIkan,
+                    )
+                },
                 style = MaterialTheme.typography.labelSmall,
-                color = warna.peringatanTeks.copy(alpha = 0.9f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text(
+                t("Bingkai oranye = kapal · Petak berisi ikan = tangkapan · Sepatu bot = sampah"),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+            )
+            if (terbuka.size < misi.grid * misi.grid) {
+                Text(
+                    t("Tanda ? = petak belum diperiksa. Pakai lihat() untuk membukanya, gratis tanpa tick."),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = warna.peringatanTeks.copy(alpha = 0.9f),
+                )
+            }
         }
 
         if (memutar) {
@@ -487,15 +498,17 @@ fun PapanMisi(
         }
 
         if (hasil != null && !memutar) {
-            Text(
-                hasil.hasil.pesanError ?: hasil.evaluasi.alasan,
-                style = MaterialTheme.typography.bodySmall,
-                color = when {
-                    !hasil.hasil.berhasil -> warna.bahayaTeks
-                    hasil.evaluasi.sukses -> warna.suksesTeks
-                    else -> warna.peringatanTeks
-                },
-            )
+            if (!ringkas) {
+                Text(
+                    hasil.hasil.pesanError ?: hasil.evaluasi.alasan,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = when {
+                        !hasil.hasil.berhasil -> warna.bahayaTeks
+                        hasil.evaluasi.sukses -> warna.suksesTeks
+                        else -> warna.peringatanTeks
+                    },
+                )
+            }
         }
     }
 }
@@ -532,6 +545,7 @@ private fun PapanGrid(
     petaIkan: Map<String, IkanEntity>,
     error: Boolean,
     aksen: Color = Color.Transparent,
+    batasTinggi: Dp = 320.dp,
 ) {
     val warna = LocalWarna.current
     val density = LocalDensity.current
@@ -560,7 +574,11 @@ private fun PapanGrid(
             .padding(8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val sel = ((maxWidth - gap * (ukuran - 1).toFloat()) / ukuran.toFloat()).coerceIn(30.dp, 54.dp)
+        val selLebar =
+            (maxWidth - gap * (ukuran - 1).toFloat()) / ukuran.toFloat()
+        val selTinggi =
+            (batasTinggi - 16.dp - gap * (ukuran - 1).toFloat()) / ukuran.toFloat()
+        val sel = minOf(selLebar, selTinggi).coerceIn(10.dp, 54.dp)
         val board = sel * ukuran.toFloat() + gap * (ukuran - 1).toFloat()
         val selPx = with(density) { sel.toPx() }
         val gapPx = with(density) { gap.toPx() }

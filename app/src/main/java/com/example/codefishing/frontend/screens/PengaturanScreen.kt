@@ -45,10 +45,13 @@ import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.core.nav.Screen
 import com.example.codefishing.expert.SandboxContent
+import com.example.codefishing.frontend.components.BarProgres
 import com.example.codefishing.frontend.components.Gambar
 import com.example.codefishing.frontend.components.Kartu
 import com.example.codefishing.frontend.components.LabelNilai
 import com.example.codefishing.frontend.components.TombolSekunder
+import com.example.codefishing.pemula.AksesSandbox
+import com.example.codefishing.pemula.PengalamanPython
 import com.example.codefishing.ui.theme.LocalWarna
 import kotlinx.coroutines.launch
 
@@ -72,6 +75,7 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
     var konfirmasi by remember { mutableStateOf(false) }
     var konfirmasiBuka by remember { mutableStateOf(false) }
     var hasilBuka by remember { mutableStateOf<String?>(null) }
+    var pengalaman by remember { mutableStateOf(c.progress.pengalamanPython) }
 
     val pengaturan = tersimpan ?: PengaturanEntity()
 
@@ -104,6 +108,71 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
                     }
                 } ?: Text(t("Memuat statistik..."), style = MaterialTheme.typography.bodySmall)
             }
+        }
+
+        // Pengalaman Python menentukan gerbang Sandbox dan bisa diubah kapan saja di sini,
+        // sesuai janji pada halaman pengenalan.
+        val selesaiStage = statistik?.stage_selesai ?: 0
+        val sandboxTerbuka = AksesSandbox.terbuka(
+            pengalaman = pengalaman,
+            selesai = selesaiStage,
+            dibukaManual = c.progress.sandboxDibukaManual,
+        )
+        Text(t("Mode Sandbox"), style = MaterialTheme.typography.titleMedium)
+        Text(
+            t("Jawaban ini menentukan kapan Mode Sandbox terbuka."),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            PengalamanPython.entries.forEachIndexed { index, p ->
+                SegmentedButton(
+                    selected = pengalaman == p,
+                    onClick = {
+                        c.audio.play(Sfx.Klik)
+                        c.progress.pengalamanPython = p
+                        pengalaman = p
+                        if (p == PengalamanPython.MAHIR) {
+                            // Sudah paham Python: jangan tampilkan banner "Sandbox terbuka".
+                            c.progress.sandboxDiumumkan = true
+                        } else {
+                            // Memilih "baru belajar" mencabut pembukaan manual supaya gerbang
+                            // benar-benar berlaku lagi (kecuali syarat stage sudah terpenuhi).
+                            c.progress.sandboxDibukaManual = false
+                        }
+                    },
+                    shape = SegmentedButtonDefaults.itemShape(index, PengalamanPython.entries.size),
+                    label = {
+                        Text(
+                            t(
+                                when (p) {
+                                    PengalamanPython.BARU -> "Baru belajar"
+                                    PengalamanPython.MAHIR -> "Sudah bisa"
+                                },
+                            ),
+                        )
+                    },
+                )
+            }
+        }
+        Text(
+            if (sandboxTerbuka) {
+                t("Sandbox terbuka. Kamu bisa langsung menulis program.")
+            } else {
+                t(
+                    "Terkunci · {} dari {} stage belajar selesai.",
+                    selesaiStage.coerceAtMost(AksesSandbox.SYARAT_STAGE),
+                    AksesSandbox.SYARAT_STAGE,
+                )
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = if (sandboxTerbuka) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!sandboxTerbuka) {
+            BarProgres(
+                AksesSandbox.progres(selesaiStage),
+                warna = MaterialTheme.colorScheme.tertiary,
+            )
         }
 
         Text(t("Tampilan"), style = MaterialTheme.typography.titleMedium)

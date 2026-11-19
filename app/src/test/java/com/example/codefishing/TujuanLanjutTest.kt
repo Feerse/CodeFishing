@@ -29,6 +29,33 @@ class TujuanLanjutTest {
     }
 
     @Test
+    fun modeExpertTerkunciKembaliKeStage() {
+        val tujuan = tentukanTujuanLanjut(
+            modeTerakhir = MODE_EXPERT,
+            posisiTerakhirId = 3,
+            posisiTerakhirBoss = false,
+            stageAktifId = 3,
+            stageAktifBoss = false,
+            sandboxTerbuka = false,
+        )
+        assertEquals(JenisLanjut.Stage, tujuan.jenis)
+        assertEquals(3, tujuan.stageId)
+    }
+
+    @Test
+    fun modeExpertTerkunciTanpaPosisiKePilihMode() {
+        val tujuan = tentukanTujuanLanjut(
+            modeTerakhir = MODE_EXPERT,
+            posisiTerakhirId = null,
+            posisiTerakhirBoss = false,
+            stageAktifId = null,
+            stageAktifBoss = false,
+            sandboxTerbuka = false,
+        )
+        assertEquals(JenisLanjut.PilihMode, tujuan.jenis)
+    }
+
+    @Test
     fun posisiTerakhirMenangAtasStageAktif() {
         val tujuan = tentukanTujuanLanjut(
             modeTerakhir = MODE_BELAJAR,

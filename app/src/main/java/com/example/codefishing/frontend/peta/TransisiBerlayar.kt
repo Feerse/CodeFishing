@@ -66,6 +66,9 @@ const val DURASI_BERLAYAR_MS = 2600
  *
  * @param tujuan nama peta tujuan, mis. "Lautan Antartika".
  * @param kekanan arah kapal berlayar; true saat menuju peta berikutnya, false saat kembali.
+ * @param labelAtas judul kecil di atas nama tujuan; bisa diganti untuk konteks stage.
+ * @param keterangan teks bawah; null memakai kalimat bawaan sesuai suasana.
+ * @param durasiMs lama seluruh pelayaran; dipendekkan untuk transisi antar-stage.
  */
 @Composable
 fun TransisiBerlayar(
@@ -75,6 +78,9 @@ fun TransisiBerlayar(
     onGanti: () -> Unit,
     onSelesai: () -> Unit,
     modifier: Modifier = Modifier,
+    labelAtas: String = "BERLAYAR MENUJU",
+    keterangan: String? = null,
+    durasiMs: Int = DURASI_BERLAYAR_MS,
 ) {
     val kurangiGerak = remember { !ValueAnimator.areAnimatorsEnabled() }
     val tr = LocalTeks.current
@@ -86,9 +92,9 @@ fun TransisiBerlayar(
             progres.animateTo(1f, tween(220, easing = LinearEasing))
             onSelesai()
         } else {
-            progres.animateTo(0.5f, tween(DURASI_BERLAYAR_MS / 2, easing = LinearEasing))
+            progres.animateTo(0.5f, tween(durasiMs / 2, easing = LinearEasing))
             onGanti()
-            progres.animateTo(1f, tween(DURASI_BERLAYAR_MS / 2, easing = LinearEasing))
+            progres.animateTo(1f, tween(durasiMs / 2, easing = LinearEasing))
             onSelesai()
         }
     }
@@ -143,7 +149,7 @@ fun TransisiBerlayar(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                t("BERLAYAR MENUJU"),
+                t(labelAtas),
                 color = pal.teks.copy(alpha = 0.85f),
                 style = MaterialTheme.typography.labelMedium,
                 letterSpacing = 3.sp,
@@ -173,7 +179,7 @@ fun TransisiBerlayar(
                 )
             }
             Text(
-                t(if (suasana == SuasanaLaut.ES) "Menembus perairan dingin…" else "Kembali ke perairan hangat…"),
+                t(keterangan ?: if (suasana == SuasanaLaut.ES) "Menembus perairan dingin…" else "Kembali ke perairan hangat…"),
                 color = pal.teks.copy(alpha = 0.85f),
                 style = MaterialTheme.typography.bodySmall,
             )

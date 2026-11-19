@@ -74,6 +74,8 @@ data class HasilStageData(
     val stageBerikut: Int?,
     /** Stage berikutnya adalah boss, sehingga layar hasil membuka layar Boss. */
     val stageBerikutBoss: Boolean,
+    /** Data stage tujuan; dipakai animasi berlayar untuk nama dan nomor stage. */
+    val stageBerikutData: StageEntity? = null,
     val umpanBerkurang: Boolean,
     /** Ikan tanpa stage yang ikut tertangkap pada stage ini (0 atau 1 ekor). */
     val sampingan: List<TangkapanData> = emptyList(),
@@ -428,6 +430,7 @@ class GameRepository(
             naikTier = naikTier,
             stageBerikut = stageBerikut?.nomor,
             stageBerikutBoss = stageBerikut?.tipe == "boss",
+            stageBerikutData = stageBerikut,
             umpanBerkurang = umpanBerkurang,
             sampingan = sampingan,
         )

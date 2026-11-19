@@ -48,6 +48,7 @@ import com.example.codefishing.frontend.components.TombolSekunder
 import com.example.codefishing.frontend.components.TombolUtama
 import com.example.codefishing.frontend.components.gambarIkan
 import com.example.codefishing.pemula.JenisLanjut
+import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.pemula.LevelRules
 import com.example.codefishing.pemula.ProgresPeta
 import com.example.codefishing.pemula.tentukanTujuanLanjut
@@ -77,6 +78,13 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
         posisiTerakhirBoss = posisi?.tipe == "boss",
         stageAktifId = stageAktif?.id,
         stageAktifBoss = stageAktif?.tipe == "boss",
+        // Sandbox yang masih terkunci tidak boleh jadi tujuan "Lanjutkan" hanya karena
+        // pemain pernah membukanya di versi sebelumnya.
+        sandboxTerbuka = AksesSandbox.terbuka(
+            pengalaman = c.progress.pengalamanPython,
+            selesai = statistik?.stage_selesai ?: 0,
+            dibukaManual = c.progress.sandboxDibukaManual,
+        ),
     )
     val sasaranLanjut = posisi ?: stageAktif
     val judulLanjut = sasaranLanjut?.nama ?: t("Petualangan Baru")

@@ -28,6 +28,9 @@ data class TujuanLanjut(
  * Aturannya: posisi terakhir menang; bila posisi kosong (mis. baru pertama kali atau setelah
  * reset) pakai stage yang sedang aktif supaya tombolnya tidak berakhir di Pilih Mode seperti
  * "Mulai Main". Bila keduanya tidak ada, barulah Pilih Mode.
+ *
+ * [sandboxTerbuka] membuat pemain yang terakhir memakai Sandbox tetapi masih terkunci (mis. setelah
+ * progres direset dari versi lama) kembali ke stage alih-alih dijebak di layar gerbang.
  */
 fun tentukanTujuanLanjut(
     modeTerakhir: String?,
@@ -35,8 +38,9 @@ fun tentukanTujuanLanjut(
     posisiTerakhirBoss: Boolean,
     stageAktifId: Int?,
     stageAktifBoss: Boolean,
+    sandboxTerbuka: Boolean = true,
 ): TujuanLanjut = when {
-    modeTerakhir == MODE_EXPERT -> TujuanLanjut(JenisLanjut.Sandbox)
+    modeTerakhir == MODE_EXPERT && sandboxTerbuka -> TujuanLanjut(JenisLanjut.Sandbox)
     posisiTerakhirId != null ->
         TujuanLanjut(JenisLanjut.Stage, posisiTerakhirId, posisiTerakhirBoss)
     stageAktifId != null ->

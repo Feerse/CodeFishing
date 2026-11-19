@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -111,6 +112,11 @@ fun MemancingScene(
     nomorStage: Int = 1,
     berhasil: Boolean = true,
     tier: String = "biasa",
+    /**
+     * Tinggi adegan. Dulu angka mati 210dp; sekarang dihitung layar Kuis dari tinggi yang
+     * tersedia supaya soal dan adegan selalu muat tanpa halaman ikut ter-scroll.
+     */
+    tinggi: Dp = 210.dp,
 ) {
     val warna = LocalWarna.current
     val tr = LocalTeks.current
@@ -181,7 +187,7 @@ fun MemancingScene(
     Box(
         modifier
             .fillMaxWidth()
-            .height(210.dp)
+            .height(tinggi)
             .clip(RoundedCornerShape(20.dp))
             .semantics { contentDescription = tr(deskripsiFase(jenis, fase)) },
         contentAlignment = Alignment.Center,

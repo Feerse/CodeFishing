@@ -15,14 +15,19 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,7 +41,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -69,6 +78,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -82,6 +92,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -104,14 +115,21 @@ import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.frontend.components.BarisPintasanKode
 import com.example.codefishing.frontend.components.Bintang
 import com.example.codefishing.core.art.Art
+import com.example.codefishing.frontend.TataLetakResponsif
 import com.example.codefishing.frontend.components.Gambar
+import com.example.codefishing.frontend.components.BarProgres
 import com.example.codefishing.frontend.components.Kartu
 import com.example.codefishing.frontend.components.KodeBlok
+import com.example.codefishing.frontend.components.Memuat
 import com.example.codefishing.frontend.components.PanduanExpertSheet
 import com.example.codefishing.frontend.components.PapanMisi
 import com.example.codefishing.frontend.components.TombolSekunder
 import com.example.codefishing.frontend.components.TombolUtama
+import com.example.codefishing.core.nav.Screen
+import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.pemula.FishRules
+import com.example.codefishing.pemula.MODE_BELAJAR
+import com.example.codefishing.pemula.PengalamanPython
 import com.example.codefishing.ui.theme.LocalWarna
 import com.example.codefishing.ui.theme.WarnaCodeFishing
 import com.example.codefishing.ui.theme.aksenMisi
@@ -165,6 +183,15 @@ fun SandboxScreen(nav: AppNavigator, padding: PaddingValues) {
     val warna = LocalWarna.current
     val bintang by c.game.observeBintangMisi().collectAsState(emptyList())
     val statistik by c.game.observeStatistik().collectAsState(null)
+    val scope = rememberCoroutineScope()
+    // Status buka manual disimpan juga di state lokal supaya layar gerbang langsung berubah
+    // tanpa menunggu layar dibuat ulang (SharedPreferences tidak observable).
+    var dibukaManual by remember { mutableStateOf(c.progress.sandboxDibukaManual) }
+    val terbuka = AksesSandbox.terbuka(
+        pengalaman = c.progress.pengalamanPython,
+        selesai = statistik?.stage_selesai ?: 0,
+        dibukaManual = dibukaManual,
+    )
     val petaBintang = bintang.associateBy { it.id }
     val petaBintangInt = remember(bintang) { bintang.associate { it.id to it.bintang } }
     var panduan by remember { mutableStateOf(false) }
@@ -187,8 +214,28 @@ fun SandboxScreen(nav: AppNavigator, padding: PaddingValues) {
             .imePadding(),
     ) {
         val m = aktif
-        if (m == null) {
-            LazyColumn(
+        when {
+            // Statistik belum siap: jangan tampilkan gerbang terkunci hanya karena hitungan
+            // stage masih 0 saat pemuatan pertama.
+            statistik == null && !terbuka -> Memuat(PaddingValues(0.dp))
+            !terbuka -> SandboxTerkunci(
+                selesai = statistik?.stage_selesai ?: 0,
+                onKeBelajar = {
+                    c.audio.play(Sfx.Klik)
+                    scope.launch {
+                        c.game.masukMode(MODE_BELAJAR)
+                        nav.resetTo(Screen.Peta)
+                    }
+                },
+                onBukaManual = {
+                    c.audio.play(Sfx.KlikUtama)
+                    c.progress.sandboxDibukaManual = true
+                    // Pemain membukanya sendiri, jadi tidak perlu banner perayaan.
+                    c.progress.sandboxDiumumkan = true
+                    dibukaManual = true
+                },
+            )
+            m == null -> LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -253,14 +300,15 @@ fun SandboxScreen(nav: AppNavigator, padding: PaddingValues) {
                     )
                 }
             }
-        } else {
-            EditorMisi(
-                misi = m,
-                semuaMisi = misi,
-                petaBintang = petaBintangInt,
-                onKembali = { aktif = null },
-                onLanjut = { nomor -> aktif = misi.firstOrNull { it.nomor == nomor } },
-            )
+            else -> {
+                EditorMisi(
+                    misi = m,
+                    semuaMisi = misi,
+                    petaBintang = petaBintangInt,
+                    onKembali = { aktif = null },
+                    onLanjut = { nomor -> aktif = misi.firstOrNull { it.nomor == nomor } },
+                )
+            }
         }
         if (m == null && panduan) {
             PanduanExpertSheet(
@@ -276,6 +324,124 @@ fun SandboxScreen(nav: AppNavigator, padding: PaddingValues) {
                 onSisip = null,
             )
         }
+    }
+}
+
+/**
+ * Gerbang Mode Sandbox untuk pemain baru.
+ *
+ * Layar ini bukan hukuman, tapi penjelasan: pemain baru perlu mengenal variabel, tipe data, dan
+ * operator dari beberapa stage kuis sebelum menulis program sendiri. Pemain yang sudah bisa
+ * Python tetap bisa membuka Sandbox lewat tombol kedua (satu kali konfirmasi).
+ */
+@Composable
+private fun SandboxTerkunci(
+    selesai: Int,
+    onKeBelajar: () -> Unit,
+    onBukaManual: () -> Unit,
+) {
+    val warna = LocalWarna.current
+    var konfirmasi by remember { mutableStateOf(false) }
+    val selesaiTampil = selesai.coerceAtMost(AksesSandbox.SYARAT_STAGE)
+    val sisa = AksesSandbox.sisaStage(selesai)
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            Modifier
+                .size(96.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Gambar(Art.node_terkunci, null, Modifier.size(56.dp))
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            t("Mode Sandbox masih terkunci"),
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            t(
+                "Selesaikan {} stage belajar dulu supaya kamu sudah mengenal variabel, tipe data, dan operator sebelum menulis program sendiri.",
+                AksesSandbox.SYARAT_STAGE,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Kartu(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 18.dp),
+            warna = warna.kartuLembut,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        t("Stage selesai"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        "$selesaiTampil / ${AksesSandbox.SYARAT_STAGE}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
+                BarProgres(
+                    AksesSandbox.progres(selesai),
+                    warna = MaterialTheme.colorScheme.tertiary,
+                )
+                Text(
+                    if (sisa > 0) t("Kurang {} stage lagi.", sisa) else t("Syarat sudah terpenuhi."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        TombolUtama(t("Ke Mode Belajar"), onKeBelajar)
+        Spacer(Modifier.height(8.dp))
+        TombolSekunder(t("Saya sudah bisa Python"), { konfirmasi = true })
+        Text(
+            t("Membuka Sandbox lebih awal tetap bisa dilakukan kapan saja."),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+    }
+
+    if (konfirmasi) {
+        AlertDialog(
+            onDismissRequest = { konfirmasi = false },
+            title = { Text(t("Buka Mode Sandbox?")) },
+            text = {
+                Text(
+                    t(
+                        "Mode Sandbox membebaskanmu menulis program Python sendiri. Pastikan kamu sudah paham variabel dan tipe data agar tidak bingung.",
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton({
+                    konfirmasi = false
+                    onBukaManual()
+                }) { Text(t("Ya, buka")) }
+            },
+            dismissButton = {
+                TextButton({ konfirmasi = false }) { Text(t("Batal")) }
+            },
+        )
     }
 }
 
@@ -319,7 +485,8 @@ private fun EditorMisi(
     var panduan by remember(misi.nomor) { mutableStateOf(false) }
     var panduanSintaks by remember(misi.nomor) { mutableStateOf(false) }
     var pesanKodeAwal by remember(misi.nomor) { mutableStateOf<String?>(null) }
-    val scroll = rememberScrollState()
+    var infoMisi by remember(misi.nomor) { mutableStateOf(false) }
+    var hasilSheet by remember(misi.nomor) { mutableStateOf(false) }
     val fokus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val pengungkapPintasan = remember { BringIntoViewRequester() }
@@ -354,343 +521,332 @@ private fun EditorMisi(
     // Jangan tinggalkan editor saat program masih dijalankan/disimpan.
     BackHandler(enabled = berjalan) { }
 
-    // Saat pindah misi, mulai dari atas dan tampilkan papan misi baru.
-    LaunchedEffect(misi.nomor) {
-        scroll.scrollTo(0)
-    }
+    // Setelah dijalankan, papan langsung memutar ulang gerak kapal; lembar hasil dibuka
+    // lewat tombol ringkasan di bawah papan agar animasi tidak tertutup.
 
-    // Setelah dijalankan, kembali ke papan agar posisi akhir kapal langsung terlihat.
-    LaunchedEffect(hasil) {
-        if (hasil != null) {
-            delay(80)
-            scroll.animateScrollTo(0)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val density = LocalDensity.current
+        // Keyboard dihitung eksplisit: saat terbuka, papan dipaksa jadi mini-map agar editor
+        // tetap lega dan papan tidak hilang di balik keyboard.
+        val ime = WindowInsets.ime.getBottom(density) > 0
+        val tata = remember(maxWidth, maxHeight, ime) {
+            TataLetakResponsif.sandbox(maxWidth, maxHeight, ime)
         }
-    }
+        val jarak = if (tata.ringkas) 6.dp else 8.dp
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(scroll)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(t("Misi {}", misi.nomor), style = MaterialTheme.typography.labelLarge, color = aksen)
-                Text(
-                    misi.judul,
-                    style = MaterialTheme.typography.headlineSmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            TombolSekunder(
-                teks = t("Daftar"),
-                onClick = onKembali,
-                modifier = Modifier.width(110.dp),
-                enabled = !berjalan,
-                contentPadding = PaddingValues(horizontal = 10.dp),
-            )
-        }
-        Text(misi.deskripsi, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        PapanMisi(
-            misi = misi,
-            hasil = hasil,
-            petaIkan = petaIkan,
-            memuat = semuaIkan.isEmpty(),
-            haptikAktif = (pengaturan?.haptik ?: 1) != 0,
-            aksen = aksen,
-            onSelesaiAnimasi = { tampilHasil = true },
-        )
-
-        if (hasil?.evaluasi?.sukses == true) {
-            Kartu(Modifier.fillMaxWidth(), warna = warna.suksesLatar) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val kepala: @Composable () -> Unit = {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
                     Text(
-                        t(if (misi.nomor < 7) "Lanjut ke misi berikutnya" else "Semua misi selesai"),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = warna.suksesTeks,
+                        t("Misi {}", misi.nomor),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = aksen,
+                        maxLines = 1,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (misi.nomor < 7) {
-                            TombolUtama(
-                                teks = t("Misi Berikutnya"),
-                                onClick = {
-                                    c.audio.play(Sfx.KlikUtama)
-                                    onLanjut(misi.nomor + 1)
-                                },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        TombolSekunder(
-                            teks = t(if (misi.nomor < 7) "Daftar" else "Kembali ke Daftar"),
-                            onClick = {
-                                c.audio.play(Sfx.Klik)
-                                onKembali()
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                    Text(
+                        misi.judul,
+                        style = if (tata.ringkas) {
+                            MaterialTheme.typography.titleMedium
+                        } else {
+                            MaterialTheme.typography.titleLarge
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-            }
-        }
-
-        Kartu(Modifier.fillMaxWidth(), warna = warna.peringatanLatar) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    t("Petunjuk"),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = warna.peringatanTeks,
-                    modifier = Modifier.weight(1f),
-                )
                 TextButton(
                     onClick = {
                         c.audio.play(Sfx.Klik)
                         keyboard?.hide()
-                        panduanSintaks = false
-                        panduan = true
+                        infoMisi = true
                     },
                     enabled = !berjalan,
                     contentPadding = PaddingValues(horizontal = 8.dp),
-                ) { Text(t("Panduan")) }
+                ) { Text(t("Info")) }
+                Spacer(Modifier.width(4.dp))
+                TombolSekunder(
+                    teks = t("Daftar"),
+                    onClick = onKembali,
+                    modifier = Modifier.width(if (tata.ringkas) 86.dp else 104.dp),
+                    enabled = !berjalan,
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                )
             }
-            Spacer(Modifier.height(4.dp))
-            Text(misi.hint, style = MaterialTheme.typography.bodySmall)
         }
-
-        OutlinedTextField(
-            value = kode,
-            onValueChange = { baru ->
-                pesanKodeAwal = null
-                terapkanKode(autoIndent(kode, baru))
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(300.dp)
-                .focusRequester(fokus)
-                .onFocusChanged { status ->
-                    if (status.isFocused) {
-                        scope.launch {
-                            delay(350)
-                            pengungkapPintasan.bringIntoView()
-                        }
-                    }
-                }
-                .onPreviewKeyEvent { event ->
-                    if (berjalan || event.type != KeyEventType.KeyDown || event.key != Key.Tab) {
-                        false
-                    } else {
-                        if (event.isShiftPressed) {
-                            val kurang = EditorKode.kurangiIndentasi(kode.text, kode.selection.start)
-                            terapkanKode(TextFieldValue(kurang.teks, TextRange(kurang.kursor)))
-                        } else {
-                            sisip("    ", 0)
-                        }
-                        true
-                    }
-                },
-            textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 14.sp, lineHeight = 20.sp),
-            label = { Text("main.py") },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.None),
-            visualTransformation = transformasi,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = warna.kodeLatar,
-                unfocusedContainerColor = warna.kodeLatar,
-                focusedTextColor = warna.kodeTeks,
-                unfocusedTextColor = warna.kodeTeks,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = warna.garis,
-            ),
-        )
-
-        BarisPintasanKode(
-            onSisip = { tombol ->
-                c.audio.play(Sfx.Klik)
-                sisip(tombol.potongan, tombol.kursorMundur)
-            },
-            enabled = !berjalan,
-            modifier = Modifier.bringIntoViewRequester(pengungkapPintasan),
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TombolUtama(
-                teks = t(if (berjalan) "Menjalankan..." else "Jalankan"),
-                onClick = {
-                    if (berjalan || semuaIkan.isEmpty()) return@TombolUtama
-                    berjalan = true
-                    pesanSimpan = null
+        val papan: @Composable () -> Unit = {
+            PapanMisi(
+                misi = misi,
+                hasil = hasil,
+                petaIkan = petaIkan,
+                memuat = semuaIkan.isEmpty(),
+                haptikAktif = (pengaturan?.haptik ?: 1) != 0,
+                aksen = aksen,
+                onSelesaiAnimasi = { tampilHasil = true },
+                batasTinggi = tata.tinggiPapan,
+                ringkas = true,
+            )
+        }
+        val ringkasan: @Composable () -> Unit = {
+            val r = hasil
+            if (r != null && tampilHasil) {
+                RingkasanHasil(
+                    hasil = r,
+                    xpDidapat = xpDidapat,
+                    onClick = {
+                        c.audio.play(Sfx.Klik)
+                        keyboard?.hide()
+                        hasilSheet = true
+                    },
+                )
+            }
+        }
+        val editor: @Composable (Modifier) -> Unit = { mod ->
+            OutlinedTextField(
+                value = kode,
+                onValueChange = { baru ->
                     pesanKodeAwal = null
-                    xpDidapat = 0
-                    c.audio.play(Sfx.KlikUtama)
-                    scope.launch {
-                        try {
-                            val run = withContext(Dispatchers.Default) { engine.jalankan(kode.text, misi) }
-                            hasil = run
-                            val status = when {
-                                !run.hasil.berhasil -> "error"
-                                run.evaluasi.sukses -> "sukses"
-                                else -> "gagal"
+                    terapkanKode(autoIndent(kode, baru))
+                },
+                modifier = mod
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = tata.tinggiEditorMin)
+                    .focusRequester(fokus)
+                    .onFocusChanged { status ->
+                        if (status.isFocused) {
+                            scope.launch {
+                                delay(350)
+                                pengungkapPintasan.bringIntoView()
                             }
-                            val tangkapan = run.dunia.tangkapan
-                                .groupingBy { it }
-                                .eachCount()
-                                .map { (nama, jumlah) ->
-                                    val ikan = petaIkan[nama.lowercase()]
-                                    TangkapanMasuk(
-                                        nama = ikan?.nama ?: nama,
-                                        bobot = FishRules.bobotAcak(ikan?.bobot_kg ?: 1.0),
-                                        jumlah = jumlah,
+                        }
+                    }
+                    .onPreviewKeyEvent { event ->
+                        if (berjalan || event.type != KeyEventType.KeyDown || event.key != Key.Tab) {
+                            false
+                        } else {
+                            if (event.isShiftPressed) {
+                                val kurang = EditorKode.kurangiIndentasi(kode.text, kode.selection.start)
+                                terapkanKode(TextFieldValue(kurang.teks, TextRange(kurang.kursor)))
+                            } else {
+                                sisip("    ", 0)
+                            }
+                            true
+                        }
+                    },
+                textStyle = TextStyle(
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = if (tata.ringkas) 13.sp else 14.sp,
+                    lineHeight = if (tata.ringkas) 18.sp else 20.sp,
+                ),
+                label = { Text("main.py") },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.None),
+                visualTransformation = transformasi,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = warna.kodeLatar,
+                    unfocusedContainerColor = warna.kodeLatar,
+                    focusedTextColor = warna.kodeTeks,
+                    unfocusedTextColor = warna.kodeTeks,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = warna.garis,
+                ),
+            )
+        }
+        val pintasan: @Composable () -> Unit = {
+            BarisPintasanKode(
+                onSisip = { tombol ->
+                    c.audio.play(Sfx.Klik)
+                    sisip(tombol.potongan, tombol.kursorMundur)
+                },
+                enabled = !berjalan,
+                modifier = Modifier.bringIntoViewRequester(pengungkapPintasan),
+            )
+        }
+        val aksi: @Composable () -> Unit = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TombolUtama(
+                    teks = t(if (berjalan) "Menjalankan..." else "Jalankan"),
+                    onClick = {
+                        if (berjalan || semuaIkan.isEmpty()) return@TombolUtama
+                        berjalan = true
+                        pesanSimpan = null
+                        pesanKodeAwal = null
+                        xpDidapat = 0
+                        c.audio.play(Sfx.KlikUtama)
+                        scope.launch {
+                            try {
+                                val run = withContext(Dispatchers.Default) { engine.jalankan(kode.text, misi) }
+                                hasil = run
+                                val status = when {
+                                    !run.hasil.berhasil -> "error"
+                                    run.evaluasi.sukses -> "sukses"
+                                    else -> "gagal"
+                                }
+                                val tangkapan = run.dunia.tangkapan
+                                    .groupingBy { it }
+                                    .eachCount()
+                                    .map { (nama, jumlah) ->
+                                        val ikan = petaIkan[nama.lowercase()]
+                                        TangkapanMasuk(
+                                            nama = ikan?.nama ?: nama,
+                                            bobot = FishRules.bobotAcak(ikan?.bobot_kg ?: 1.0),
+                                            jumlah = jumlah,
+                                        )
+                                    }
+                                try {
+                                    val simpan = c.game.simpanHasilProgram(
+                                        misiId = misi.dbId,
+                                        kode = kode.text,
+                                        output = run.hasil.keluaran.joinToString("\n"),
+                                        error = run.hasil.pesanError,
+                                        ticks = run.hasil.ticks,
+                                        status = status,
+                                        tangkapan = tangkapan,
+                                    )
+                                    if (simpan != null) {
+                                        xpDidapat = simpan.hasil.xp + simpan.tangkapan.sumOf { it.xpDidapat }
+                                    } else {
+                                        pesanSimpan = tr("Program berjalan, tetapi hasil tidak dapat dibaca kembali dari penyimpanan.")
+                                    }
+                                } catch (e: Exception) {
+                                    pesanSimpan = tr.format(
+                                        "Program berjalan, tetapi hasil gagal disimpan: {}",
+                                        e.message ?: "kesalahan penyimpanan",
                                     )
                                 }
-                            try {
-                                val simpan = c.game.simpanHasilProgram(
-                                    misiId = misi.dbId,
-                                    kode = kode.text,
-                                    output = run.hasil.keluaran.joinToString("\n"),
-                                    error = run.hasil.pesanError,
-                                    ticks = run.hasil.ticks,
-                                    status = status,
-                                    tangkapan = tangkapan,
-                                )
-                                if (simpan != null) {
-                                    xpDidapat = simpan.hasil.xp + simpan.tangkapan.sumOf { it.xpDidapat }
-                                } else {
-                                    pesanSimpan = tr("Program berjalan, tetapi hasil tidak dapat dibaca kembali dari penyimpanan.")
-                                }
+                                c.audio.play(if (status == "sukses") Sfx.Benar else Sfx.Salah)
                             } catch (e: Exception) {
                                 pesanSimpan = tr.format(
-                                    "Program berjalan, tetapi hasil gagal disimpan: {}",
-                                    e.message ?: "kesalahan penyimpanan",
+                                    "Gagal menjalankan program: {}",
+                                    e.message ?: "kesalahan tidak dikenal",
                                 )
+                                c.audio.play(Sfx.Salah)
+                            } finally {
+                                berjalan = false
                             }
-                            c.audio.play(if (status == "sukses") Sfx.Benar else Sfx.Salah)
-                        } catch (e: Exception) {
-                            pesanSimpan = tr.format(
-                                "Gagal menjalankan program: {}",
-                                e.message ?: "kesalahan tidak dikenal",
-                            )
-                            c.audio.play(Sfx.Salah)
-                        } finally {
-                            berjalan = false
                         }
-                    }
-                },
-                modifier = Modifier.weight(1f),
-                enabled = semuaIkan.isNotEmpty() && !berjalan,
-            )
-            TombolSekunder(
-                teks = t("Kode Awal"),
-                onClick = {
-                    val sudahAwal = kode.text == misi.kodeAwal
-                    terapkanKode(TextFieldValue(misi.kodeAwal, TextRange(0)))
-                    pesanKodeAwal = if (sudahAwal) {
-                        tr("Kode memang sudah memakai contoh awal.")
-                    } else {
-                        tr("Kode awal dimuat.")
-                    }
-                },
-                modifier = Modifier.width(110.dp),
-                enabled = !berjalan,
-                contentPadding = PaddingValues(horizontal = 10.dp),
-            )
-        }
-
-        pesanKodeAwal?.let { pesan ->
-            Text(
-                pesan,
-                style = MaterialTheme.typography.labelMedium,
-                color = warna.suksesTeks,
-            )
-        }
-
-        if (pesanSimpan != null) {
-            Kartu(Modifier.fillMaxWidth(), warna = warna.bahayaLatar) {
-                Text(pesanSimpan!!, style = MaterialTheme.typography.bodySmall)
+                    },
+                    modifier = Modifier.weight(1f),
+                    enabled = semuaIkan.isNotEmpty() && !berjalan,
+                )
+                TombolSekunder(
+                    teks = t("Kode Awal"),
+                    onClick = {
+                        val sudahAwal = kode.text == misi.kodeAwal
+                        terapkanKode(TextFieldValue(misi.kodeAwal, TextRange(0)))
+                        pesanKodeAwal = if (sudahAwal) {
+                            tr("Kode memang sudah memakai contoh awal.")
+                        } else {
+                            tr("Kode awal dimuat.")
+                        }
+                    },
+                    modifier = Modifier.width(if (tata.ringkas) 96.dp else 110.dp),
+                    enabled = !berjalan,
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                )
+            }
+            pesanKodeAwal?.let { pesan ->
+                Text(
+                    pesan,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = warna.suksesTeks,
+                )
+            }
+            pesanSimpan?.let { pesan ->
+                Text(
+                    pesan,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = warna.bahayaTeks,
+                )
             }
         }
 
-        val r = hasil
-        if (r != null && tampilHasil) {
-            Kartu(
-                Modifier.fillMaxWidth(),
-                warna = when {
-                    !r.hasil.berhasil -> warna.bahayaLatar
-                    r.evaluasi.sukses -> warna.suksesLatar
-                    else -> warna.peringatanLatar
-                },
+        if (tata.duaKolom) {
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .padding(tata.pad),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        t(
-                            when {
-                                !r.hasil.berhasil -> "Kode error"
-                                r.evaluasi.sukses -> "Misi berhasil!"
-                                else -> "Target belum tercapai"
-                            },
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(r.hasil.pesanError ?: r.evaluasi.alasan, style = MaterialTheme.typography.bodySmall)
-                    // Editor tidak punya nomor baris, jadi baris yang bermasalah ditampilkan
-                    // langsung di sini. Tanpa ini pemain harus menghitung baris manual.
-                    val barisMasalah = r.hasil.errorBaris
-                    if (barisMasalah > 0) {
-                        val potongan = EditorKode.barisKe(kode.text, barisMasalah)
-                        Text(
-                            if (potongan != null) {
-                                t("Baris {} · {}", barisMasalah, potongan)
-                            } else {
-                                t("Baris {}", barisMasalah)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            fontFamily = FontFamily.Monospace,
-                            color = warna.bahayaTeks,
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Text(t("Tick {}", r.hasil.ticks), style = MaterialTheme.typography.labelMedium)
-                        Text(t("Tangkap {}", r.hasil.tertangkap), style = MaterialTheme.typography.labelMedium)
-                        Text(t("Sampah {}", r.hasil.sampah), style = MaterialTheme.typography.labelMedium)
-                        if (xpDidapat > 0) {
-                            Text("+$xpDidapat XP", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
-                        }
-                        Bintang(r.evaluasi.bintang, ukuran = 16)
-                    }
-                    if (!r.evaluasi.sukses) {
-                        TextButton(
-                            onClick = {
-                                c.audio.play(Sfx.Klik)
-                                keyboard?.hide()
-                                panduanSintaks = true
-                                panduan = true
-                            },
-                            contentPadding = PaddingValues(),
-                            modifier = Modifier.align(Alignment.End),
-                        ) { Text(t("Cari solusi di panduan")) }
-                    }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(jarak),
+                ) {
+                    kepala()
+                    papan()
+                }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(jarak),
+                ) {
+                    ringkasan()
+                    editor(Modifier.weight(1f))
+                    pintasan()
+                    aksi()
                 }
             }
-
-            if (r.hasil.keluaran.isNotEmpty()) {
-                KodeBlok(r.hasil.keluaran.joinToString("\n"), judul = t("OUTPUT"))
+        } else {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(tata.pad),
+                verticalArrangement = Arrangement.spacedBy(jarak),
+            ) {
+                kepala()
+                papan()
+                ringkasan()
+                editor(Modifier.weight(1f))
+                pintasan()
+                aksi()
             }
-
-            if (r.hasil.trace.isNotEmpty()) {
-                Text(t("Jejak gerak"), style = MaterialTheme.typography.labelLarge)
-                JejakRingkas(r.hasil.trace)
-            }
-        } else if (r == null) {
-            Text(
-                t("Tekan Jalankan untuk melihat hasil. Kamu bisa mengubah kode sesukanya."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
-        Spacer(Modifier.height(12.dp))
+    }
+
+    if (infoMisi) {
+        InfoMisiSheet(
+            misi = misi,
+            onTutup = { infoMisi = false },
+            onPanduan = {
+                infoMisi = false
+                keyboard?.hide()
+                panduanSintaks = false
+                panduan = true
+            },
+        )
+    }
+
+    val rSheet = hasil
+    if (hasilSheet && rSheet != null) {
+        HasilMisiSheet(
+            misi = misi,
+            hasil = rSheet,
+            kode = kode.text,
+            xpDidapat = xpDidapat,
+            nomorBerikut = semuaMisi
+                .filter { it.nomor > misi.nomor }
+                .minByOrNull { it.nomor }
+                ?.nomor,
+            onTutup = { hasilSheet = false },
+            onLanjut = { nomor ->
+                hasilSheet = false
+                onLanjut(nomor)
+            },
+            onKembali = {
+                hasilSheet = false
+                onKembali()
+            },
+            onPanduan = {
+                hasilSheet = false
+                keyboard?.hide()
+                panduanSintaks = true
+                panduan = true
+            },
+        )
     }
 
     if (panduan) {
@@ -710,6 +866,283 @@ private fun EditorMisi(
             },
             bukaSintaks = panduanSintaks,
         )
+    }
+}
+
+/**
+ * Ringkasan singkat di bawah papan misi. Sengaja hanya satu kartu setinggi dua baris:
+ * pemain melihat status dan statistik tanpa kehilangan ruang editor, lalu membuka
+ * [HasilMisiSheet] untuk detail lengkap.
+ */
+@Composable
+private fun RingkasanHasil(
+    hasil: SandboxRun,
+    xpDidapat: Int,
+    onClick: () -> Unit,
+) {
+    val warna = LocalWarna.current
+    Kartu(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        warna = when {
+            !hasil.hasil.berhasil -> warna.bahayaLatar
+            hasil.evaluasi.sukses -> warna.suksesLatar
+            else -> warna.peringatanLatar
+        },
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    t(
+                        when {
+                            !hasil.hasil.berhasil -> "Kode error"
+                            hasil.evaluasi.sukses -> "Misi berhasil!"
+                            else -> "Target belum tercapai"
+                        },
+                    ),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    t(
+                        "Tick {} · Tangkap {} · Sampah {}",
+                        hasil.hasil.ticks,
+                        hasil.hasil.tertangkap,
+                        hasil.hasil.sampah,
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            if (xpDidapat > 0) {
+                Text(
+                    "+$xpDidapat XP",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+            }
+            Bintang(hasil.evaluasi.bintang, ukuran = 14)
+            Text(
+                t("Lihat hasil"),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+/**
+ * Lembar info misi: judul, tujuan, dan petunjuk. Dibuka dari tombol Info supaya
+ * deskripsi panjang tidak memakan tinggi editor.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InfoMisiSheet(
+    misi: MisiPeta,
+    onTutup: () -> Unit,
+    onPanduan: () -> Unit,
+) {
+    val warna = LocalWarna.current
+    ModalBottomSheet(
+        onDismissRequest = onTutup,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onSurfaceVariant) },
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                t("Misi {} · {}", misi.nomor, misi.judul),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                misi.deskripsi,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Kartu(Modifier.fillMaxWidth(), warna = warna.peringatanLatar) {
+                Text(
+                    t("Petunjuk"),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = warna.peringatanTeks,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(misi.hint, style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                t("Butuh referensi perintah dan sintaks? Buka panduan lengkap."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TombolSekunder(
+                    teks = t("Tutup"),
+                    onClick = onTutup,
+                    modifier = Modifier.weight(1f),
+                )
+                TombolUtama(
+                    teks = t("Buka panduan lengkap"),
+                    onClick = onPanduan,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Lembar hasil lengkap: alasan, baris error, statistik, output, dan jejak gerak.
+ * Dipisah dari papan agar animasi kapal selesai dulu sebelum detail ditampilkan.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HasilMisiSheet(
+    misi: MisiPeta,
+    hasil: SandboxRun,
+    kode: String,
+    xpDidapat: Int,
+    nomorBerikut: Int?,
+    onTutup: () -> Unit,
+    onLanjut: (Int) -> Unit,
+    onKembali: () -> Unit,
+    onPanduan: () -> Unit,
+) {
+    val warna = LocalWarna.current
+    val judul = when {
+        !hasil.hasil.berhasil -> "Kode error"
+        hasil.evaluasi.sukses -> "Misi berhasil!"
+        else -> "Target belum tercapai"
+    }
+    ModalBottomSheet(
+        onDismissRequest = onTutup,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onSurfaceVariant) },
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.9f)
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(t(judul), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        t("Misi {} · {}", misi.nomor, misi.judul),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = onTutup) { Text(t("Tutup")) }
+            }
+
+            LazyColumn(
+                Modifier.weight(1f),
+                contentPadding = PaddingValues(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item {
+                    Text(
+                        hasil.hasil.pesanError ?: hasil.evaluasi.alasan,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = when {
+                            !hasil.hasil.berhasil -> warna.bahayaTeks
+                            hasil.evaluasi.sukses -> warna.suksesTeks
+                            else -> warna.peringatanTeks
+                        },
+                    )
+                }
+                // Editor tidak punya nomor baris, jadi baris bermasalah ditampilkan di sini.
+                if (hasil.hasil.errorBaris > 0) {
+                    item {
+                        val potongan = EditorKode.barisKe(kode, hasil.hasil.errorBaris)
+                        Text(
+                            if (potongan != null) {
+                                t("Baris {} · {}", hasil.hasil.errorBaris, potongan)
+                            } else {
+                                t("Baris {}", hasil.hasil.errorBaris)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            color = warna.bahayaTeks,
+                        )
+                    }
+                }
+                item {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(t("Tick {}", hasil.hasil.ticks), style = MaterialTheme.typography.labelMedium)
+                        Text(t("Tangkap {}", hasil.hasil.tertangkap), style = MaterialTheme.typography.labelMedium)
+                        Text(t("Sampah {}", hasil.hasil.sampah), style = MaterialTheme.typography.labelMedium)
+                        if (xpDidapat > 0) {
+                            Text(
+                                "+$xpDidapat XP",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.tertiary,
+                            )
+                        }
+                        Bintang(hasil.evaluasi.bintang, ukuran = 16)
+                    }
+                }
+                if (!hasil.evaluasi.sukses) {
+                    item {
+                        TextButton(
+                            onClick = onPanduan,
+                            contentPadding = PaddingValues(),
+                        ) { Text(t("Cari solusi di panduan")) }
+                    }
+                }
+                if (hasil.hasil.keluaran.isNotEmpty()) {
+                    item {
+                        KodeBlok(hasil.hasil.keluaran.joinToString("\n"), judul = t("OUTPUT"))
+                    }
+                }
+                if (hasil.hasil.trace.isNotEmpty()) {
+                    item {
+                        Text(t("Jejak gerak"), style = MaterialTheme.typography.labelLarge)
+                        Spacer(Modifier.height(4.dp))
+                        JejakRingkas(hasil.hasil.trace)
+                    }
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (nomorBerikut != null) {
+                    TombolUtama(
+                        teks = t("Misi Berikutnya"),
+                        onClick = { onLanjut(nomorBerikut) },
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    TombolUtama(
+                        teks = t("Kembali ke Daftar"),
+                        onClick = onKembali,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                TombolSekunder(
+                    teks = t(if (nomorBerikut != null) "Daftar" else "Tutup"),
+                    onClick = if (nomorBerikut != null) onKembali else onTutup,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+        }
     }
 }
 

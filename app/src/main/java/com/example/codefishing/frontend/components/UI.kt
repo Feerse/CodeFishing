@@ -207,7 +207,13 @@ fun Bintang(jumlah: Int, modifier: Modifier = Modifier, ukuran: Int = 20) {
  * ulang kalimatnya.
  */
 @Composable
-fun KodeBlok(kode: String, modifier: Modifier = Modifier, judul: String = "PYTHON") {
+fun KodeBlok(
+    kode: String,
+    modifier: Modifier = Modifier,
+    judul: String = "PYTHON",
+    /** Versi rapat untuk layar pendek: font dan padding lebih kecil. */
+    ringkas: Boolean = false,
+) {
     val warna = LocalWarna.current
     val bentuk = RoundedCornerShape(14.dp)
     Column(
@@ -221,7 +227,7 @@ fun KodeBlok(kode: String, modifier: Modifier = Modifier, judul: String = "PYTHO
             Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.10f))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = if (ringkas) 5.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
@@ -240,11 +246,13 @@ fun KodeBlok(kode: String, modifier: Modifier = Modifier, judul: String = "PYTHO
         Box(Modifier.fillMaxWidth().height(1.dp).background(warna.garis))
         Text(
             kode,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = if (ringkas) 8.dp else 12.dp),
             fontFamily = FontFamily.Monospace,
-            fontSize = 14.sp,
+            fontSize = if (ringkas) 13.sp else 14.sp,
             color = warna.kodeTeks,
-            lineHeight = 22.sp,
+            lineHeight = if (ringkas) 19.sp else 22.sp,
         )
     }
 }

@@ -23,11 +23,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.example.codefishing.core.LocalContainer
+import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Bgm
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
@@ -52,6 +59,9 @@ import com.example.codefishing.frontend.screens.PetaScreen
 import com.example.codefishing.frontend.screens.PilihModeScreen
 import com.example.codefishing.frontend.screens.SandboxScreen
 import com.example.codefishing.frontend.screens.UmpanHabisScreen
+import com.example.codefishing.frontend.peta.PermintaanBerlayar
+import com.example.codefishing.frontend.peta.TransisiStage
+import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.ui.theme.LocalWarna
 
 /** Layar Mode Belajar yang menampilkan indikator umpan di kanan toolbar. */
@@ -101,6 +111,9 @@ fun App() {
     }
     val aktivitas = LocalActivity.current
     var konfirmasiKeluar by remember { mutableStateOf(false) }
+    // Animasi berlayar antar-stage hidup di sini, bukan di HasilStageScreen: layar hasil
+    // diganti tepat di tengah animasi, jadi tirai tidak boleh ikut terbuang.
+    var berlayar by remember { mutableStateOf<PermintaanBerlayar?>(null) }
 
     // Back di layar akar berarti keluar dari aplikasi, jadi minta konfirmasi dulu.
     // Tanpa ini satu ketukan Back langsung menutup permainan di tengah sesi.
@@ -149,78 +162,119 @@ fun App() {
     }
 
     val umpan by c.game.observeUmpan().collectAsState(null)
+    val statistik by c.game.observeStatistik().collectAsState(null)
+    val sandboxTerbuka = AksesSandbox.terbuka(
+        pengalaman = c.progress.pengalamanPython,
+        selesai = statistik?.stage_selesai ?: 0,
+        dibukaManual = c.progress.sandboxDibukaManual,
+    )
     LaunchedEffect(saatIni.screen) {
         c.game.muatUmpan()
     }
 
-    AppScaffold(
-        judul = t(saatIni.screen.judul),
-        aktif = aktifDrawer(saatIni.screen),
-        onDrawerItem = { item ->
-            // Dari kuis, menu ditumpuk di atas kuis (kecuali Peta, awal Mode Belajar) supaya
-            // kembali ke soal tidak perlu mengulang dari awal.
-            if (saatIni.screen in layarSesi && item.target != Screen.Peta) nav.go(item.target)
-            else nav.resetTo(item.target)
-        },
-        kanan = { if (saatIni.screen in layarUmpan) IndikatorUmpan(umpan?.sisa ?: 0) },
-        bottomBar = {
-            if (saatIni.screen in layarBottom) {
-                val aktif = aktifBottom(saatIni.screen)
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    BottomItem.entries.forEach { item ->
-                        NavigationBarItem(
-                            selected = aktif == item,
-                            onClick = { nav.resetTo(item.target) },
-                            icon = {
-                                Gambar(
-                                    if (gelap) item.ikon else item.ikonTerang,
-                                    null,
-                                    Modifier.size(28.dp).alpha(if (aktif == item) 1f else 0.7f),
-                                )
-                            },
-                            label = { Text(t(item.label)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                            ),
-                        )
+    Box(Modifier.fillMaxSize()) {
+        AppScaffold(
+            judul = t(saatIni.screen.judul),
+            aktif = aktifDrawer(saatIni.screen),
+            onDrawerItem = { item ->
+                // Dari kuis, menu ditumpuk di atas kuis (kecuali Peta, awal Mode Belajar) supaya
+                // kembali ke soal tidak perlu mengulang dari awal.
+                if (saatIni.screen in layarSesi && item.target != Screen.Peta) nav.go(item.target)
+                else nav.resetTo(item.target)
+            },
+            kanan = { if (saatIni.screen in layarUmpan) IndikatorUmpan(umpan?.sisa ?: 0) },
+            bottomBar = {
+                if (saatIni.screen in layarBottom) {
+                    val aktif = aktifBottom(saatIni.screen)
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                        BottomItem.entries.forEach { item ->
+                            NavigationBarItem(
+                                selected = aktif == item,
+                                onClick = { nav.resetTo(item.target) },
+                                icon = {
+                                    Box {
+                                        Gambar(
+                                            if (gelap) item.ikon else item.ikonTerang,
+                                            null,
+                                            Modifier.size(28.dp).alpha(if (aktif == item) 1f else 0.7f),
+                                        )
+                                        // Tab Expert tetap bisa dibuka untuk melihat syaratnya, tapi
+                                        // lencana gembok menjelaskan kenapa isinya belum bisa dipakai.
+                                        if (item == BottomItem.Expert && !sandboxTerbuka) {
+                                            Box(
+                                                Modifier
+                                                    .align(Alignment.BottomEnd)
+                                                    .size(14.dp)
+                                                    .clip(CircleShape)
+                                                    .background(MaterialTheme.colorScheme.surface),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Gambar(
+                                                    Art.node_terkunci,
+                                                    t("Terkunci"),
+                                                    Modifier.size(11.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                },
+                                label = { Text(t(item.label)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                                ),
+                            )
+                        }
                     }
                 }
-            }
-        },
-    ) { padding ->
-        AnimatedContent(
-            targetState = saatIni.screen to saatIni.stage,
-            // Transisi dibuat singkat dan tanpa animasi ukuran. Selama transisi layar lama dan baru
-            // sama-sama tersusun dan digambar; bawaan (300 ms masuk + SizeTransform pegas) membuat
-            // jendela patah-patah itu lebih panjang di HP menengah.
-            transitionSpec = {
-                ContentTransform(
-                    targetContentEnter = fadeIn(tween(150, easing = LinearOutSlowInEasing)),
-                    initialContentExit = fadeOut(tween(90, easing = LinearEasing)),
-                    sizeTransform = null,
-                )
             },
-            label = "screen_transition"
-        ) { (screen, _) ->
-            when (screen) {
-                Screen.Home -> HomeScreen(nav, padding)
-                Screen.PilihMode -> PilihModeScreen(nav, padding)
-                Screen.Peta -> PetaScreen(nav, padding)
-                Screen.Materi -> MateriScreen(nav, padding)
-                Screen.Kuis -> KuisScreen(nav, padding)
-                Screen.HasilStage -> HasilStageScreen(nav, padding)
-                Screen.Sandbox -> SandboxScreen(nav, padding)
-                Screen.HasilProgram -> HasilProgramScreen(nav, padding)
-                Screen.Koleksi -> KoleksiScreen(nav, padding)
-                Screen.Pengaturan -> PengaturanScreen(nav, padding)
-                Screen.UmpanHabis -> UmpanHabisScreen(nav, padding)
-                Screen.Boss -> BossScreen(nav, padding)
-                Screen.Akuarium -> AkuariumScreen(nav, padding)
-                Screen.GaleriAset -> GaleriAsetScreen(padding)
-                Screen.Pengenalan -> Unit
+        ) { padding ->
+            AnimatedContent(
+                targetState = saatIni.screen to saatIni.stage,
+                // Transisi dibuat singkat dan tanpa animasi ukuran. Selama transisi layar lama dan baru
+                // sama-sama tersusun dan digambar; bawaan (300 ms masuk + SizeTransform pegas) membuat
+                // jendela patah-patah itu lebih panjang di HP menengah.
+                transitionSpec = {
+                    ContentTransform(
+                        targetContentEnter = fadeIn(tween(150, easing = LinearOutSlowInEasing)),
+                        initialContentExit = fadeOut(tween(90, easing = LinearEasing)),
+                        sizeTransform = null,
+                    )
+                },
+                label = "screen_transition"
+            ) { (screen, _) ->
+                when (screen) {
+                    Screen.Home -> HomeScreen(nav, padding)
+                    Screen.PilihMode -> PilihModeScreen(nav, padding)
+                    Screen.Peta -> PetaScreen(nav, padding)
+                    Screen.Materi -> MateriScreen(nav, padding)
+                    Screen.Kuis -> KuisScreen(nav, padding)
+                    Screen.HasilStage -> HasilStageScreen(nav, padding, onBerlayar = { berlayar = it })
+                    Screen.Sandbox -> SandboxScreen(nav, padding)
+                    Screen.HasilProgram -> HasilProgramScreen(nav, padding)
+                    Screen.Koleksi -> KoleksiScreen(nav, padding)
+                    Screen.Pengaturan -> PengaturanScreen(nav, padding)
+                    Screen.UmpanHabis -> UmpanHabisScreen(nav, padding)
+                    Screen.Boss -> BossScreen(nav, padding)
+                    Screen.Akuarium -> AkuariumScreen(nav, padding)
+                    Screen.GaleriAset -> GaleriAsetScreen(padding)
+                    Screen.Pengenalan -> Unit
+                }
             }
+        }
+
+        berlayar?.let { permintaan ->
+            TransisiStage(
+                permintaan = permintaan,
+                onGanti = {
+                    nav.replace(
+                        if (permintaan.keBoss) Screen.Boss else Screen.Materi,
+                        permintaan.keNomor,
+                    )
+                },
+                onSelesai = { berlayar = null },
+            )
         }
     }
 }

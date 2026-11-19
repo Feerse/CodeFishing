@@ -7,6 +7,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,11 +40,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.i18n.t
+import com.example.codefishing.pemula.AksesSandbox
+import com.example.codefishing.pemula.PengalamanPython
 import com.example.codefishing.frontend.components.Gambar
 import com.example.codefishing.frontend.components.GambarKontras
 import com.example.codefishing.frontend.components.TombolSekunder
@@ -75,6 +81,16 @@ private val halaman = listOf(
     Halaman("Kumpulkan ikan di akuarium", "Semua jalan offline, tanpa internet.", null),
 )
 
+/**
+ * Halaman pertanyaan pengalaman Python. Hanya ditambahkan pada pembukaan pertama yang belum
+ * pernah dijawab, supaya pemain baru bisa langsung memakai Mode Sandbox bila memang sudah paham.
+ */
+private val halamanTanya = Halaman(
+    "Apakah kamu baru belajar Python?",
+    "Jawabanmu menentukan kapan Mode Sandbox terbuka. Bisa diubah nanti di Pengaturan.",
+    null,
+)
+
 /** Ikan yang berenang di pratinjau: nama aset, ukuran relatif tinggi panggung, dan lajur vertikal. */
 private data class IkanPratinjau(val gambar: String, val ukuran: Float, val lajur: Float, val laju: Float)
 
@@ -86,14 +102,22 @@ private val ikanPratinjau = listOf(
 
 /**
  * 14 Pengenalan. Frontend.
- * Empat halaman bergambar TANPA toolbar. Muncul sekali saat pertama dibuka, bisa dilihat lagi dari Pengaturan.
+ * Halaman bergambar TANPA toolbar. Muncul sekali saat pertama dibuka, bisa dilihat lagi dari
+ * Pengaturan. Pada pembukaan pertama, satu halaman pertanyaan pengalaman Python ditambahkan di
+ * akhir agar Mode Sandbox bisa langsung terbuka bagi pemain yang sudah paham Python.
  */
 @Composable
 fun PengenalanScreen(onSelesai: () -> Unit) {
+    val c = LocalContainer.current
+    // Hanya pembukaan pertama yang belum menjawab. Saat dibuka ulang dari Pengaturan,
+    // halaman pertanyaan dilewati sehingga pemain melihat pengenalan yang sama seperti dulu.
+    val perluTanya = remember { !c.progress.onboardingSeen && c.progress.pengalamanPython == null }
+    val daftar = remember(perluTanya) { if (perluTanya) halaman + halamanTanya else halaman }
     var i by rememberSaveable { mutableIntStateOf(0) }
     val warna = LocalWarna.current
-    val h = halaman[i]
-    val terakhir = i == halaman.lastIndex
+    val h = daftar[i]
+    val terakhir = i == daftar.lastIndex
+    val tanya = perluTanya && terakhir
 
     Column(
         modifier = Modifier
@@ -105,11 +129,22 @@ fun PengenalanScreen(onSelesai: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val gambar = if (warna.gelap) h.gambar else h.gambarTerang
-            if (gambar != null) {
-                Gambar(gambar, null, Modifier.fillMaxWidth().height(260.dp))
+            if (tanya) {
+                PilihanPengalaman(
+                    onPilih = { pengalaman ->
+                        c.progress.pengalamanPython = pengalaman
+                        // Pemain yang sudah bisa Python tidak perlu melihat banner "Sandbox terbuka".
+                        if (pengalaman == PengalamanPython.MAHIR) c.progress.sandboxDiumumkan = true
+                        onSelesai()
+                    },
+                )
             } else {
-                PratinjauAkuarium(Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+                val gambar = if (warna.gelap) h.gambar else h.gambarTerang
+                if (gambar != null) {
+                    Gambar(gambar, null, Modifier.fillMaxWidth().height(260.dp))
+                } else {
+                    PratinjauAkuarium(Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+                }
             }
         }
         Text(t(h.judul), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
@@ -121,7 +156,7 @@ fun PengenalanScreen(onSelesai: () -> Unit) {
             modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 16.dp)) {
-            halaman.indices.forEach { n ->
+            daftar.indices.forEach { n ->
                 Box(
                     Modifier.size(8.dp).clip(CircleShape).background(
                         if (n == i) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
@@ -129,11 +164,82 @@ fun PengenalanScreen(onSelesai: () -> Unit) {
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (!terakhir) {
-                TombolSekunder(t("Lewati"), onSelesai, Modifier.weight(1f))
+        // Halaman pertanyaan memakai dua kartu pilihan sebagai tombol utama, jadi baris tombol
+        // "Lewati/Mulai" tidak ditampilkan.
+        if (!tanya) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!terakhir) {
+                    TombolSekunder(t("Lewati"), onSelesai, Modifier.weight(1f))
+                }
+                TombolUtama(t(if (terakhir) "Mulai" else "Lanjut"), { if (terakhir) onSelesai() else i++ }, Modifier.weight(1f))
             }
-            TombolUtama(t(if (terakhir) "Mulai" else "Lanjut"), { if (terakhir) onSelesai() else i++ }, Modifier.weight(1f))
+        }
+    }
+}
+
+/** Dua pilihan pengalaman Python pada halaman terakhir pengenalan. */
+@Composable
+private fun PilihanPengalaman(onPilih: (PengalamanPython) -> Unit) {
+    val warna = LocalWarna.current
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        KartuPilihan(
+            judul = t("Aku baru di Python"),
+            isi = t("Mulai dari dasar: Sandbox terbuka setelah {} stage kuis.", AksesSandbox.SYARAT_STAGE),
+            ikon = if (warna.gelap) Art.ikon_mode_belajar else Art.ikon_mode_belajar_terang,
+            aksen = MaterialTheme.colorScheme.primary,
+            onClick = { onPilih(PengalamanPython.BARU) },
+        )
+        KartuPilihan(
+            judul = t("Aku sudah bisa Python"),
+            isi = t("Mode Sandbox langsung terbuka untukmu."),
+            ikon = if (warna.gelap) Art.ikon_mode_expert else Art.ikon_mode_expert_terang,
+            aksen = MaterialTheme.colorScheme.tertiary,
+            onClick = { onPilih(PengalamanPython.MAHIR) },
+        )
+    }
+}
+
+/** Kartu pilihan besar dengan ikon; satu ketukan langsung menyelesaikan pengenalan. */
+@Composable
+private fun KartuPilihan(
+    judul: String,
+    isi: String,
+    ikon: Int,
+    aksen: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit,
+) {
+    val warna = LocalWarna.current
+    val bentuk = RoundedCornerShape(22.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(bentuk)
+            .background(warna.kartu)
+            .border(1.dp, aksen.copy(alpha = 0.45f), bentuk)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(aksen.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Gambar(ikon, null, Modifier.size(30.dp))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(judul, style = MaterialTheme.typography.titleMedium)
+            Text(
+                isi,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
