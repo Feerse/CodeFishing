@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -529,10 +530,12 @@ private fun EditorMisi(
         // Keyboard dihitung eksplisit: saat terbuka, papan dipaksa jadi mini-map agar editor
         // tetap lega dan papan tidak hilang di balik keyboard.
         val ime = WindowInsets.ime.getBottom(density) > 0
-        val tata = remember(maxWidth, maxHeight, ime) {
-            TataLetakResponsif.sandbox(maxWidth, maxHeight, ime)
+        // Satu susunan proporsional untuk semua HP: lebar isi dibatasi, lalu dipusatkan.
+        val lebarIsi = TataLetakResponsif.lebarKonten(maxWidth)
+        val tata = remember(lebarIsi, maxHeight, ime) {
+            TataLetakResponsif.sandbox(lebarIsi, maxHeight, ime)
         }
-        val jarak = if (tata.ringkas) 6.dp else 8.dp
+        val gulirEditor = rememberScrollState()
 
         val kepala: @Composable () -> Unit = {
             Row(
@@ -548,11 +551,7 @@ private fun EditorMisi(
                     )
                     Text(
                         misi.judul,
-                        style = if (tata.ringkas) {
-                            MaterialTheme.typography.titleMedium
-                        } else {
-                            MaterialTheme.typography.titleLarge
-                        },
+                        style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -570,7 +569,7 @@ private fun EditorMisi(
                 TombolSekunder(
                     teks = t("Daftar"),
                     onClick = onKembali,
-                    modifier = Modifier.width(if (tata.ringkas) 86.dp else 104.dp),
+                    modifier = Modifier.width(104.dp),
                     enabled = !berjalan,
                     contentPadding = PaddingValues(horizontal = 8.dp),
                 )
@@ -637,8 +636,8 @@ private fun EditorMisi(
                     },
                 textStyle = TextStyle(
                     fontFamily = FontFamily.Monospace,
-                    fontSize = if (tata.ringkas) 13.sp else 14.sp,
-                    lineHeight = if (tata.ringkas) 18.sp else 20.sp,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
                 ),
                 label = { Text("main.py") },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.None),
@@ -741,7 +740,7 @@ private fun EditorMisi(
                             tr("Kode awal dimuat.")
                         }
                     },
-                    modifier = Modifier.width(if (tata.ringkas) 96.dp else 110.dp),
+                    modifier = Modifier.width(110.dp),
                     enabled = !berjalan,
                     contentPadding = PaddingValues(horizontal = 8.dp),
                 )
@@ -762,47 +761,38 @@ private fun EditorMisi(
             }
         }
 
-        if (tata.duaKolom) {
-            Row(
+        // Satu susunan untuk semua keadaan. Saat ruang pendek/keyboard terbuka, hanya bagian
+        // editor yang bisa menggulir; papan tetap dipatok dan node editor tidak berpindah
+        // cabang supaya fokus serta keyboard tidak hilang saat IME terbuka.
+        Box(
+            Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
                 Modifier
+                    .widthIn(max = TataLetakResponsif.LEBAR_KONTEN)
                     .fillMaxSize()
                     .padding(tata.pad),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (!ime) kepala()
+                papan()
                 Column(
                     Modifier
+                        .fillMaxWidth()
                         .weight(1f)
-                        .fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(jarak),
+                        .then(
+                            if (tata.gulir) Modifier.verticalScroll(gulirEditor) else Modifier,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    kepala()
-                    papan()
-                }
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(jarak),
-                ) {
-                    ringkasan()
-                    editor(Modifier.weight(1f))
+                    if (!ime) ringkasan()
+                    editor(
+                        if (tata.gulir) Modifier.fillMaxWidth() else Modifier.weight(1f),
+                    )
                     pintasan()
                     aksi()
                 }
-            }
-        } else {
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(tata.pad),
-                verticalArrangement = Arrangement.spacedBy(jarak),
-            ) {
-                kepala()
-                papan()
-                ringkasan()
-                editor(Modifier.weight(1f))
-                pintasan()
-                aksi()
             }
         }
     }

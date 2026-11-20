@@ -3,117 +3,97 @@ package com.example.codefishing.frontend
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Kelompok ukuran layar yang dipakai layar Kuis dan Sandbox. */
-enum class BentukLayar {
-    /** Layar pendek (mis. 320×568 atau HP miring): semua elemen dirapatkan. */
-    RINGKAS,
-
-    /** HP biasa (360×640 ke atas). */
-    SEDANG,
-
-    /** Tablet atau HP miring yang cukup lebar: dua kolom. */
-    LEBAR,
-}
-
 /** Tata letak layar kuis. Adegan selalu di luar area gulir. */
 data class TataLetakKuis(
-    val duaKolom: Boolean,
     val tinggiAdegan: Dp,
     val kolomOpsi: Int,
     val pad: Dp,
-    val ringkas: Boolean,
 )
 
 /** Tata letak layar Sandbox. Papan selalu di luar area gulir. */
 data class TataLetakSandbox(
-    val duaKolom: Boolean,
     val tinggiPapan: Dp,
     val tinggiEditorMin: Dp,
     val pad: Dp,
-    val ringkas: Boolean,
+    /** True bila sisa ruang terlalu pendek: bagian editor boleh menggulir di dalam. */
+    val gulir: Boolean,
 )
 
 /**
- * Aturan tata letak adaptif untuk dua layar terpadat aplikasi.
+ * Aturan tata letak Kuis dan Sandbox.
  *
- * Semua keputusan berupa angka murni supaya bisa diuji tanpa emulator. Tujuannya satu: adegan
- * memancing dan papan misi tidak boleh ikut ter-scroll atau terdorong keluar layar oleh daftar
- * jawaban/editor. Karena itu tinggi keduanya dihitung dari tinggi layar yang tersedia, bukan
- * angka mati seperti 210dp.
+ * Semua HP memakai satu susunan yang sama: satu kolom, urutan yang sama, dan grid jawaban 2×2.
+ * Tidak ada mode dua kolom atau versi "ringkas" yang mengubah ukuran huruf. Lebar isi dibatasi
+ * [LEBAR_KONTEN] lalu dipusatkan, jadi tablet tidak ikut melar. Tinggi adegan/papan dihitung dari
+ * lebar isi dan tinggi yang tersedia, sehingga keduanya selalu terlihat tanpa perlu menggulir
+ * halaman; hanya panel jawaban atau editor yang boleh menggulir di dalam dirinya.
  */
 object TataLetakResponsif {
-    /** Lebar mulai dua kolom: tablet potret dan HP miring. */
-    val LEBAR_DUA_KOLOM: Dp = 600.dp
+    /** Lebar maksimum isi layar Kuis/Sandbox. */
+    val LEBAR_KONTEN: Dp = 480.dp
 
-    /** Di bawah tinggi ini (setelah toolbar) layar dianggap pendek. */
-    val TINGGI_RINGKAS: Dp = 640.dp
+    /** Lebar maksimum isi layar umum lain (Home, Peta, Materi, ...). */
+    val LEBAR_KONTEN_UMUM: Dp = 560.dp
+
+    /** Jarak tepi yang sama di semua ukuran layar. */
+    val PAD: Dp = 16.dp
+
+    /** Jawaban selalu dua kolom. */
+    val KOLOM_OPSI: Int = 2
 
     /** Tinggi minimum adegan agar animasi memancing masih terbaca. */
-    val TINGGI_ADEGAN_MIN: Dp = 96.dp
+    val TINGGI_ADEGAN_MIN: Dp = 110.dp
 
-    /** Tinggi maksimum adegan supaya soal tetap kebagian ruang di layar tinggi. */
-    val TINGGI_ADEGAN_MAKS: Dp = 300.dp
+    /** Tinggi minimum papan misi. */
+    val TINGGI_PAPAN_MIN: Dp = 96.dp
 
-    fun bentuk(lebar: Dp, tinggi: Dp): BentukLayar = when {
-        lebar >= LEBAR_DUA_KOLOM -> BentukLayar.LEBAR
-        tinggi < TINGGI_RINGKAS -> BentukLayar.RINGKAS
-        else -> BentukLayar.SEDANG
-    }
+    /** Tinggi papan saat keyboard terbuka: cukup untuk melihat posisi kapal dan ikan. */
+    val TINGGI_PAPAN_IME: Dp = 82.dp
 
-    fun kuis(lebar: Dp, tinggi: Dp): TataLetakKuis = when (bentuk(lebar, tinggi)) {
-        BentukLayar.LEBAR -> TataLetakKuis(
-            duaKolom = true,
-            tinggiAdegan = (tinggi * 0.5f).coerceIn(180.dp, TINGGI_ADEGAN_MAKS),
-            kolomOpsi = 2,
-            pad = if (tinggi < 480.dp) 10.dp else 16.dp,
-            ringkas = tinggi < 480.dp,
-        )
+    /** Tinggi minimum editor saat keyboard tertutup. */
+    val TINGGI_EDITOR_MIN: Dp = 120.dp
 
-        BentukLayar.RINGKAS -> TataLetakKuis(
-            duaKolom = false,
-            tinggiAdegan = (tinggi * 0.24f).coerceIn(TINGGI_ADEGAN_MIN, 130.dp),
-            kolomOpsi = 2,
-            pad = 10.dp,
-            ringkas = true,
-        )
-
-        BentukLayar.SEDANG -> TataLetakKuis(
-            duaKolom = false,
-            tinggiAdegan = (tinggi * 0.27f).coerceIn(130.dp, 190.dp),
-            kolomOpsi = 2,
-            pad = 14.dp,
-            ringkas = tinggi < 720.dp,
-        )
-    }
+    /** Tinggi minimum editor saat keyboard terbuka; sisanya dipakai papan mini dan pintasan. */
+    val TINGGI_EDITOR_MIN_IME: Dp = 100.dp
 
     /**
-     * Saat keyboard terbuka ([ime] = true), papan dipaksa menjadi mini-map supaya editor tetap
-     * lega. Tinggi 82–88dp masih cukup untuk melihat posisi kapal dan ikan.
+     * Di bawah tinggi ini bagian editor dipaksa bisa menggulir supaya papan, pintasan, dan
+     * tombol Jalankan tidak saling menimpa di HP pendek.
      */
-    fun sandbox(lebar: Dp, tinggi: Dp, ime: Boolean = false): TataLetakSandbox =
-        when (bentuk(lebar, tinggi)) {
-            BentukLayar.LEBAR -> TataLetakSandbox(
-                duaKolom = true,
-                tinggiPapan = if (ime) 96.dp else (tinggi * 0.62f).coerceIn(220.dp, 380.dp),
-                tinggiEditorMin = 120.dp,
-                pad = if (tinggi < 480.dp) 10.dp else 16.dp,
-                ringkas = tinggi < 480.dp,
-            )
+    val TINGGI_MIN_TANPA_GULIR: Dp = 560.dp
 
-            BentukLayar.RINGKAS -> TataLetakSandbox(
-                duaKolom = false,
-                tinggiPapan = if (ime) 82.dp else (tinggi * 0.24f).coerceIn(120.dp, 165.dp),
-                tinggiEditorMin = 100.dp,
-                pad = 10.dp,
-                ringkas = true,
-            )
+    /**
+     * Lebar kolom isi setelah dibatasi [LEBAR_KONTEN] dan dikurangi jarak tepi.
+     * Dipusatkan oleh layar masing-masing lewat `widthIn(max = LEBAR_KONTEN)`.
+     */
+    fun lebarKonten(lebarTersedia: Dp): Dp =
+        (lebarTersedia.coerceAtMost(LEBAR_KONTEN) - PAD * 2).coerceAtLeast(0.dp)
 
-            BentukLayar.SEDANG -> TataLetakSandbox(
-                duaKolom = false,
-                tinggiPapan = if (ime) 88.dp else (tinggi * 0.26f).coerceIn(145.dp, 195.dp),
-                tinggiEditorMin = 120.dp,
-                pad = 14.dp,
-                ringkas = tinggi < 720.dp,
-            )
+    fun kuis(lebarKonten: Dp, tinggiTersedia: Dp): TataLetakKuis {
+        // 0,56 × lebar isi menjaga adegan tetap proporsional terhadap soal; batas 40% tinggi
+        // mencegah adegan mendorong panel jawaban keluar layar pada HP pendek.
+        val adegan = (lebarKonten * 0.56f).coerceAtMost(tinggiTersedia * 0.40f)
+        return TataLetakKuis(
+            tinggiAdegan = adegan.coerceAtLeast(TINGGI_ADEGAN_MIN),
+            kolomOpsi = KOLOM_OPSI,
+            pad = PAD,
+        )
+    }
+
+    fun sandbox(lebarKonten: Dp, tinggiTersedia: Dp, ime: Boolean = false): TataLetakSandbox {
+        // Saat keyboard terbuka, papan dipaksa menjadi mini-map supaya editor tetap lega.
+        val papan = if (ime) {
+            TINGGI_PAPAN_IME
+        } else {
+            (lebarKonten * 0.52f)
+                .coerceAtMost(tinggiTersedia * 0.40f)
+                .coerceAtLeast(TINGGI_PAPAN_MIN)
         }
+        return TataLetakSandbox(
+            tinggiPapan = papan,
+            tinggiEditorMin = if (ime) TINGGI_EDITOR_MIN_IME else TINGGI_EDITOR_MIN,
+            pad = PAD,
+            gulir = ime || tinggiTersedia < TINGGI_MIN_TANPA_GULIR,
+        )
+    }
 }

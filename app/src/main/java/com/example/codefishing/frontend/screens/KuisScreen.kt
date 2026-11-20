@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -282,8 +283,10 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
             .background(Brush.verticalGradient(listOf(warna.latarAtas, warna.latarBawah))),
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val tata = remember(maxWidth, maxHeight) {
-                TataLetakResponsif.kuis(maxWidth, maxHeight)
+            // Satu susunan proporsional untuk semua HP: lebar isi dibatasi, lalu dipusatkan.
+            val lebarIsi = TataLetakResponsif.lebarKonten(maxWidth)
+            val tata = remember(lebarIsi, maxHeight) {
+                TataLetakResponsif.kuis(lebarIsi, maxHeight)
             }
 
             // Adegan dan kepala layar berada di luar area gulir. Hanya panel soal yang
@@ -301,7 +304,6 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
                     benar = benar,
                     salah = salah,
                     combo = combo,
-                    ringkas = tata.ringkas,
                 )
             }
             val adegan: @Composable () -> Unit = {
@@ -337,7 +339,6 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
                     jawabanBenar = jawabanBenar,
                     selesaiSoal = selesaiSoal,
                     kolomOpsi = tata.kolomOpsi,
-                    ringkas = tata.ringkas,
                     modifier = mod,
                     onPilih = { i ->
                         c.audio.play(Sfx.Klik)
@@ -370,39 +371,16 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
                 )
             }
 
-            if (tata.duaKolom) {
-                Row(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(tata.pad),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        kepala()
-                        BarProgres((indeks + 1f) / daftarSoal.size)
-                        adegan()
-                    }
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        panel(Modifier.weight(1f).fillMaxWidth())
-                        aksi()
-                    }
-                }
-            } else {
+            Box(
+                Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
                 Column(
                     Modifier
+                        .widthIn(max = TataLetakResponsif.LEBAR_KONTEN)
                         .fillMaxSize()
                         .padding(tata.pad),
-                    verticalArrangement = Arrangement.spacedBy(if (tata.ringkas) 6.dp else 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     kepala()
                     BarProgres((indeks + 1f) / daftarSoal.size)
@@ -482,17 +460,12 @@ private fun KepalaKuis(
     benar: Int,
     salah: Int,
     combo: Int,
-    ringkas: Boolean,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
                 nama,
-                style = if (ringkas) {
-                    MaterialTheme.typography.titleMedium
-                } else {
-                    MaterialTheme.typography.titleLarge
-                },
+                style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -503,15 +476,13 @@ private fun KepalaKuis(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (!ringkas) {
-                Text(
-                    t("Benar {} · Salah {} · Combo {}", benar, salah, combo),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                t("Benar {} · Salah {} · Combo {}", benar, salah, combo),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Text(
             "$xp XP",
@@ -559,7 +530,6 @@ private fun PanelJawaban(
     jawabanBenar: Boolean,
     selesaiSoal: Boolean,
     kolomOpsi: Int,
-    ringkas: Boolean,
     onPilih: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -578,11 +548,11 @@ private fun PanelJawaban(
 
     Column(
         modifier.verticalScroll(scroll),
-        verticalArrangement = Arrangement.spacedBy(if (ringkas) 6.dp else 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        KartuSoal(soal.teks, ringkas)
+        KartuSoal(soal.teks)
         if (soal.kode.isNotBlank()) {
-            KodeBlok(soal.kode, judul = t("KODE · PYTHON"), ringkas = ringkas)
+            KodeBlok(soal.kode, judul = t("KODE · PYTHON"))
         }
         GridPilihan(
             pilihan = soal.pilihan,
@@ -590,7 +560,6 @@ private fun PanelJawaban(
             kandidat = kandidat,
             terkunci = terkunci,
             kolom = kolomOpsi,
-            ringkas = ringkas,
             onPilih = onPilih,
         )
         if (selesaiSoal) {
@@ -622,7 +591,6 @@ private fun GridPilihan(
     kandidat: Int?,
     terkunci: Boolean,
     kolom: Int,
-    ringkas: Boolean,
     onPilih: (Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -643,7 +611,6 @@ private fun GridPilihan(
                         benarIni = p.benar,
                         terkunci = terkunci,
                         bisaPilih = !terkunci && kandidat == null,
-                        ringkas = ringkas,
                         onClick = { onPilih(i) },
                         modifier = Modifier.weight(1f),
                     )
@@ -663,7 +630,6 @@ private fun OpsiJawaban(
     benarIni: Boolean,
     terkunci: Boolean,
     bisaPilih: Boolean,
-    ringkas: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -688,41 +654,33 @@ private fun OpsiJawaban(
             .background(warnaOpsi, RoundedCornerShape(14.dp))
             .border(1.dp, border, RoundedCornerShape(14.dp))
             .clickable(enabled = bisaPilih, onClick = onClick)
-            .padding(if (ringkas) 10.dp else 14.dp),
+            .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (ringkas) 8.dp else 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
             Modifier
-                .size(if (ringkas) 26.dp else 32.dp)
+                .size(32.dp)
                 .background(warna.garis, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 huruf,
                 fontWeight = FontWeight.Bold,
-                style = if (ringkas) {
-                    MaterialTheme.typography.labelMedium
-                } else {
-                    MaterialTheme.typography.bodyMedium
-                },
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
         Text(
             teks,
-            style = if (ringkas) {
-                MaterialTheme.typography.bodyMedium
-            } else {
-                MaterialTheme.typography.bodyLarge
-            },
+            style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
         )
         if (terkunci && benarIni) {
-            Gambar(Art.ikon_berhasil, t("Jawaban benar"), Modifier.size(if (ringkas) 20.dp else 26.dp))
+            Gambar(Art.ikon_berhasil, t("Jawaban benar"), Modifier.size(26.dp))
         }
         if (terkunci && dipilih && !benarIni) {
-            Gambar(Art.ikon_error, t("Jawaban salah"), Modifier.size(if (ringkas) 20.dp else 26.dp))
+            Gambar(Art.ikon_error, t("Jawaban salah"), Modifier.size(26.dp))
         }
     }
 }
@@ -765,7 +723,7 @@ private fun AksiKuis(
  * kartu sehingga pemain sulit tahu mana yang harus dibaca sebagai pertanyaan.
  */
 @Composable
-private fun KartuSoal(teks: String, ringkas: Boolean = false) {
+private fun KartuSoal(teks: String) {
     val warna = LocalWarna.current
     val bentuk = RoundedCornerShape(20.dp)
     val aksen = MaterialTheme.colorScheme.primary
@@ -780,8 +738,8 @@ private fun KartuSoal(teks: String, ringkas: Boolean = false) {
         // Pita kiri berwarna aksen: penanda visual "ini instruksi", bukan kode.
         Box(Modifier.width(5.dp).fillMaxHeight().background(aksen))
         Column(
-            Modifier.weight(1f).padding(if (ringkas) 12.dp else 16.dp),
-            verticalArrangement = Arrangement.spacedBy(if (ringkas) 6.dp else 10.dp),
+            Modifier.weight(1f).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 Modifier
@@ -801,13 +759,9 @@ private fun KartuSoal(teks: String, ringkas: Boolean = false) {
             }
             Text(
                 teks,
-                style = if (ringkas) {
-                    MaterialTheme.typography.bodyMedium
-                } else {
-                    MaterialTheme.typography.bodyLarge
-                },
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                lineHeight = if (ringkas) 22.sp else 26.sp,
+                lineHeight = 26.sp,
             )
         }
     }

@@ -27,11 +27,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.art.Art
@@ -230,36 +232,60 @@ fun App() {
                 }
             },
         ) { padding ->
-            AnimatedContent(
-                targetState = saatIni.screen to saatIni.stage,
-                // Transisi dibuat singkat dan tanpa animasi ukuran. Selama transisi layar lama dan baru
-                // sama-sama tersusun dan digambar; bawaan (300 ms masuk + SizeTransform pegas) membuat
-                // jendela patah-patah itu lebih panjang di HP menengah.
-                transitionSpec = {
-                    ContentTransform(
-                        targetContentEnter = fadeIn(tween(150, easing = LinearOutSlowInEasing)),
-                        initialContentExit = fadeOut(tween(90, easing = LinearEasing)),
-                        sizeTransform = null,
-                    )
-                },
-                label = "screen_transition"
-            ) { (screen, _) ->
-                when (screen) {
-                    Screen.Home -> HomeScreen(nav, padding)
-                    Screen.PilihMode -> PilihModeScreen(nav, padding)
-                    Screen.Peta -> PetaScreen(nav, padding)
-                    Screen.Materi -> MateriScreen(nav, padding)
-                    Screen.Kuis -> KuisScreen(nav, padding)
-                    Screen.HasilStage -> HasilStageScreen(nav, padding, onBerlayar = { berlayar = it })
-                    Screen.Sandbox -> SandboxScreen(nav, padding)
-                    Screen.HasilProgram -> HasilProgramScreen(nav, padding)
-                    Screen.Koleksi -> KoleksiScreen(nav, padding)
-                    Screen.Pengaturan -> PengaturanScreen(nav, padding)
-                    Screen.UmpanHabis -> UmpanHabisScreen(nav, padding)
-                    Screen.Boss -> BossScreen(nav, padding)
-                    Screen.Akuarium -> AkuariumScreen(nav, padding)
-                    Screen.GaleriAset -> GaleriAsetScreen(padding)
-                    Screen.Pengenalan -> Unit
+            // Semua layar dibatasi lebarnya lalu dipusatkan supaya tablet tidak melar.
+            // Peta dikecualikan karena memang kanvas penuh. Gradien dipasang di luar batas
+            // lebar agar warna latar tidak terpotong di sisi layar besar.
+            val warnaApp = LocalWarna.current
+            val layarPenuh = saatIni.screen == Screen.Peta
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(listOf(warnaApp.latarAtas, warnaApp.latarBawah)),
+                    ),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                Box(
+                    if (layarPenuh) {
+                        Modifier.fillMaxSize()
+                    } else {
+                        Modifier
+                            .widthIn(max = TataLetakResponsif.LEBAR_KONTEN_UMUM)
+                            .fillMaxSize()
+                    },
+                ) {
+                    AnimatedContent(
+                        targetState = saatIni.screen to saatIni.stage,
+                        // Transisi dibuat singkat dan tanpa animasi ukuran. Selama transisi layar lama dan baru
+                        // sama-sama tersusun dan digambar; bawaan (300 ms masuk + SizeTransform pegas) membuat
+                        // jendela patah-patah itu lebih panjang di HP menengah.
+                        transitionSpec = {
+                            ContentTransform(
+                                targetContentEnter = fadeIn(tween(150, easing = LinearOutSlowInEasing)),
+                                initialContentExit = fadeOut(tween(90, easing = LinearEasing)),
+                                sizeTransform = null,
+                            )
+                        },
+                        label = "screen_transition"
+                    ) { (screen, _) ->
+                        when (screen) {
+                            Screen.Home -> HomeScreen(nav, padding)
+                            Screen.PilihMode -> PilihModeScreen(nav, padding)
+                            Screen.Peta -> PetaScreen(nav, padding)
+                            Screen.Materi -> MateriScreen(nav, padding)
+                            Screen.Kuis -> KuisScreen(nav, padding)
+                            Screen.HasilStage -> HasilStageScreen(nav, padding, onBerlayar = { berlayar = it })
+                            Screen.Sandbox -> SandboxScreen(nav, padding)
+                            Screen.HasilProgram -> HasilProgramScreen(nav, padding)
+                            Screen.Koleksi -> KoleksiScreen(nav, padding)
+                            Screen.Pengaturan -> PengaturanScreen(nav, padding)
+                            Screen.UmpanHabis -> UmpanHabisScreen(nav, padding)
+                            Screen.Boss -> BossScreen(nav, padding)
+                            Screen.Akuarium -> AkuariumScreen(nav, padding)
+                            Screen.GaleriAset -> GaleriAsetScreen(padding)
+                            Screen.Pengenalan -> Unit
+                        }
+                    }
                 }
             }
         }
