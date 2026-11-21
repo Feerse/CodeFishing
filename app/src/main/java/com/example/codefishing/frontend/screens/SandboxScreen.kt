@@ -63,6 +63,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -494,9 +495,24 @@ private fun EditorMisi(
     var hasilSheet by remember(misi.nomor) { mutableStateOf(false) }
     // Tampilan papan penuh saat pemain mengetik; papan inline disembunyikan agar editor lega.
     var papanPenuh by remember(misi.nomor) { mutableStateOf(false) }
+    // Membuka peta penuh menutup keyboard. Setelah dialog ditutup, fokus dan keyboard
+    // dikembalikan supaya pemain tetap berada di mode mengetik tanpa mengetuk editor lagi.
+    var memulihkanKetik by remember(misi.nomor) { mutableStateOf(false) }
     val fokus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val pengungkapPintasan = remember { BringIntoViewRequester() }
+
+    LaunchedEffect(papanPenuh, memulihkanKetik) {
+        if (papanPenuh || !memulihkanKetik) return@LaunchedEffect
+        // Satu frame agar dialog benar-benar lepas dari jendela utama sebelum fokus diminta.
+        withFrameNanos { }
+        fokus.requestFocus()
+        keyboard?.show()
+        // Bila keyboard tidak muncul (mis. perangkat berkeyboard fisik), papan tetap dipulihkan
+        // agar layar tidak tertahan pada baris peta.
+        delay(700)
+        memulihkanKetik = false
+    }
 
     fun terapkanKode(nilai: TextFieldValue) {
         kode = nilai
@@ -622,6 +638,9 @@ private fun EditorMisi(
                         .border(1.dp, warna.garis, RoundedCornerShape(50))
                         .clickable {
                             c.audio.play(Sfx.Klik)
+                            // Tandai dulu: setelah peta ditutup, keyboard harus kembali sehingga
+                            // mode mengetik tidak berakhir hanya karena dialog merebut fokus.
+                            memulihkanKetik = true
                             keyboard?.hide()
                             papanPenuh = true
                         }
@@ -721,6 +740,7 @@ private fun EditorMisi(
                         // Tutup mode mengetik agar papan inline kembali dan animasi kapal terlihat.
                         keyboard?.hide()
                         papanPenuh = false
+                        memulihkanKetik = false
                         berjalan = true
                         pesanSimpan = null
                         pesanKodeAwal = null
@@ -829,7 +849,7 @@ private fun EditorMisi(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (!ime) kepala()
-                if (tata.tampilPapan) {
+                if (tata.tampilPapan && !memulihkanKetik) {
                     papan()
                 } else {
                     barisPeta()
