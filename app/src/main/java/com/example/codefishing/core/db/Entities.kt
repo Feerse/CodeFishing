@@ -139,6 +139,8 @@ data class PilihanEntity(
     val teks: String,
     val benar: Int = 0,
     val urutan: Int,
+    /** Alasan singkat untuk pilihan ini, tampil setelah jawaban dikunci. */
+    val penjelasan: String = "",
 )
 
 @Entity(

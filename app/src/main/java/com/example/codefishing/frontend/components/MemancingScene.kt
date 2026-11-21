@@ -77,6 +77,12 @@ private fun durasiAksi(fase: FasePancing, jenis: JenisAdegan): Int = when (fase)
     FasePancing.Lempar -> durasiLemparAdegan(jenis)
 }
 
+/**
+ * Lama satu fase animasi adegan dalam milidetik. Dipakai layar Kuis supaya tidak menggulir ke
+ * pembahasan sebelum ikan benar-benar tertangkap atau kail putus.
+ */
+fun durasiFaseAdegan(fase: FasePancing, jenis: JenisAdegan): Int = durasiAksi(fase, jenis)
+
 // Ilustrasi adegan selalu bertema malam/dalam laut (gelap) di tema gelap MAUPUN terang, jadi semua
 // elemen yang digambar di atasnya memakai warna terang tetap. Dulu tali, ombak, salju, dan hujan
 // memakai warna tema (teksDiAdegan) yang di tema terang berupa navy gelap dan nyaris tak terlihat.

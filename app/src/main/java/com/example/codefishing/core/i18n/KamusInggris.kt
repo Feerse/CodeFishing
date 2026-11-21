@@ -136,6 +136,7 @@ internal object KamusInggris {
         "Boss Dikalahkan!" to "Boss Defeated!",
         "Skor" to "Score",
         "Benar" to "Correct",
+        "Benar:" to "Correct:",
         "Skor terbaik" to "Best score",
         "Skor terbaik stage ini belum tersedia. Selesaikan kuis untuk melihat hasil lengkap." to
             "This stage's best score is not available yet. Finish the quiz to see the full results.",
@@ -432,6 +433,8 @@ internal object KamusInggris {
         "Tanda ? = petak belum diperiksa. Pakai lihat() untuk membukanya, gratis tanpa tick." to
             "? = tile not inspected yet. Use lihat() to reveal it \u2014 free, no ticks.",
         "Peta Misi" to "Mission Map",
+        "Studi Kasus" to "Case Study",
+        "Lihat studi kasus" to "View the case study",
         "Simulasi" to "Simulation",
         "Posisi Akhir" to "Final Position",
         "MEMUAT" to "LOADING",
@@ -517,6 +520,7 @@ internal object KamusInggris {
         "Jala" to "Net",
         "Ikan tertangkap" to "Fish caught",
         "Salah" to "Wrong",
+        "Salah:" to "Wrong:",
         "Bintang terisi" to "Filled star",
         "Bintang kosong" to "Empty star",
         "Umpan terisi" to "Filled bait slot",

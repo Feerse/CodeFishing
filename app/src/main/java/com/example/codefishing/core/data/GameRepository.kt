@@ -288,7 +288,7 @@ class GameRepository(
                     poin = s.poin,
                     pilihan = acakPilihan(
                         contentDao.pilihan(s.id).map { p ->
-                            PilihanKuis(p.id, p.teks, p.benar == 1)
+                            PilihanKuis(p.id, p.teks, p.benar == 1, p.penjelasan)
                         },
                         s.id,
                     ),

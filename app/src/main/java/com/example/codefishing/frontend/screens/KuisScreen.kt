@@ -1,17 +1,18 @@
 package com.example.codefishing.frontend.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -67,6 +70,7 @@ import com.example.codefishing.frontend.components.KodeBlok
 import com.example.codefishing.frontend.components.MemancingScene
 import com.example.codefishing.frontend.components.JenisAdegan
 import com.example.codefishing.frontend.components.adeganStage
+import com.example.codefishing.frontend.components.durasiFaseAdegan
 import com.example.codefishing.frontend.components.durasiLemparAdegan
 import com.example.codefishing.frontend.components.gambarIkan
 import com.example.codefishing.frontend.components.jenisAdeganStage
@@ -77,7 +81,6 @@ import com.example.codefishing.frontend.components.TombolSekunder
 import com.example.codefishing.frontend.components.TombolUtama
 import com.example.codefishing.frontend.TataLetakResponsif
 import com.example.codefishing.pemula.PilihanKuis
-import com.example.codefishing.pemula.SoalKuis
 import com.example.codefishing.pemula.minimalBenar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -185,6 +188,47 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
     val selesaiSoal = terkunci && !menungguAksi
     val jenisAdegan = jenisAdeganStage(d.stage.nomor, d.stage.tipe == "boss")
 
+    // Halaman kuis menggulir sebagai satu kesatuan, seperti layout awal. Adegan ditonton dulu
+    // sampai ikan tertangkap atau kail putus; baru setelah animasi itu selesai halaman bergeser
+    // ke pembahasan. Menggulir terlalu cepat membuat hasil pancingan tidak sempat terlihat.
+    val gulirHalaman = rememberScrollState()
+    val pengungkapAdegan = remember { BringIntoViewRequester() }
+    var adeganSelesai by remember(d) { mutableStateOf(false) }
+    var tampilBadgeBoss by remember(d.stage.id) {
+        mutableStateOf(d.stage.tipe == "boss")
+    }
+    LaunchedEffect(soal.id) {
+        adeganSelesai = false
+        gulirHalaman.scrollTo(0)
+    }
+    // Jawaban dikunci: naikkan adegan dulu supaya lemparan, tarikan ikan, atau kail yang putus
+    // terlihat utuh. Gulir ke pembahasan baru dilakukan setelah animasi itu selesai.
+    LaunchedEffect(fase) {
+        when (fase) {
+            FasePancing.Lempar -> pengungkapAdegan.bringIntoView()
+            FasePancing.Dapat, FasePancing.Lepas -> {
+                delay(durasiFaseAdegan(fase, jenisAdegan).toLong())
+                adeganSelesai = true
+            }
+            FasePancing.Diam -> Unit
+        }
+    }
+    LaunchedEffect(adeganSelesai, selesaiSoal) {
+        if (adeganSelesai && selesaiSoal) {
+            // Dua frame: satu untuk kartu pembahasan masuk komposisi, satu untuk tingginya stabil.
+            withFrameNanos { }
+            withFrameNanos { }
+            gulirHalaman.animateScrollTo(gulirHalaman.maxValue)
+        }
+    }
+    // Peringatan boss hanya singkat; setelah itu adegan bebas dari tumpukan lencana.
+    LaunchedEffect(d.stage.id) {
+        if (d.stage.tipe == "boss") {
+            delay(2200)
+            tampilBadgeBoss = false
+        }
+    }
+
     // Suara aksi sesuai adegan: cipratan diputar tepat saat alat menyentuh air (bukan saat
     // aksi baru mulai), dan hanya untuk aksi di permukaan air.
     LaunchedEffect(fase) {
@@ -282,32 +326,45 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
             .padding(padding)
             .background(Brush.verticalGradient(listOf(warna.latarAtas, warna.latarBawah))),
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            // Satu susunan proporsional untuk semua HP: lebar isi dibatasi, lalu dipusatkan.
-            val lebarIsi = TataLetakResponsif.lebarKonten(maxWidth)
-            val tata = remember(lebarIsi, maxHeight) {
-                TataLetakResponsif.kuis(lebarIsi, maxHeight)
-            }
-
-            // Adegan dan kepala layar berada di luar area gulir. Hanya panel soal yang
-            // menggulir, jadi pemancingan selalu terlihat di ukuran layar mana pun.
-            val kepala: @Composable () -> Unit = {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            // Kuis memakai satu kolom yang menggulir seperti layout awal: adegan, soal, empat
+            // pilihan bertumpuk, lalu pembahasan. Setelah jawaban dikunci halaman bergeser
+            // otomatis ke pembahasan.
+            Column(
+                Modifier
+                    .widthIn(max = TataLetakResponsif.LEBAR_KONTEN)
+                    .fillMaxSize()
+                    .verticalScroll(gulirHalaman)
+                    .padding(TataLetakResponsif.PAD),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 KepalaKuis(
                     nama = d.stage.nama,
-                    info = t(
-                        "Soal {} dari {} · {}",
-                        indeks + 1,
-                        daftarSoal.size,
-                        d.stage.tipe.uppercase(),
-                    ),
+                    nomor = indeks + 1,
+                    total = daftarSoal.size,
                     xp = xp,
-                    benar = benar,
-                    salah = salah,
-                    combo = combo,
                 )
-            }
-            val adegan: @Composable () -> Unit = {
-                Box(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    BarProgres(
+                        (indeks + 1f) / daftarSoal.size,
+                        Modifier.weight(1f),
+                    )
+                    Text(
+                        "${indeks + 1}/${daftarSoal.size}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .bringIntoViewRequester(pengungkapAdegan),
+                ) {
                     MemancingScene(
                         fase = fase,
                         varianBoss = d.stage.tipe == "boss",
@@ -319,37 +376,50 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
                         nomorStage = d.stage.nomor,
                         berhasil = jawabanBenar,
                         tier = ikanTarget?.tier ?: "biasa",
-                        tinggi = tata.tinggiAdegan,
                     )
                     if (d.stage.tipe == "boss") {
-                        BadgeBoss(
-                            jumlahSoal = daftarSoal.size,
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = tampilBadgeBoss,
                             modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(8.dp),
-                        )
+                                .align(Alignment.TopCenter)
+                                .padding(top = 8.dp),
+                            enter = fadeIn(tween(200)),
+                            exit = fadeOut(tween(350)),
+                        ) {
+                            BadgeBoss(jumlahSoal = daftarSoal.size)
+                        }
                     }
                 }
-            }
-            val panel: @Composable (Modifier) -> Unit = { mod ->
-                PanelJawaban(
-                    soal = soal,
-                    terpilih = terpilih,
-                    kandidat = kandidat,
-                    jawabanBenar = jawabanBenar,
-                    selesaiSoal = selesaiSoal,
-                    kolomOpsi = tata.kolomOpsi,
-                    modifier = mod,
-                    onPilih = { i ->
-                        c.audio.play(Sfx.Klik)
-                        if (pengaturan?.haptik != 0) {
-                            haptik.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
-                        kandidat = i
-                    },
-                )
-            }
-            val aksi: @Composable () -> Unit = {
+
+                KartuSoal(soal.teks)
+                if (soal.kode.isNotBlank()) {
+                    KodeBlok(soal.kode, judul = t("KODE · PYTHON"))
+                }
+
+                soal.pilihan.forEachIndexed { i, p ->
+                    OpsiJawaban(
+                        huruf = ('A' + i).toString(),
+                        teks = p.teks,
+                        penjelasan = p.penjelasan,
+                        dipilih = terpilih == i,
+                        kandidatIni = kandidat == i,
+                        benarIni = p.benar,
+                        terkunci = terkunci,
+                        bisaPilih = !terkunci && kandidat == null,
+                        onClick = {
+                            c.audio.play(Sfx.Klik)
+                            if (pengaturan?.haptik != 0) {
+                                haptik.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                            kandidat = i
+                        },
+                    )
+                }
+
+                if (selesaiSoal) {
+                    KartuPembahasan(jawabanBenar, soal.pembahasan)
+                }
+
                 AksiKuis(
                     terkunci = terkunci,
                     menyimpan = menyimpan,
@@ -369,25 +439,6 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
                         }
                     },
                 )
-            }
-
-            Box(
-                Modifier.fillMaxSize(),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Column(
-                    Modifier
-                        .widthIn(max = TataLetakResponsif.LEBAR_KONTEN)
-                        .fillMaxSize()
-                        .padding(tata.pad),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    kepala()
-                    BarProgres((indeks + 1f) / daftarSoal.size)
-                    adegan()
-                    panel(Modifier.weight(1f).fillMaxWidth())
-                    aksi()
-                }
             }
         }
     }
@@ -451,44 +502,44 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
     }
 }
 
-/** Kepala kuis: judul stage, nomor soal, XP, dan statistik ringkas. */
+/**
+ * Kepala kuis dua baris: nama stage + XP, lalu progres + nomor soal. Statistik benar/salah
+ * sengaja tidak ditampilkan terus-menerus agar tidak mengambil perhatian dari soal; combo
+ * tetap terlihat di adegan dan rekap lengkap ada di layar hasil.
+ */
 @Composable
 private fun KepalaKuis(
     nama: String,
-    info: String,
+    nomor: Int,
+    total: Int,
     xp: Int,
-    benar: Int,
-    salah: Int,
-    combo: Int,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            nama,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            Modifier
+                .background(
+                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f),
+                    RoundedCornerShape(50),
+                )
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        ) {
             Text(
-                nama,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                info,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                t("Benar {} · Salah {} · Combo {}", benar, salah, combo),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                "$xp XP",
+                color = MaterialTheme.colorScheme.tertiary,
+                style = MaterialTheme.typography.labelMedium,
             )
         }
-        Text(
-            "$xp XP",
-            color = MaterialTheme.colorScheme.tertiary,
-            style = MaterialTheme.typography.labelLarge,
-        )
     }
 }
 
@@ -518,105 +569,21 @@ private fun BadgeBoss(jumlahSoal: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Panel soal yang boleh menggulir. Adegan tidak ada di sini supaya tidak pernah ikut ter-scroll.
- * Saat jawaban dikunci, panel otomatis menggulir ke pembahasan di bagian bawah.
- */
+/** Ringkasan jawaban setelah dikunci, menjadi sasaran gulir otomatis. */
 @Composable
-private fun PanelJawaban(
-    soal: SoalKuis,
-    terpilih: Int?,
-    kandidat: Int?,
-    jawabanBenar: Boolean,
-    selesaiSoal: Boolean,
-    kolomOpsi: Int,
-    onPilih: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun KartuPembahasan(benar: Boolean, teks: String) {
     val warna = LocalWarna.current
-    val terkunci = terpilih != null
-    val scroll = rememberScrollState()
-
-    LaunchedEffect(soal.id) { scroll.scrollTo(0) }
-    LaunchedEffect(selesaiSoal) {
-        if (selesaiSoal) {
-            // Tunggu satu frame agar tinggi panel sudah memperhitungkan kartu pembahasan.
-            withFrameNanos { }
-            scroll.animateScrollTo(scroll.maxValue)
-        }
-    }
-
-    Column(
-        modifier.verticalScroll(scroll),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    Kartu(
+        Modifier.fillMaxWidth(),
+        warna = if (benar) warna.suksesLatar else warna.bahayaLatar,
     ) {
-        KartuSoal(soal.teks)
-        if (soal.kode.isNotBlank()) {
-            KodeBlok(soal.kode, judul = t("KODE · PYTHON"))
-        }
-        GridPilihan(
-            pilihan = soal.pilihan,
-            terpilih = terpilih,
-            kandidat = kandidat,
-            terkunci = terkunci,
-            kolom = kolomOpsi,
-            onPilih = onPilih,
-        )
-        if (selesaiSoal) {
-            Kartu(
-                Modifier.fillMaxWidth(),
-                warna = if (jawabanBenar) warna.suksesLatar else warna.bahayaLatar,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        if (jawabanBenar) t("Tepat!") else t("Belum tepat"),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (jawabanBenar) warna.suksesTeks else warna.bahayaTeks,
-                    )
-                    Text(soal.pembahasan, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-    }
-}
-
-/**
- * Pilihan jawaban dalam grid dua kolom. Empat baris penuh dulu memakan ±100dp lebih banyak,
- * yang membuat adegan terdorong keluar layar di HP pendek.
- */
-@Composable
-private fun GridPilihan(
-    pilihan: List<PilihanKuis>,
-    terpilih: Int?,
-    kandidat: Int?,
-    terkunci: Boolean,
-    kolom: Int,
-    onPilih: (Int) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        pilihan.chunked(kolom).forEachIndexed { baris, isi ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                isi.forEachIndexed { kolomKe, p ->
-                    val i = baris * kolom + kolomKe
-                    OpsiJawaban(
-                        huruf = ('A' + i).toString(),
-                        teks = p.teks,
-                        dipilih = terpilih == i,
-                        kandidatIni = kandidat == i,
-                        benarIni = p.benar,
-                        terkunci = terkunci,
-                        bisaPilih = !terkunci && kandidat == null,
-                        onClick = { onPilih(i) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                repeat(kolom - isi.size) { Spacer(Modifier.weight(1f)) }
-            }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                if (benar) t("Tepat!") else t("Belum tepat"),
+                style = MaterialTheme.typography.titleMedium,
+                color = if (benar) warna.suksesTeks else warna.bahayaTeks,
+            )
+            Text(teks, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -625,6 +592,7 @@ private fun GridPilihan(
 private fun OpsiJawaban(
     huruf: String,
     teks: String,
+    penjelasan: String,
     dipilih: Boolean,
     kandidatIni: Boolean,
     benarIni: Boolean,
@@ -648,39 +616,65 @@ private fun OpsiJawaban(
         dipilih -> warna.bahayaTeks
         else -> warna.garis
     }
-    Row(
+    Column(
         modifier
-            .fillMaxHeight()
+            .fillMaxWidth()
             .background(warnaOpsi, RoundedCornerShape(14.dp))
             .border(1.dp, border, RoundedCornerShape(14.dp))
             .clickable(enabled = bisaPilih, onClick = onClick)
             .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(
-            Modifier
-                .size(32.dp)
-                .background(warna.garis, CircleShape),
-            contentAlignment = Alignment.Center,
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Box(
+                Modifier
+                    .size(32.dp)
+                    .background(warna.garis, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    huruf,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
             Text(
-                huruf,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                teks,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
             )
+            if (terkunci && benarIni) {
+                Gambar(Art.ikon_berhasil, t("Jawaban benar"), Modifier.size(26.dp))
+            }
+            if (terkunci && dipilih && !benarIni) {
+                Gambar(Art.ikon_error, t("Jawaban salah"), Modifier.size(26.dp))
+            }
         }
-        Text(
-            teks,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
-        if (terkunci && benarIni) {
-            Gambar(Art.ikon_berhasil, t("Jawaban benar"), Modifier.size(26.dp))
-        }
-        if (terkunci && dipilih && !benarIni) {
-            Gambar(Art.ikon_error, t("Jawaban salah"), Modifier.size(26.dp))
+        if (terkunci && penjelasan.isNotBlank()) {
+            // Penjelasan tiap opsi sejajar dengan teks jawaban, bukan dengan huruf A/B/C/D.
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 44.dp, top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    if (benarIni) t("Benar:") else t("Salah:"),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (benarIni) warna.suksesTeks else warna.bahayaTeks,
+                )
+                Text(
+                    penjelasan,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }

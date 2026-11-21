@@ -40,6 +40,8 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -97,6 +99,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.data.TangkapanMasuk
@@ -488,6 +492,8 @@ private fun EditorMisi(
     var pesanKodeAwal by remember(misi.nomor) { mutableStateOf<String?>(null) }
     var infoMisi by remember(misi.nomor) { mutableStateOf(false) }
     var hasilSheet by remember(misi.nomor) { mutableStateOf(false) }
+    // Tampilan papan penuh saat pemain mengetik; papan inline disembunyikan agar editor lega.
+    var papanPenuh by remember(misi.nomor) { mutableStateOf(false) }
     val fokus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val pengungkapPintasan = remember { BringIntoViewRequester() }
@@ -588,6 +594,50 @@ private fun EditorMisi(
                 ringkas = true,
             )
         }
+        // Saat mengetik, papan diganti baris tipis berisi konteks misi + tombol peta.
+        val barisPeta: @Composable () -> Unit = {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        t("Misi {}", misi.nomor),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = aksen,
+                        maxLines = 1,
+                    )
+                    Text(
+                        misi.judul,
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(warna.kartu)
+                        .border(1.dp, warna.garis, RoundedCornerShape(50))
+                        .clickable {
+                            c.audio.play(Sfx.Klik)
+                            keyboard?.hide()
+                            papanPenuh = true
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Gambar(
+                        if (warna.gelap) Art.kompas_terang else Art.kompas,
+                        t("Lihat studi kasus"),
+                        Modifier.size(18.dp),
+                    )
+                    Text(t("Peta"), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
         val ringkasan: @Composable () -> Unit = {
             val r = hasil
             if (r != null && tampilHasil) {
@@ -668,6 +718,9 @@ private fun EditorMisi(
                     teks = t(if (berjalan) "Menjalankan..." else "Jalankan"),
                     onClick = {
                         if (berjalan || semuaIkan.isEmpty()) return@TombolUtama
+                        // Tutup mode mengetik agar papan inline kembali dan animasi kapal terlihat.
+                        keyboard?.hide()
+                        papanPenuh = false
                         berjalan = true
                         pesanSimpan = null
                         pesanKodeAwal = null
@@ -776,7 +829,11 @@ private fun EditorMisi(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (!ime) kepala()
-                papan()
+                if (tata.tampilPapan) {
+                    papan()
+                } else {
+                    barisPeta()
+                }
                 Column(
                     Modifier
                         .fillMaxWidth()
@@ -792,6 +849,76 @@ private fun EditorMisi(
                     )
                     pintasan()
                     aksi()
+                }
+            }
+        }
+    }
+
+    // Tampilan penuh studi kasus: dibuka dari tombol Peta saat pemain mengetik.
+    if (papanPenuh) {
+        Dialog(
+            onDismissRequest = { papanPenuh = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(warna.latarAtas, warna.latarBawah)))
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(16.dp),
+            ) {
+                Column(
+                    Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                t("Studi Kasus"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = aksen,
+                            )
+                            Text(
+                                t("Misi {} · {}", misi.nomor, misi.judul),
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        TombolSekunder(
+                            teks = t("Tutup"),
+                            onClick = {
+                                c.audio.play(Sfx.Klik)
+                                papanPenuh = false
+                            },
+                            modifier = Modifier.width(96.dp),
+                        )
+                    }
+                    BoxWithConstraints(
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                    ) {
+                        // Papan penuh memakai seluruh tinggi yang tersedia, bukan tinggi mini-map.
+                        val tinggiPapanPenuh = maxHeight
+                            .coerceAtMost(520.dp)
+                            .coerceAtLeast(160.dp)
+                        PapanMisi(
+                            misi = misi,
+                            hasil = hasil,
+                            petaIkan = petaIkan,
+                            memuat = semuaIkan.isEmpty(),
+                            haptikAktif = (pengaturan?.haptik ?: 1) != 0,
+                            aksen = aksen,
+                            onSelesaiAnimasi = { tampilHasil = true },
+                            batasTinggi = tinggiPapanPenuh,
+                            ringkas = false,
+                        )
+                    }
                 }
             }
         }

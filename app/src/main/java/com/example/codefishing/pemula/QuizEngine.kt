@@ -5,6 +5,8 @@ data class PilihanKuis(
     val id: Int,
     val teks: String,
     val benar: Boolean,
+    /** Penjelasan singkat kenapa pilihan ini benar atau salah; ditampilkan setelah jawaban dikunci. */
+    val penjelasan: String = "",
 )
 
 data class SoalKuis(

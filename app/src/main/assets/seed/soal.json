@@ -15,28 +15,32 @@
     "soal_id": 1,
     "teks": "print",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "print() adalah fungsi bawaan Python untuk menampilkan teks ke layar."
    },
    {
     "id": 21,
     "soal_id": 1,
     "teks": "echo",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "echo adalah perintah shell/terminal, bukan fungsi Python."
    },
    {
     "id": 22,
     "soal_id": 1,
     "teks": "show",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "show bukan fungsi bawaan Python; nama itu tidak dikenali."
    },
    {
     "id": 23,
     "soal_id": 1,
     "teks": "Print",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Python peka huruf besar-kecil; Print bukan nama fungsi cetak bawaan."
    }
   ]
  },
@@ -56,28 +60,32 @@
     "soal_id": 2,
     "teks": "\"Halo\"",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Teks dibungkus tanda kutip ganda, jadi Python membacanya sebagai teks."
    },
    {
     "id": 31,
     "soal_id": 2,
     "teks": "Halo",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tanpa tanda kutip, Halo dianggap nama variabel yang belum tentu ada."
    },
    {
     "id": 32,
     "soal_id": 2,
     "teks": "Halo()",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Halo() akan memanggil fungsi bernama Halo, bukan mengirim teks."
    },
    {
     "id": 33,
     "soal_id": 2,
     "teks": "'Halo",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tanda kutip tunggalnya belum ditutup, sehingga baris ini error."
    }
   ]
  },
@@ -97,28 +105,32 @@
     "soal_id": 3,
     "teks": "\"Python\"",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Tanda kutip ganda menjadikan Python sebagai teks yang siap dicetak."
    },
    {
     "id": 41,
     "soal_id": 3,
     "teks": "Python",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tanpa tanda kutip, Python dibaca sebagai nama variabel, bukan teks."
    },
    {
     "id": 42,
     "soal_id": 3,
     "teks": "\"Python",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Hanya ada satu tanda kutip, sehingga teksnya belum ditutup."
    },
    {
     "id": 43,
     "soal_id": 3,
     "teks": "echo(\"Python\")",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "echo bukan fungsi Python; perintah itu milik shell/terminal."
    }
   ]
  },
@@ -138,28 +150,32 @@
     "soal_id": 4,
     "teks": "print",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "print() mencetak baris baru setiap kali dipanggil."
    },
    {
     "id": 51,
     "soal_id": 4,
     "teks": "echo",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "echo perintah shell, sedangkan kode ini berjalan di Python."
    },
    {
     "id": 52,
     "soal_id": 4,
     "teks": "out",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "out bukan fungsi Python; tidak ada perintah bernama out."
    },
    {
     "id": 53,
     "soal_id": 4,
     "teks": "write",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "write bukan fungsi Python untuk mencetak; ia biasa dipakai pada file."
    }
   ]
  },
@@ -179,28 +195,32 @@
     "soal_id": 5,
     "teks": "Selamat Datang",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "print() mencetak isi teksnya, tanpa tanda kutip."
    },
    {
     "id": 61,
     "soal_id": 5,
     "teks": "\"Selamat Datang\"",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tanda kutip hanya penanda teks dan tidak ikut dicetak."
    },
    {
     "id": 62,
     "soal_id": 5,
     "teks": "Selamat Datang()",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tanda kurung dianggap bagian teks karena berada di dalam kutip."
    },
    {
     "id": 63,
     "soal_id": 5,
     "teks": "print",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Kata print di dalam kutip ikut tercetak sebagai teks, bukan dijalankan."
    }
   ]
  },
@@ -220,28 +240,32 @@
     "soal_id": 6,
     "teks": "==",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "== membandingkan dua nilai, bukan menyimpan nilai ke variabel."
    },
    {
     "id": 71,
     "soal_id": 6,
     "teks": "=",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tanda = menyimpan nilai 5 ke dalam variabel ikan."
    },
    {
     "id": 72,
     "soal_id": 6,
     "teks": "->",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "-> adalah tanda panah, bukan operator Python untuk mengisi variabel."
    },
    {
     "id": 73,
     "soal_id": 6,
     "teks": ":=",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": ":= dipakai untuk menyimpan sekaligus memeriksa kondisi, bukan pengisian biasa."
    }
   ]
  },
@@ -261,28 +285,32 @@
     "soal_id": 7,
     "teks": "\"ikan\"",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Tanda kutip membuatnya teks, sehingga yang tampil kata ikan, bukan isi variabel."
    },
    {
     "id": 81,
     "soal_id": 7,
     "teks": "jala",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tidak ada variabel jala; nama yang menyimpan nilai adalah ikan."
    },
    {
     "id": 82,
     "soal_id": 7,
     "teks": "ikan",
     "benar": 1,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "print(ikan) membaca nilai terbaru variabel ikan, yaitu 7."
    },
    {
     "id": 83,
     "soal_id": 7,
     "teks": "7ikan",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Nama variabel tidak boleh diawali angka, jadi 7ikan tidak valid."
    }
   ]
  },
@@ -302,28 +330,32 @@
     "soal_id": 8,
     "teks": "=",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Tanda = memasukkan 10 ke variabel umpan."
    },
    {
     "id": 91,
     "soal_id": 8,
     "teks": "==",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "== memeriksa kesamaan, bukan menyimpan nilai."
    },
    {
     "id": 92,
     "soal_id": 8,
     "teks": "=>",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "=> bukan operator Python; panah itu tidak dipakai untuk pengisian."
    },
    {
     "id": 93,
     "soal_id": 8,
     "teks": ":",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Titik dua dipakai untuk membuka blok kode, bukan untuk memberi nilai."
    }
   ]
  },
@@ -343,28 +375,32 @@
     "soal_id": 9,
     "teks": "nama",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "print(nama) membaca isi variabel, yang terakhir diubah menjadi gurame."
    },
    {
     "id": 101,
     "soal_id": 9,
     "teks": "\"nama\"",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tanda kutip membuat kata nama dicetak apa adanya, bukan isinya."
    },
    {
     "id": 102,
     "soal_id": 9,
     "teks": "nama()",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "nama bukan fungsi, jadi menambahkan () akan error."
    },
    {
     "id": 103,
     "soal_id": 9,
     "teks": "\"teri\"",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu teks lama; variabel nama sudah diganti menjadi gurame."
    }
   ]
  },
@@ -384,28 +420,32 @@
     "soal_id": 10,
     "teks": "7",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "10 - 3 = 7, lalu hasilnya disimpan kembali ke umpan."
    },
    {
     "id": 111,
     "soal_id": 10,
     "teks": "10",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Itu nilai awal sebelum 3 umpan dipakai; baris kedua sudah menguranginya."
    },
    {
     "id": 112,
     "soal_id": 10,
     "teks": "3",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "3 adalah jumlah umpan yang dipakai, bukan sisa umpan."
    },
    {
     "id": 113,
     "soal_id": 10,
     "teks": "13",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "13 adalah hasil penjumlahan, sedangkan kode mengurangi."
    }
   ]
  },
@@ -425,28 +465,32 @@
     "soal_id": 11,
     "teks": "1ikan",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Nama variabel tidak boleh diawali angka."
    },
    {
     "id": 121,
     "soal_id": 11,
     "teks": "jumlah ikan",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Spasi tidak diperbolehkan dalam nama variabel."
    },
    {
     "id": 122,
     "soal_id": 11,
     "teks": "jumlah-ikan",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tanda hubung dibaca sebagai pengurangan, bukan bagian nama."
    },
    {
     "id": 123,
     "soal_id": 11,
     "teks": "jumlah_ikan",
     "benar": 1,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Huruf, angka, dan garis bawah boleh; jumlah_ikan valid."
    }
   ]
  },
@@ -466,28 +510,32 @@
     "soal_id": 12,
     "teks": "KedalamanBubu",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Nama ini valid, tetapi gayanya CamelCase, bukan snake_case Python."
    },
    {
     "id": 131,
     "soal_id": 12,
     "teks": "kedalaman_bubu",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "snake_case dengan huruf kecil dan garis bawah adalah gaya Python."
    },
    {
     "id": 132,
     "soal_id": 12,
     "teks": "Kedalaman Bubu",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Spasi membuat dua nama terpisah, jadi tidak valid."
    },
    {
     "id": 133,
     "soal_id": 12,
     "teks": "KEDALAMAN-BUBU",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Huruf besar dan tanda hubung bukan gaya penamaan Python."
    }
   ]
  },
@@ -507,28 +555,32 @@
     "soal_id": 13,
     "teks": "berat_ikan",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Nama valid: huruf kecil, garis bawah, dan tidak diawali angka."
    },
    {
     "id": 141,
     "soal_id": 13,
     "teks": "berat ikan",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Spasi tidak boleh ada di nama variabel."
    },
    {
     "id": 142,
     "soal_id": 13,
     "teks": "berat-ikan",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tanda hubung dianggap operator minus, bukan bagian nama."
    },
    {
     "id": 143,
     "soal_id": 13,
     "teks": "2berat",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "2berat diawali angka, jadi bukan nama variabel yang sah."
    }
   ]
  },
@@ -548,28 +600,32 @@
     "soal_id": 14,
     "teks": "_jumlah",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Garis bawah boleh menjadi karakter pertama nama variabel."
    },
    {
     "id": 151,
     "soal_id": 14,
     "teks": "2jumlah",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Angka tidak boleh menjadi karakter pertama nama variabel."
    },
    {
     "id": 152,
     "soal_id": 14,
     "teks": "jumlah ikan",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Spasi memisahkan nama, jadi tidak valid."
    },
    {
     "id": 153,
     "soal_id": 14,
     "teks": "jumlah-kan",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tanda hubung bukan bagian nama variabel."
    }
   ]
  },
@@ -589,28 +645,32 @@
     "soal_id": 15,
     "teks": "lama + baru",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Operator + menjumlahkan 5 dan 7 menjadi 12."
    },
    {
     "id": 161,
     "soal_id": 15,
     "teks": "lama - baru",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tanda - mengurangi, sehingga hasilnya -2."
    },
    {
     "id": 162,
     "soal_id": 15,
     "teks": "\"lama + baru\"",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tanda kutip membuatnya teks, bukan penjumlahan."
    },
    {
     "id": 163,
     "soal_id": 15,
     "teks": "lama == baru",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "== membandingkan nilai dan menghasilkan True/False, bukan jumlah."
    }
   ]
  },
@@ -630,28 +690,32 @@
     "soal_id": 16,
     "teks": "20",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "20 tanpa kutip adalah bilangan bulat bertipe int."
    },
    {
     "id": 171,
     "soal_id": 16,
     "teks": "2.0",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "2.0 memakai titik desimal, jadi bertipe float."
    },
    {
     "id": 172,
     "soal_id": 16,
     "teks": "\"20\"",
     "benar": 1,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tanda kutip membuat 20 disimpan sebagai teks bertipe str."
    },
    {
     "id": 173,
     "soal_id": 16,
     "teks": "True",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "True adalah nilai boolean bertipe bool, bukan teks."
    }
   ]
  },
@@ -671,28 +735,32 @@
     "soal_id": 17,
     "teks": "\"20\"",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Tanda kutip membuatnya teks bertipe str."
    },
    {
     "id": 181,
     "soal_id": 17,
     "teks": "20",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "20 adalah bilangan bulat tanpa desimal, jadi bertipe int."
    },
    {
     "id": 182,
     "soal_id": 17,
     "teks": "20.0",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Titik desimal membuatnya bertipe float."
    },
    {
     "id": 183,
     "soal_id": 17,
     "teks": "False",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "False adalah nilai boolean bertipe bool."
    }
   ]
  },
@@ -712,28 +780,32 @@
     "soal_id": 18,
     "teks": "\"100\"",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Angka di dalam tanda kutip tetap dianggap teks bertipe str."
    },
    {
     "id": 191,
     "soal_id": 18,
     "teks": "100",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "100 tanpa kutip adalah bilangan bulat bertipe int."
    },
    {
     "id": 192,
     "soal_id": 18,
     "teks": "100.0",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "100.0 bertipe float karena memakai titik desimal."
    },
    {
     "id": 193,
     "soal_id": 18,
     "teks": "True",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "True adalah nilai bool, bukan teks."
    }
   ]
  },
@@ -753,28 +825,32 @@
     "soal_id": 19,
     "teks": "3 + 4",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Dua bilangan bulat dijumlahkan menghasilkan int 7."
    },
    {
     "id": 201,
     "soal_id": 19,
     "teks": "\"3\" + \"4\"",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Dua teks digabung menjadi teks 34, bukan 7."
    },
    {
     "id": 202,
     "soal_id": 19,
     "teks": "3 + \"4\"",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "int dan str tidak bisa dijumlahkan langsung; Python akan error."
    },
    {
     "id": 203,
     "soal_id": 19,
     "teks": "\"3 + 4\"",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tanda kutip membuat seluruh isinya teks, bukan perhitungan."
    }
   ]
  },
@@ -794,28 +870,32 @@
     "soal_id": 20,
     "teks": "25",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "25 adalah bilangan bulat, jadi bertipe int."
    },
    {
     "id": 211,
     "soal_id": 20,
     "teks": "\"25\"",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tanda kutip menjadikannya teks bertipe str."
    },
    {
     "id": 212,
     "soal_id": 20,
     "teks": "25.0",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Titik desimal menjadikannya bertipe float."
    },
    {
     "id": 213,
     "soal_id": 20,
     "teks": "True",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "True bertipe bool, sedangkan yang dicari bilangan bulat int."
    }
   ]
  },
@@ -835,28 +915,32 @@
     "soal_id": 21,
     "teks": "2",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "2 adalah bilangan bulat bertipe int."
    },
    {
     "id": 221,
     "soal_id": 21,
     "teks": "\"2.5\"",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "\"2.5\" bertipe str karena diapit tanda kutip, bukan float."
    },
    {
     "id": 222,
     "soal_id": 21,
     "teks": "True",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "True bertipe bool, bukan bilangan desimal seperti 2,5 kg."
    },
    {
     "id": 223,
     "soal_id": 21,
     "teks": "2.5",
     "benar": 1,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "2.5 memakai titik desimal, jadi bertipe float."
    }
   ]
  },
@@ -876,28 +960,32 @@
     "soal_id": 22,
     "teks": "\"True\"",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Tanda kutip membuatnya teks, bukan nilai boolean."
    },
    {
     "id": 231,
     "soal_id": 22,
     "teks": "True",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "True adalah nilai boolean yang valid untuk variabel penanda."
    },
    {
     "id": 232,
     "soal_id": 22,
     "teks": "1.5",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "1.5 adalah bilangan desimal bertipe float, bukan bool."
    },
    {
     "id": 233,
     "soal_id": 22,
     "teks": "Benar",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Python memakai True/False, bukan kata Benar."
    }
   ]
  },
@@ -917,28 +1005,32 @@
     "soal_id": 23,
     "teks": "27.5",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "27.5 punya titik desimal, jadi bertipe float."
    },
    {
     "id": 241,
     "soal_id": 23,
     "teks": "27",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "27 adalah bilangan bulat bertipe int."
    },
    {
     "id": 242,
     "soal_id": 23,
     "teks": "\"27.5\"",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "\"27.5\" tetap teks bertipe str meski isinya angka."
    },
    {
     "id": 243,
     "soal_id": 23,
     "teks": "True",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "True bertipe bool, bukan suhu desimal."
    }
   ]
  },
@@ -958,28 +1050,32 @@
     "soal_id": 24,
     "teks": "5 > 3",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Perbandingan 5 > 3 menghasilkan True bertipe bool."
    },
    {
     "id": 251,
     "soal_id": 24,
     "teks": "\"5 > 3\"",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tanda kutip membuatnya teks, bukan perbandingan."
    },
    {
     "id": 252,
     "soal_id": 24,
     "teks": "5 + 3",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Penjumlahan 5 + 3 menghasilkan int 8."
    },
    {
     "id": 253,
     "soal_id": 24,
     "teks": "\"True\"",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu teks bertipe str, bukan nilai bool."
    }
   ]
  },
@@ -999,28 +1095,32 @@
     "soal_id": 25,
     "teks": "bool",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "True adalah nilai boolean, tipenya bool."
    },
    {
     "id": 261,
     "soal_id": 25,
     "teks": "int",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "int dipakai untuk bilangan bulat seperti 1, bukan True."
    },
    {
     "id": 262,
     "soal_id": 25,
     "teks": "str",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "str dipakai untuk teks, sedangkan True bukan teks."
    },
    {
     "id": 263,
     "soal_id": 25,
     "teks": "float",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "float dipakai untuk bilangan desimal, bukan True."
    }
   ]
  },
@@ -1040,28 +1140,32 @@
     "soal_id": 26,
     "teks": "=",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Tanda = menyimpan nilai, tidak membandingkan."
    },
    {
     "id": 271,
     "soal_id": 26,
     "teks": "!=",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "!= memeriksa ketidaksamaan; 5 != 5 bernilai False."
    },
    {
     "id": 272,
     "soal_id": 26,
     "teks": "==",
     "benar": 1,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "== membandingkan dua nilai dan menghasilkan True karena sama."
    },
    {
     "id": 273,
     "soal_id": 26,
     "teks": "=>",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "=> bukan operator Python; tanda itu tidak dikenali."
    }
   ]
  },
@@ -1081,28 +1185,32 @@
     "soal_id": 27,
     "teks": "+",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Tanda + menjumlahkan, hasilnya 5, bukan 6."
    },
    {
     "id": 281,
     "soal_id": 27,
     "teks": "*",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "* mengalikan 3 dengan 2 menjadi 6."
    },
    {
     "id": 282,
     "soal_id": 27,
     "teks": "x",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Python tidak memakai huruf x untuk perkalian; x dianggap nama."
    },
    {
     "id": 283,
     "soal_id": 27,
     "teks": "/",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tanda / membagi, hasilnya 1.5."
    }
   ]
  },
@@ -1122,28 +1230,32 @@
     "soal_id": 28,
     "teks": "*",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "2 * 4 = 8, sesuai total dua bubu."
    },
    {
     "id": 291,
     "soal_id": 28,
     "teks": "+",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "2 + 4 = 6, bukan 8."
    },
    {
     "id": 292,
     "soal_id": 28,
     "teks": "-",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "2 - 4 = -2, bukan total ikan."
    },
    {
     "id": 293,
     "soal_id": 28,
     "teks": "==",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "== membandingkan dua nilai, bukan mengalikan."
    }
   ]
  },
@@ -1163,28 +1275,32 @@
     "soal_id": 29,
     "teks": "==",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "== memeriksa kesamaan; 10 == 12 menghasilkan False."
    },
    {
     "id": 301,
     "soal_id": 29,
     "teks": "!=",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "!= memeriksa ketidaksamaan; hasilnya True karena 10 dan 12 berbeda."
    },
    {
     "id": 302,
     "soal_id": 29,
     "teks": "<",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "< memeriksa kurang dari; hasilnya True, bukan uji kesamaan."
    },
    {
     "id": 303,
     "soal_id": 29,
     "teks": ">",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "> memeriksa lebih dari; 10 > 12 bernilai False, bukan uji kesamaan."
    }
   ]
  },
@@ -1204,28 +1320,32 @@
     "soal_id": 30,
     "teks": "/",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "/ membagi 20 dengan 4 menjadi 5.0."
    },
    {
     "id": 311,
     "soal_id": 30,
     "teks": "**",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "** adalah pangkat; 20 ** 4 jauh lebih besar dari 5."
    },
    {
     "id": 312,
     "soal_id": 30,
     "teks": "%",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "% memberi sisa bagi; 20 % 4 = 0."
    },
    {
     "id": 313,
     "soal_id": 30,
     "teks": "+",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "+ menjumlahkan; 20 + 4 = 24."
    }
   ]
  },
@@ -1245,28 +1365,32 @@
     "soal_id": 31,
     "teks": "for",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "for dipakai untuk mengulang, bukan memeriksa kondisi bercabang."
    },
    {
     "id": 321,
     "soal_id": 31,
     "teks": "when",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "when bukan kata kunci Python; itu milik bahasa lain."
    },
    {
     "id": 322,
     "soal_id": 31,
     "teks": "if",
     "benar": 1,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "if memeriksa kondisi n > 5 lalu memilih blok yang dijalankan."
    },
    {
     "id": 323,
     "soal_id": 31,
     "teks": "elif",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "elif hanya dipakai setelah if untuk kondisi tambahan."
    }
   ]
  },
@@ -1286,28 +1410,32 @@
     "soal_id": 32,
     "teks": "if",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "if membuka kondisi baru, bukan blok alternatif saat kondisi salah."
    },
    {
     "id": 331,
     "soal_id": 32,
     "teks": "else",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "else berjalan ketika kondisi if tidak terpenuhi."
    },
    {
     "id": 332,
     "soal_id": 32,
     "teks": "then",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "then bukan kata kunci Python."
    },
    {
     "id": 333,
     "soal_id": 32,
     "teks": "elif",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "elif membutuhkan kondisi tambahan, bukan blok penutup."
    }
   ]
  },
@@ -1327,28 +1455,32 @@
     "soal_id": 33,
     "teks": ">=",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": ">= berarti minimal, yaitu lebih besar atau sama dengan 2."
    },
    {
     "id": 341,
     "soal_id": 33,
     "teks": "<=",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "<= berarti paling besar 2, kebalikan dari syarat minimal."
    },
    {
     "id": 342,
     "soal_id": 33,
     "teks": "==",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "== hanya lulus jika berat tepat 2, bukan minimal 2."
    },
    {
     "id": 343,
     "soal_id": 33,
     "teks": "!=",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "!= berarti tidak sama dengan 2."
    }
   ]
  },
@@ -1368,28 +1500,32 @@
     "soal_id": 34,
     "teks": "else",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "else menangani kondisi if yang salah."
    },
    {
     "id": 351,
     "soal_id": 34,
     "teks": "if",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "if kedua akan membuka kondisi baru, bukan alternatif."
    },
    {
     "id": 352,
     "soal_id": 34,
     "teks": "elif",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "elif butuh kondisi sendiri, sedangkan di sini tidak ada syarat."
    },
    {
     "id": 353,
     "soal_id": 34,
     "teks": "for",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "for untuk perulangan, bukan percabangan."
    }
   ]
  },
@@ -1409,28 +1545,32 @@
     "soal_id": 35,
     "teks": "\"B\"",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "75 tidak lolos >= 80, tetapi lolos elif >= 70 sehingga mencetak B."
    },
    {
     "id": 361,
     "soal_id": 35,
     "teks": "\"A\"",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "A hanya dicetak bila nilai >= 80."
    },
    {
     "id": 362,
     "soal_id": 35,
     "teks": "\"C\"",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tidak ada cabang yang mencetak C."
    },
    {
     "id": 363,
     "soal_id": 35,
     "teks": "nilai",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu nama variabel; untuk mencetaknya perlu print(nilai)."
    }
   ]
  },
@@ -1450,28 +1590,32 @@
     "soal_id": 36,
     "teks": "if",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "if hanya memeriksa sekali, tidak mengulang."
    },
    {
     "id": 371,
     "soal_id": 36,
     "teks": "for",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "for mengulang sejumlah urutan, bukan selama kondisi benar."
    },
    {
     "id": 372,
     "soal_id": 36,
     "teks": "repeat",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "repeat bukan kata kunci Python."
    },
    {
     "id": 373,
     "soal_id": 36,
     "teks": "while",
     "benar": 1,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "while mengulang selama kondisi n < 3 benar."
    }
   ]
  },
@@ -1491,28 +1635,32 @@
     "soal_id": 37,
     "teks": "n",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "n = n tidak mengubah apa pun, sehingga loop tidak maju."
    },
    {
     "id": 381,
     "soal_id": 37,
     "teks": "n + 1",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Menambah n setiap putaran membuat kondisi akhirnya salah."
    },
    {
     "id": 382,
     "soal_id": 37,
     "teks": "0",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Mengisi 0 membuat n tidak pernah mencapai 3; loop tak berhenti."
    },
    {
     "id": 383,
     "soal_id": 37,
     "teks": "n - 1",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Nilai makin kecil, jadi n < 3 tetap benar selamanya."
    }
   ]
  },
@@ -1532,28 +1680,32 @@
     "soal_id": 38,
     "teks": "Loop berjalan tanpa henti",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "n tidak pernah berubah, jadi n < 3 selalu benar."
    },
    {
     "id": 391,
     "soal_id": 38,
     "teks": "Mencetak 0 1 2",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Itu terjadi jika n ditambah setiap putaran."
    },
    {
     "id": 392,
     "soal_id": 38,
     "teks": "Mencetak 0 1 2 3",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Loop berhenti saat n = 3, jadi 3 tidak tercetak; lagi pula n tidak berubah."
    },
    {
     "id": 393,
     "soal_id": 38,
     "teks": "Tidak mencetak apa pun",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "print(n) tetap dijalankan dan mencetak 0 terus-menerus."
    }
   ]
  },
@@ -1573,28 +1725,32 @@
     "soal_id": 39,
     "teks": "n",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "print(n) menampilkan nilai akhir variabel n, yaitu 5."
    },
    {
     "id": 401,
     "soal_id": 39,
     "teks": "5",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Menulis 5 mengabaikan variabel; nilainya kebetulan sama di kasus ini."
    },
    {
     "id": 402,
     "soal_id": 39,
     "teks": "0",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "0 adalah nilai awal, bukan nilai akhir setelah loop."
    },
    {
     "id": 403,
     "soal_id": 39,
     "teks": "\"n\"",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tanda kutip membuat huruf n dicetak, bukan isi variabel."
    }
   ]
  },
@@ -1614,28 +1770,32 @@
     "soal_id": 40,
     "teks": "1",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Cetakan berurutan 3, 2, 1; loop berhenti saat n menjadi 0."
    },
    {
     "id": 411,
     "soal_id": 40,
     "teks": "0",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "0 adalah nilai yang membuat loop berhenti, tidak ikut dicetak."
    },
    {
     "id": 412,
     "soal_id": 40,
     "teks": "3",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "3 adalah cetakan pertama, bukan yang terakhir."
    },
    {
     "id": 413,
     "soal_id": 40,
     "teks": "4",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Loop mulai dari 3 dan menghitung turun, jadi 4 tidak pernah dicetak."
    }
   ]
  },
@@ -1655,28 +1815,32 @@
     "soal_id": 41,
     "teks": "+",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "+ menjumlahkan, bukan mencari sisa bagi."
    },
    {
     "id": 421,
     "soal_id": 41,
     "teks": "*",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "* mengalikan; n * 2 == 0 hanya benar untuk n = 0."
    },
    {
     "id": 422,
     "soal_id": 41,
     "teks": "/",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "/ membagi dan hasilnya desimal, bukan sisa bagi."
    },
    {
     "id": 423,
     "soal_id": 41,
     "teks": "%",
     "benar": 1,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "% menghasilkan sisa bagi; n % 2 == 0 menandai bilangan genap."
    }
   ]
  },
@@ -1696,28 +1860,32 @@
     "soal_id": 42,
     "teks": "n",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Mengisi total dengan n melewatkan penjumlahan nilai sebelumnya."
    },
    {
     "id": 431,
     "soal_id": 42,
     "teks": "total + n",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Setiap bilangan genap ditambahkan ke total: 2 + 4 = 6."
    },
    {
     "id": 432,
     "soal_id": 42,
     "teks": "total + 1",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu hanya menghitung banyaknya bilangan genap, bukan menjumlahkannya."
    },
    {
     "id": 433,
     "soal_id": 42,
     "teks": "total",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Total tidak berubah, sehingga hasilnya tetap 0."
    }
   ]
  },
@@ -1737,28 +1905,32 @@
     "soal_id": 43,
     "teks": "6",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "range(1, 4) menghasilkan 1, 2, 3; jumlahnya 6."
    },
    {
     "id": 441,
     "soal_id": 43,
     "teks": "3",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "3 hanya angka terakhir, bukan total."
    },
    {
     "id": 442,
     "soal_id": 43,
     "teks": "10",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "10 adalah 1+2+3+4, sedangkan range berhenti sebelum 4."
    },
    {
     "id": 443,
     "soal_id": 43,
     "teks": "0",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "0 adalah nilai awal sebelum penjumlahan."
    }
   ]
  },
@@ -1778,28 +1950,32 @@
     "soal_id": 44,
     "teks": "3",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "n naik 0→1→2→3, lalu loop berhenti dan mencetak 3."
    },
    {
     "id": 451,
     "soal_id": 44,
     "teks": "2",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Saat n = 2 kondisi masih benar, sehingga loop berjalan sekali lagi."
    },
    {
     "id": 452,
     "soal_id": 44,
     "teks": "4",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Loop berhenti begitu n = 3; tidak sampai 4."
    },
    {
     "id": 453,
     "soal_id": 44,
     "teks": "0",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "0 adalah nilai awal, bukan hasil akhir."
    }
   ]
  },
@@ -1819,28 +1995,32 @@
     "soal_id": 45,
     "teks": "3",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Bilangan genap 2, 4, dan 6 ada tiga."
    },
    {
     "id": 461,
     "soal_id": 45,
     "teks": "6",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "6 adalah batas akhir range, bukan jumlah bilangan genap."
    },
    {
     "id": 462,
     "soal_id": 45,
     "teks": "2",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "2 hanya bilangan genap pertama; masih ada 4 dan 6."
    },
    {
     "id": 463,
     "soal_id": 45,
     "teks": "4",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "4 hanya satu di antara tiga bilangan genap."
    }
   ]
  },
@@ -1860,28 +2040,32 @@
     "soal_id": 46,
     "teks": "print",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "print() adalah fungsi bawaan Python untuk menampilkan teks."
    },
    {
     "id": 471,
     "soal_id": 46,
     "teks": "echo",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "echo perintah shell/terminal, bukan fungsi Python."
    },
    {
     "id": 472,
     "soal_id": 46,
     "teks": "Print",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Python peka huruf besar-kecil; Print bukan nama fungsi cetak."
    },
    {
     "id": 473,
     "soal_id": 46,
     "teks": "say",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "say bukan fungsi Python; tidak ada perintah bernama say."
    }
   ]
  },
@@ -1901,28 +2085,32 @@
     "soal_id": 47,
     "teks": "2",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Mengisi 2 membuang nilai lama 5, jadi x bukan 7."
    },
    {
     "id": 481,
     "soal_id": 47,
     "teks": "x + x",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "x + x = 5 + 5 = 10, bukan 7."
    },
    {
     "id": 482,
     "soal_id": 47,
     "teks": "x + 2",
     "benar": 1,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "x masih 5, jadi x + 2 = 7."
    },
    {
     "id": 483,
     "soal_id": 47,
     "teks": "x = 2",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tanda = di tengah ekspresi bukan cara yang diminta di sini."
    }
   ]
  },
@@ -1942,28 +2130,32 @@
     "soal_id": 48,
     "teks": "\"True\"",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Tanda kutip membuat True menjadi teks, bukan bool."
    },
    {
     "id": 491,
     "soal_id": 48,
     "teks": "1",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "1 adalah bilangan bulat; tipenya int, bukan bool."
    },
    {
     "id": 492,
     "soal_id": 48,
     "teks": "True",
     "benar": 1,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "True adalah nilai boolean yang tipenya bool."
    },
    {
     "id": 493,
     "soal_id": 48,
     "teks": "1.0",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "1.0 memakai desimal, jadi tipenya float."
    }
   ]
  },
@@ -1983,28 +2175,32 @@
     "soal_id": 49,
     "teks": "n > 3",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "n > 3 salah sejak awal karena n dimulai dari 0."
    },
    {
     "id": 501,
     "soal_id": 49,
     "teks": "n == 5",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "n tidak pernah mencapai 5 karena loop belum berjalan."
    },
    {
     "id": 502,
     "soal_id": 49,
     "teks": "n = 3",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tanda = mengisi nilai, bukan membandingkan; kondisi butuh perbandingan."
    },
    {
     "id": 503,
     "soal_id": 49,
     "teks": "n < 3",
     "benar": 1,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Selama n < 3, loop terus berjalan sampai n menjadi 3."
    }
   ]
  },
@@ -2024,28 +2220,32 @@
     "soal_id": 50,
     "teks": "n < 2",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "n < 2 hanya benar untuk 1, sehingga totalnya 1."
    },
    {
     "id": 511,
     "soal_id": 50,
     "teks": "n == 2",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "n == 2 hanya benar sekali, sehingga totalnya 2."
    },
    {
     "id": 512,
     "soal_id": 50,
     "teks": "n % 2 == 0",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu menyaring bilangan genap, bukan yang lebih dari 2."
    },
    {
     "id": 513,
     "soal_id": 50,
     "teks": "n > 2",
     "benar": 1,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "n > 2 benar untuk 3 dan 4, lalu total 3 + 4 = 7."
    }
   ]
  },
@@ -2065,28 +2265,32 @@
     "soal_id": 51,
     "teks": "5",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu 2 + 3; perkalian dengan 3 belum diperhitungkan."
    },
    {
     "id": 521,
     "soal_id": 51,
     "teks": "8",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Itu 2 + 3 + 3; x seharusnya dikali dulu."
    },
    {
     "id": 522,
     "soal_id": 51,
     "teks": "9",
     "benar": 1,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "x = 2 * 3 = 6, lalu 6 + 3 = 9."
    },
    {
     "id": 523,
     "soal_id": 51,
     "teks": "11",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tidak ada langkah yang menghasilkan 11."
    }
   ]
  },
@@ -2106,28 +2310,32 @@
     "soal_id": 52,
     "teks": "*",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "* mengulang teks, jadi hasilnya IkanIkanIkan."
    },
    {
     "id": 531,
     "soal_id": 52,
     "teks": "+",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "+ menyambung dua teks menjadi IkanHiu."
    },
    {
     "id": 532,
     "soal_id": 52,
     "teks": "&",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "& bukan operator penyambung teks di Python."
    },
    {
     "id": 533,
     "soal_id": 52,
     "teks": "and",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "and adalah operator logika, bukan penyambung teks."
    }
   ]
  },
@@ -2147,28 +2355,32 @@
     "soal_id": 53,
     "teks": "3",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "n berjalan 1→2→3→4, yaitu empat kali, bukan tiga."
    },
    {
     "id": 541,
     "soal_id": 53,
     "teks": "4",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "n naik dari 1 sampai 4, jadi loop berjalan 4 kali."
    },
    {
     "id": 542,
     "soal_id": 53,
     "teks": "5",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Loop berhenti saat n = 5, jadi tidak ikut berjalan."
    },
    {
     "id": 543,
     "soal_id": 53,
     "teks": "6",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Loop berhenti tepat di 5, tidak pernah mencapai 6."
    }
   ]
  },
@@ -2188,28 +2400,32 @@
     "soal_id": 54,
     "teks": "6",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu total 1 + 2 + 3, sedangkan 5 juga ganjil."
    },
    {
     "id": 551,
     "soal_id": 54,
     "teks": "9",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Bilangan ganjil 1, 3, dan 5 dijumlahkan menjadi 9."
    },
    {
     "id": 552,
     "soal_id": 54,
     "teks": "10",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu total 1 sampai 4, bukan hanya ganjil."
    },
    {
     "id": 553,
     "soal_id": 54,
     "teks": "15",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu total semua angka 1 sampai 5."
    }
   ]
  },
@@ -2229,28 +2445,32 @@
     "soal_id": 55,
     "teks": ">",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "8 > 10 salah, jadi hasilnya False."
    },
    {
     "id": 561,
     "soal_id": 55,
     "teks": "==",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "8 == 10 salah karena nilainya berbeda."
    },
    {
     "id": 562,
     "soal_id": 55,
     "teks": "<=",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "8 <= 10 memang True, tetapi soal meminta lebih dingin, yaitu <."
    },
    {
     "id": 563,
     "soal_id": 55,
     "teks": "<",
     "benar": 1,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "8 < 10 benar, jadi hasilnya True."
    }
   ]
  },
@@ -2270,28 +2490,32 @@
     "soal_id": 56,
     "teks": "4",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "range(5) berisi 0 sampai 4, yaitu lima angka."
    },
    {
     "id": 571,
     "soal_id": 56,
     "teks": "5",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "range(5) menghasilkan 0, 1, 2, 3, 4 sehingga print lima kali."
    },
    {
     "id": 572,
     "soal_id": 56,
     "teks": "6",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "range(5) berhenti sebelum 5, jadi bukan enam kali."
    },
    {
     "id": 573,
     "soal_id": 56,
     "teks": "3",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu jumlah salah; range(5) punya lima angka."
    }
   ]
  },
@@ -2311,28 +2535,32 @@
     "soal_id": 57,
     "teks": "5",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "5 adalah cetakan kedua dari belakang."
    },
    {
     "id": 581,
     "soal_id": 57,
     "teks": "6",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "range(2, 7) berakhir di 6, jadi baris terakhir 6."
    },
    {
     "id": 582,
     "soal_id": 57,
     "teks": "7",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Batas akhir 7 tidak ikut dicetak."
    },
    {
     "id": 583,
     "soal_id": 57,
     "teks": "4",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "4 dicetak lebih awal, bukan terakhir."
    }
   ]
  },
@@ -2352,28 +2580,32 @@
     "soal_id": 58,
     "teks": "6",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Berhenti di 6 membuat 6 tidak tercetak, padahal harus ikut."
    },
    {
     "id": 591,
     "soal_id": 58,
     "teks": "5",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "range berhenti sebelum 5, jadi 10 sampai 6 tercetak."
    },
    {
     "id": 592,
     "soal_id": 58,
     "teks": "7",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Berhenti di 7 membuang 6 dari hasil."
    },
    {
     "id": 593,
     "soal_id": 58,
     "teks": "11",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tidak ada angka 11 di rentang 10 sampai 6."
    }
   ]
  },
@@ -2393,28 +2625,32 @@
     "soal_id": 59,
     "teks": "9",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu tiga putaran; loopnya empat putaran."
    },
    {
     "id": 601,
     "soal_id": 59,
     "teks": "12",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Empat putaran dikali 3 menghasilkan 12."
    },
    {
     "id": 602,
     "soal_id": 59,
     "teks": "15",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu lima putaran, bukan empat."
    },
    {
     "id": 603,
     "soal_id": 59,
     "teks": "3",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu nilai satu putaran, bukan totalnya."
    }
   ]
  },
@@ -2434,28 +2670,32 @@
     "soal_id": 60,
     "teks": "1",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Step 1 mencetak semua angka, bukan hanya genap."
    },
    {
     "id": 611,
     "soal_id": 60,
     "teks": "2",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Step 2 melompati satu angka sehingga hanya genap tercetak."
    },
    {
     "id": 612,
     "soal_id": 60,
     "teks": "3",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Step 3 mencetak 0, 3, 6, 9, bukan bilangan genap."
    },
    {
     "id": 613,
     "soal_id": 60,
     "teks": "4",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Step 4 terlalu besar; hanya 0, 4, 8 yang tercetak."
    }
   ]
  },
@@ -2475,28 +2715,32 @@
     "soal_id": 61,
     "teks": "1",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Indeks 1 menunjuk elemen kedua, yaitu tongkol."
    },
    {
     "id": 621,
     "soal_id": 61,
     "teks": "0",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Indeks pertama list selalu 0, di situ ada kakap."
    },
    {
     "id": 622,
     "soal_id": 61,
     "teks": "2",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Indeks 2 menunjuk elemen ketiga, yaitu kerapu."
    },
    {
     "id": 623,
     "soal_id": 61,
     "teks": "-1",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Indeks -1 menunjuk elemen terakhir, yaitu kerapu."
    }
   ]
  },
@@ -2516,28 +2760,32 @@
     "soal_id": 62,
     "teks": "3",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Indeks 3 menunjuk elemen keempat, yaitu 20, tetapi soal meminta indeks negatif."
    },
    {
     "id": 631,
     "soal_id": 62,
     "teks": "-1",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Indeks -1 mengambil elemen terakhir, yaitu 20."
    },
    {
     "id": 632,
     "soal_id": 62,
     "teks": "4",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Indeks 4 melewati panjang list, sehingga error."
    },
    {
     "id": 633,
     "soal_id": 62,
     "teks": "0",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Indeks 0 menunjuk elemen pertama, yaitu 5."
    }
   ]
  },
@@ -2557,28 +2805,32 @@
     "soal_id": 63,
     "teks": "add",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "add bukan method list Python; dipakai pada set."
    },
    {
     "id": 641,
     "soal_id": 63,
     "teks": "append",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "append() menambahkan elemen di akhir list."
    },
    {
     "id": 642,
     "soal_id": 63,
     "teks": "insert",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "insert() butuh posisi indeks, bukan hanya nilai."
    },
    {
     "id": 643,
     "soal_id": 63,
     "teks": "push",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "push bukan method list Python; nama itu milik bahasa lain."
    }
   ]
  },
@@ -2598,28 +2850,32 @@
     "soal_id": 64,
     "teks": "2",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "List ini berisi tiga buah, bukan dua."
    },
    {
     "id": 651,
     "soal_id": 64,
     "teks": "3",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "len() menghitung tiga elemen list."
    },
    {
     "id": 652,
     "soal_id": 64,
     "teks": "4",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tidak ada elemen keempat di list itu."
    },
    {
     "id": 653,
     "soal_id": 64,
     "teks": "5",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "List hanya punya tiga elemen."
    }
   ]
  },
@@ -2639,28 +2895,32 @@
     "soal_id": 65,
     "teks": "20",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu nilai lama sebelum diganti."
    },
    {
     "id": 661,
     "soal_id": 65,
     "teks": "99",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "angka[1] ditimpa dengan 99."
    },
    {
     "id": 662,
     "soal_id": 65,
     "teks": "30",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "30 ada di indeks 2, bukan indeks 1."
    },
    {
     "id": 663,
     "soal_id": 65,
     "teks": "10",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "10 ada di indeks 0, bukan indeks 1."
    }
   ]
  },
@@ -2680,28 +2940,32 @@
     "soal_id": 66,
     "teks": "ikan",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "ikan adalah variabel loop, bukan list yang diiterasi."
    },
    {
     "id": 671,
     "soal_id": 66,
     "teks": "tangkapan",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "for mengambil tiap elemen dari list tangkapan."
    },
    {
     "id": 672,
     "soal_id": 66,
     "teks": "range(2)",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "range(2) memberi angka 0 dan 1, bukan isi list."
    },
    {
     "id": 673,
     "soal_id": 66,
     "teks": "2",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Angka 2 bukan iterable; for tidak bisa mengulanginya."
    }
   ]
  },
@@ -2721,28 +2985,32 @@
     "soal_id": 67,
     "teks": "2",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Yang lebih dari 5 ada 7, 9, dan 6, jadi tiga."
    },
    {
     "id": 681,
     "soal_id": 67,
     "teks": "3",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "7, 9, dan 6 lolos syarat, sehingga hitungannya 3."
    },
    {
     "id": 682,
     "soal_id": 67,
     "teks": "4",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Hanya tiga nilai yang melebihi 5."
    },
    {
     "id": 683,
     "soal_id": 67,
     "teks": "5",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu jumlah seluruh elemen list, bukan hasil filter."
    }
   ]
  },
@@ -2762,28 +3030,32 @@
     "soal_id": 68,
     "teks": "2",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu nilai sebelum dikali dua."
    },
    {
     "id": 691,
     "soal_id": 68,
     "teks": "4",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "angka[0] = 2 * 2 = 4."
    },
    {
     "id": 692,
     "soal_id": 68,
     "teks": "6",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "6 adalah hasil 3 * 2, yaitu elemen kedua."
    },
    {
     "id": 693,
     "soal_id": 68,
     "teks": "8",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "8 adalah hasil 4 * 2, yaitu elemen ketiga."
    }
   ]
  },
@@ -2803,28 +3075,32 @@
     "soal_id": 69,
     "teks": "20",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu hanya angka terakhir; total menjumlahkan semua."
    },
    {
     "id": 701,
     "soal_id": 69,
     "teks": "35",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Itu 10 + 15 + 10; angka 20 belum ikut."
    },
    {
     "id": 702,
     "soal_id": 69,
     "teks": "45",
     "benar": 1,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "10 + 15 + 20 = 45."
    },
    {
     "id": 703,
     "soal_id": 69,
     "teks": "50",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tidak ada angka yang membuat total 50."
    }
   ]
  },
@@ -2844,28 +3120,32 @@
     "soal_id": 70,
     "teks": "0",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Semua nama maksimal lima huruf, jadi tidak ada yang lolos."
    },
    {
     "id": 711,
     "soal_id": 70,
     "teks": "1",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tidak ada nama yang panjangnya lebih dari 5 huruf."
    },
    {
     "id": 712,
     "soal_id": 70,
     "teks": "2",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tidak ada dua nama yang melebihi 5 huruf."
    },
    {
     "id": 713,
     "soal_id": 70,
     "teks": "3",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Bahkan satu pun tidak lolos karena syaratnya > 5."
    }
   ]
  },
@@ -2885,28 +3165,32 @@
     "soal_id": 71,
     "teks": "nama",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Key nama memang ada, tetapi nilainya Bintang, bukan kapasitas kapal."
    },
    {
     "id": 721,
     "soal_id": 71,
     "teks": "\"kapasitas\"",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Key kapasitas ditulis sebagai teks, sesuai cara mengakses dict."
    },
    {
     "id": 722,
     "soal_id": 71,
     "teks": "kapasitas",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tanpa tanda kutip, kapasitas dianggap variabel yang belum dibuat."
    },
    {
     "id": 723,
     "soal_id": 71,
     "teks": "0",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Dictionary diakses lewat key, bukan lewat nomor indeks."
    }
   ]
  },
@@ -2926,28 +3210,32 @@
     "soal_id": 72,
     "teks": "KeyError",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Key berat sudah ditambahkan baris sebelumnya, jadi tidak error."
    },
    {
     "id": 731,
     "soal_id": 72,
     "teks": "12",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Baris kedua menyimpan 12 ke key berat, lalu nilainya dicetak."
    },
    {
     "id": 732,
     "soal_id": 72,
     "teks": "None",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Nilai yang disimpan adalah 12, bukan None."
    },
    {
     "id": 733,
     "soal_id": 72,
     "teks": "tuna",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tuna adalah isi key jenis, bukan nilai key berat."
    }
   ]
  },
@@ -2967,28 +3255,32 @@
     "soal_id": 73,
     "teks": "2",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Ada tiga key, yaitu a, b, dan c, bukan dua."
    },
    {
     "id": 741,
     "soal_id": 73,
     "teks": "3",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "len() menghitung jumlah key: a, b, dan c."
    },
    {
     "id": 742,
     "soal_id": 73,
     "teks": "6",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "6 adalah jumlah angka dan teksnya, bukan jumlah key."
    },
    {
     "id": 743,
     "soal_id": 73,
     "teks": "1",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Dict ini punya tiga key, bukan satu."
    }
   ]
  },
@@ -3008,28 +3300,32 @@
     "soal_id": 74,
     "teks": "False",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Key warna ada di dict, jadi hasilnya True, bukan False."
    },
    {
     "id": 751,
     "soal_id": 74,
     "teks": "True",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Operator in memeriksa key; warna ada sehingga hasilnya True."
    },
    {
     "id": 752,
     "soal_id": 74,
     "teks": "None",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Operator in selalu menghasilkan True atau False, bukan None."
    },
    {
     "id": 753,
     "soal_id": 74,
     "teks": "KeyError",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Pemeriksaan dengan in aman dan tidak memunculkan KeyError."
    }
   ]
  },
@@ -3049,28 +3345,32 @@
     "soal_id": 75,
     "teks": "40",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu nilai lama; baris kedua sudah mengganti umur menjadi 41."
    },
    {
     "id": 761,
     "soal_id": 75,
     "teks": "41",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Baris kedua menimpa nilai umur lama dengan 41."
    },
    {
     "id": 762,
     "soal_id": 75,
     "teks": "42",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Tidak ada penambahan; nilainya diisi langsung 41."
    },
    {
     "id": 763,
     "soal_id": 75,
     "teks": "None",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Key umur tetap ada dengan nilai baru 41, bukan None."
    }
   ]
  },
@@ -3090,28 +3390,32 @@
     "soal_id": 76,
     "teks": "lower",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "lower() membuat huruf kecil, kebalikan dari yang diminta."
    },
    {
     "id": 771,
     "soal_id": 76,
     "teks": "upper",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "upper() mengubah semua huruf menjadi kapital: HELLO."
    },
    {
     "id": 772,
     "soal_id": 76,
     "teks": "capitalize",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "capitalize() hanya mengkapitalkan huruf pertama, hasilnya Hello."
    },
    {
     "id": 773,
     "soal_id": 76,
     "teks": "title",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "title() mengkapitalkan tiap kata; untuk satu kata hasilnya Hello."
    }
   ]
  },
@@ -3131,28 +3435,32 @@
     "soal_id": 77,
     "teks": "1",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "split() memecah kalimat di spasi, bukan menyisakan satu elemen."
    },
    {
     "id": 781,
     "soal_id": 77,
     "teks": "3",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tiga kata dipisah spasi menjadi tiga elemen list."
    },
    {
     "id": 782,
     "soal_id": 77,
     "teks": "4",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Kalimat itu hanya punya tiga kata, bukan empat."
    },
    {
     "id": 783,
     "soal_id": 77,
     "teks": "15",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "15 adalah jumlah karakter, bukan jumlah elemen hasil split."
    }
   ]
  },
@@ -3172,28 +3480,32 @@
     "soal_id": 78,
     "teks": "f",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Awalan f membuat isi kurung kurawal diganti nilai variabel."
    },
    {
     "id": 791,
     "soal_id": 78,
     "teks": "s",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "s bukan awalan string Python, jadi tidak ada penyisipan nilai."
    },
    {
     "id": 792,
     "soal_id": 78,
     "teks": "r",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "r berarti raw string; isi kurung kurawal dicetak apa adanya."
    },
    {
     "id": 793,
     "soal_id": 78,
     "teks": "",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tanpa awalan f, isi kurung kurawal dicetak sebagai teks biasa."
    }
   ]
  },
@@ -3213,28 +3525,32 @@
     "soal_id": 79,
     "teks": "laut biru",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu teks asli; replace() sudah mengganti biru menjadi hijau."
    },
    {
     "id": 801,
     "soal_id": 79,
     "teks": "laut hijau",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "replace() menukar biru dengan hijau tanpa mengubah kata lain."
    },
    {
     "id": 802,
     "soal_id": 79,
     "teks": "hijau biru",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Urutan kata tetap; hanya kata biru yang diganti."
    },
    {
     "id": 803,
     "soal_id": 79,
     "teks": "None",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "replace() mengembalikan string baru, bukan None."
    }
   ]
  },
@@ -3254,28 +3570,32 @@
     "soal_id": 80,
     "teks": "trim",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "trim() bukan method string Python; nama itu milik bahasa lain."
    },
    {
     "id": 811,
     "soal_id": 80,
     "teks": "strip",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "strip() membuang spasi di awal dan akhir teks."
    },
    {
     "id": 812,
     "soal_id": 80,
     "teks": "remove",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "remove() bukan method string; ia dipakai pada list."
    },
    {
     "id": 813,
     "soal_id": 80,
     "teks": "clean",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "clean() bukan method bawaan string Python."
    }
   ]
  },
@@ -3295,28 +3615,32 @@
     "soal_id": 81,
     "teks": "function",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "function bukan kata kunci Python untuk membuat fungsi."
    },
    {
     "id": 821,
     "soal_id": 81,
     "teks": "def",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "def membuka definisi fungsi di Python."
    },
    {
     "id": 822,
     "soal_id": 81,
     "teks": "func",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "func bukan kata kunci Python; itu milik bahasa lain."
    },
    {
     "id": 823,
     "soal_id": 81,
     "teks": "define",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "define bukan kata kunci Python."
    }
   ]
  },
@@ -3336,28 +3660,32 @@
     "soal_id": 82,
     "teks": "7",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu argumennya; fungsi mengalikannya dengan 2 lebih dulu."
    },
    {
     "id": 831,
     "soal_id": 82,
     "teks": "14",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "7 * 2 = 14 dikembalikan oleh return."
    },
    {
     "id": 832,
     "soal_id": 82,
     "teks": "2",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "2 hanya pengali, bukan hasil akhirnya."
    },
    {
     "id": 833,
     "soal_id": 82,
     "teks": "None",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Fungsi memakai return, jadi hasilnya 14, bukan None."
    }
   ]
  },
@@ -3377,28 +3705,32 @@
     "soal_id": 83,
     "teks": "tes",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "tes hanya dicetak di dalam fungsi; nilai kembaliannya bukan itu."
    },
    {
     "id": 841,
     "soal_id": 83,
     "teks": "None",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Fungsi tanpa return mengembalikan None secara otomatis."
    },
    {
     "id": 842,
     "soal_id": 83,
     "teks": "0",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Python mengembalikan None, bukan 0, saat tidak ada return."
    },
    {
     "id": 843,
     "soal_id": 83,
     "teks": "False",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tidak ada return, jadi hasilnya None, bukan False."
    }
   ]
  },
@@ -3418,28 +3750,32 @@
     "soal_id": 84,
     "teks": "10",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu parameter pertama; fungsi menjumlahkan kedua nilai."
    },
    {
     "id": 851,
     "soal_id": 84,
     "teks": "15",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "a + b = 10 + 5 = 15."
    },
    {
     "id": 852,
     "soal_id": 84,
     "teks": "5",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu parameter kedua, bukan hasil penjumlahan."
    },
    {
     "id": 853,
     "soal_id": 84,
     "teks": "105",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Angka dijumlahkan, bukan digabung seperti teks; hasilnya 15."
    }
   ]
  },
@@ -3459,28 +3795,32 @@
     "soal_id": 85,
     "teks": "NameError",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "x dipakai di fungsi tempat ia dibuat, jadi tidak error."
    },
    {
     "id": 861,
     "soal_id": 85,
     "teks": "10",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "x = 10 dibuat di dalam fungsi lalu dikembalikan."
    },
    {
     "id": 862,
     "soal_id": 85,
     "teks": "None",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Fungsi mengembalikan x, yaitu 10."
    },
    {
     "id": 863,
     "soal_id": 85,
     "teks": "x",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Yang dicetak adalah nilai x, bukan huruf x."
    }
   ]
  },
@@ -3500,28 +3840,32 @@
     "soal_id": 86,
     "teks": "3",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu hanya nilai a; b memakai default 5."
    },
    {
     "id": 871,
     "soal_id": 86,
     "teks": "8",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "b tidak diisi, jadi memakai default 5; 3 + 5 = 8."
    },
    {
     "id": 872,
     "soal_id": 86,
     "teks": "5",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "5 adalah nilai default b, bukan hasil akhir."
    },
    {
     "id": 873,
     "soal_id": 86,
     "teks": "TypeError",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "b punya default, jadi memanggil dengan satu argumen tetap valid."
    }
   ]
  },
@@ -3541,28 +3885,32 @@
     "soal_id": 87,
     "teks": "8",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu hasil jika y memakai default 2, yaitu 4 * 2."
    },
    {
     "id": 881,
     "soal_id": 87,
     "teks": "12",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Argumen kedua 3 menggantikan default; 4 * 3 = 12."
    },
    {
     "id": 882,
     "soal_id": 87,
     "teks": "6",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu 3 * 2, bukan 4 * 3."
    },
    {
     "id": 883,
     "soal_id": 87,
     "teks": "7",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu penjumlahan 4 + 3, bukan perkalian."
    }
   ]
  },
@@ -3582,28 +3930,32 @@
     "soal_id": 88,
     "teks": "TypeError",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Keyword argument boleh tidak berurutan selama namanya benar."
    },
    {
     "id": 891,
     "soal_id": 88,
     "teks": "Ali 25",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Nilai dipasangkan berdasarkan nama parameter, bukan urutan."
    },
    {
     "id": 892,
     "soal_id": 88,
     "teks": "25 Ali",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Urutan cetak mengikuti f-string: nama lalu umur."
    },
    {
     "id": 893,
     "soal_id": 88,
     "teks": "None",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Fungsi memakai return, jadi hasilnya teks Ali 25."
    }
   ]
  },
@@ -3623,28 +3975,32 @@
     "soal_id": 89,
     "teks": "def f(a=1, b):",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Parameter tanpa default tidak boleh berada setelah parameter berdefault."
    },
    {
     "id": 901,
     "soal_id": 89,
     "teks": "def f(a, b=1):",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Parameter berdefault diletakkan di akhir daftar parameter."
    },
    {
     "id": 902,
     "soal_id": 89,
     "teks": "def f(a=1, b=2, c):",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "c tanpa default ada di belakang parameter berdefault, sehingga error."
    },
    {
     "id": 903,
     "soal_id": 89,
     "teks": "def f(a, b, c=1, d):",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "d tanpa default mengikuti c yang berdefault, sehingga tidak valid."
    }
   ]
  },
@@ -3664,28 +4020,32 @@
     "soal_id": 90,
     "teks": "1",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu hanya nilai a; b dan c memakai nilai default."
    },
    {
     "id": 911,
     "soal_id": 90,
     "teks": "6",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "1 + 2 + 3 = 6 memakai dua nilai default."
    },
    {
     "id": 912,
     "soal_id": 90,
     "teks": "5",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu 1 + 2 + 2; nilai default c adalah 3."
    },
    {
     "id": 913,
     "soal_id": 90,
     "teks": "TypeError",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Semua parameter setelah a punya default, jadi panggilan ini valid."
    }
   ]
  },
@@ -3705,28 +4065,32 @@
     "soal_id": 91,
     "teks": "try",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "try hanya menjalankan kode; yang menangani error adalah except."
    },
    {
     "id": 921,
     "soal_id": 91,
     "teks": "except",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "5 / 0 memunculkan ZeroDivisionError, lalu blok except berjalan."
    },
    {
     "id": 922,
     "soal_id": 91,
     "teks": "both",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Blok try tidak mencetak apa pun; hanya except yang mencetak Error."
    },
    {
     "id": 923,
     "soal_id": 91,
     "teks": "none",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Error tertangkap, jadi blok except tetap dijalankan."
    }
   ]
  },
@@ -3746,28 +4110,32 @@
     "soal_id": 92,
     "teks": "ValueError",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "ValueError untuk nilai yang formatnya salah, bukan indeks lewat batas."
    },
    {
     "id": 931,
     "soal_id": 92,
     "teks": "IndexError",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Indeks 5 melebihi panjang list, sehingga muncul IndexError."
    },
    {
     "id": 932,
     "soal_id": 92,
     "teks": "KeyError",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "KeyError khusus dictionary, sedangkan data di sini adalah list."
    },
    {
     "id": 933,
     "soal_id": 92,
     "teks": "TypeError",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "TypeError untuk operasi tipe yang salah, bukan indeks berlebih."
    }
   ]
  },
@@ -3787,28 +4155,32 @@
     "soal_id": 93,
     "teks": "TypeError",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Tipe string memang bisa dikonversi; masalahnya isinya bukan angka."
    },
    {
     "id": 941,
     "soal_id": 93,
     "teks": "ValueError",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "int() menerima teks, tetapi abc bukan angka yang valid."
    },
    {
     "id": 942,
     "soal_id": 93,
     "teks": "KeyError",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "KeyError khusus akses key dict, bukan proses konversi."
    },
    {
     "id": 943,
     "soal_id": 93,
     "teks": "IndexError",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "IndexError khusus indeks list atau teks, bukan konversi."
    }
   ]
  },
@@ -3828,28 +4200,32 @@
     "soal_id": 94,
     "teks": "Error",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Tidak ada error di blok try, sehingga except dilewati."
    },
    {
     "id": 951,
     "soal_id": 94,
     "teks": "Sukses",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tanpa error, blok else berjalan dan mencetak Sukses."
    },
    {
     "id": 952,
     "soal_id": 94,
     "teks": "Error Sukses",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "except tidak berjalan karena blok try tidak error."
    },
    {
     "id": 953,
     "soal_id": 94,
     "teks": "nothing",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Blok else mencetak Sukses, jadi ada output."
    }
   ]
  },
@@ -3869,28 +4245,32 @@
     "soal_id": 95,
     "teks": "1",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "print A dan print C sama-sama berjalan."
    },
    {
     "id": 961,
     "soal_id": 95,
     "teks": "2",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Tidak ada error, jadi except dilewati; A dan C tercetak."
    },
    {
     "id": 962,
     "soal_id": 95,
     "teks": "3",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Hanya try dan finally yang berjalan karena tidak ada error."
    },
    {
     "id": 963,
     "soal_id": 95,
     "teks": "0",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "finally selalu berjalan, jadi minimal ada satu cetakan."
    }
   ]
  },
@@ -3910,28 +4290,32 @@
     "soal_id": 96,
     "teks": "2",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Bilangan genapnya 2, 4, dan 6, jadi bukan dua."
    },
    {
     "id": 971,
     "soal_id": 96,
     "teks": "3",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Yang lolos filter 2, 4, dan 6, sehingga panjangnya 3."
    },
    {
     "id": 972,
     "soal_id": 96,
     "teks": "4",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Hanya ada tiga bilangan genap di daftar itu."
    },
    {
     "id": 973,
     "soal_id": 96,
     "teks": "6",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu panjang seluruh list, bukan hasil filter."
    }
   ]
  },
@@ -3951,28 +4335,32 @@
     "soal_id": 97,
     "teks": "1",
     "benar": 1,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Elemen pertama berasal dari 1 ** 2 = 1."
    },
    {
     "id": 981,
     "soal_id": 97,
     "teks": "2",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "2 adalah angka asli kedua, bukan hasil kuadrat pertama."
    },
    {
     "id": 982,
     "soal_id": 97,
     "teks": "4",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "4 adalah 2 ** 2, yaitu elemen kedua hasil."
    },
    {
     "id": 983,
     "soal_id": 97,
     "teks": "9",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "9 adalah 3 ** 2, yaitu elemen ketiga hasil."
    }
   ]
  },
@@ -3992,28 +4380,32 @@
     "soal_id": 98,
     "teks": "15",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu hanya angka terakhir; fungsi menjumlahkan semuanya."
    },
    {
     "id": 991,
     "soal_id": 98,
     "teks": "30",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "5 + 10 + 15 = 30."
    },
    {
     "id": 992,
     "soal_id": 98,
     "teks": "20",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu 5 + 15; angka 10 juga ikut dijumlahkan."
    },
    {
     "id": 993,
     "soal_id": 98,
     "teks": "10",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu angka tengah, bukan total seluruh list."
    }
   ]
  },
@@ -4033,28 +4425,32 @@
     "soal_id": 99,
     "teks": "30",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu elemen pertama setelah list dibalik."
    },
    {
     "id": 1001,
     "soal_id": 99,
     "teks": "10",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Hasil balik menjadi [30, 20, 10]; indeks -1 berisi 10."
    },
    {
     "id": 1002,
     "soal_id": 99,
     "teks": "20",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "20 ada di tengah hasil, bukan di akhir."
    },
    {
     "id": 1003,
     "soal_id": 99,
     "teks": "None",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Pengambilan indeks mengembalikan elemen, bukan None."
    }
   ]
  },
@@ -4074,28 +4470,32 @@
     "soal_id": 100,
     "teks": "2",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Yang lolos adalah 6, 7, dan 8, bukan dua angka."
    },
    {
     "id": 1011,
     "soal_id": 100,
     "teks": "3",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Angka lebih dari 5 ada 6, 7, dan 8, jadi tiga."
    },
    {
     "id": 1012,
     "soal_id": 100,
     "teks": "4",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Hanya tiga angka yang lebih dari 5."
    },
    {
     "id": 1013,
     "soal_id": 100,
     "teks": "5",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu jumlah angka 1 sampai 5 yang justru tersaring keluar."
    }
   ]
  },
@@ -4115,28 +4515,32 @@
     "soal_id": 101,
     "teks": "2",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu hanya jumlah putaran loop luar."
    },
    {
     "id": 1021,
     "soal_id": 101,
     "teks": "3",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Itu jumlah putaran loop dalam untuk satu putaran luar."
    },
    {
     "id": 1022,
     "soal_id": 101,
     "teks": "5",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu penjumlahan 2 + 3, bukan hasil perkalian putaran."
    },
    {
     "id": 1023,
     "soal_id": 101,
     "teks": "6",
     "benar": 1,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Loop luar 2 kali dan loop dalam 3 kali: 2 * 3 = 6."
    }
   ]
  },
@@ -4156,28 +4560,32 @@
     "soal_id": 102,
     "teks": "10",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu nilai item pertama saja."
    },
    {
     "id": 1031,
     "soal_id": 102,
     "teks": "20",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Itu nilai item kedua saja."
    },
    {
     "id": 1032,
     "soal_id": 102,
     "teks": "30",
     "benar": 1,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "10 + 20 = 30 dijumlahkan lewat loop."
    },
    {
     "id": 1033,
     "soal_id": 102,
     "teks": "KeyError",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Semua item punya key nilai, jadi tidak ada KeyError."
    }
   ]
  },
@@ -4197,28 +4605,32 @@
     "soal_id": 103,
     "teks": "11",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu tambah_10(1), yaitu elemen pertama."
    },
    {
     "id": 1041,
     "soal_id": 103,
     "teks": "12",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Elemen ke-2 berasal dari 2 + 10 = 12."
    },
    {
     "id": 1042,
     "soal_id": 103,
     "teks": "2",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu angka asli sebelum ditambah 10."
    },
    {
     "id": 1043,
     "soal_id": 103,
     "teks": "10",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "10 hanya nilai tambahannya, bukan hasil akhir."
    }
   ]
  },
@@ -4238,28 +4650,32 @@
     "soal_id": 104,
     "teks": "1",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Ada empat kata unik, bukan satu."
    },
    {
     "id": 1051,
     "soal_id": 104,
     "teks": "4",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Setiap kata menjadi satu key, dan ada empat kata."
    },
    {
     "id": 1052,
     "soal_id": 104,
     "teks": "7",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu jumlah karakter seluruh kalimat, bukan jumlah key."
    },
    {
     "id": 1053,
     "soal_id": 104,
     "teks": "3",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Ada empat kata, yaitu a, b, c, dan d."
    }
   ]
  },
@@ -4279,28 +4695,32 @@
     "soal_id": 105,
     "teks": "10",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Pembagian dengan 0 tidak menghasilkan 10."
    },
    {
     "id": 1061,
     "soal_id": 105,
     "teks": "0",
     "benar": 0,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Pembagian nol memunculkan error, bukan hasil 0."
    },
    {
     "id": 1062,
     "soal_id": 105,
     "teks": "Error",
     "benar": 1,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "ZeroDivisionError tertangkap, lalu fungsi mengembalikan Error."
    },
    {
     "id": 1063,
     "soal_id": 105,
     "teks": "None",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "except mengembalikan teks Error, bukan None."
    }
   ]
  },
@@ -4320,28 +4740,32 @@
     "soal_id": 106,
     "teks": "5",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Itu nilai lama; loop sudah mengalikannya dengan 2."
    },
    {
     "id": 1071,
     "soal_id": 106,
     "teks": "10",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "data['x'] = 5 * 2 = 10 setelah loop."
    },
    {
     "id": 1072,
     "soal_id": 106,
     "teks": "15",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu 5 + 10, bukan hasil penggandaan x."
    },
    {
     "id": 1073,
     "soal_id": 106,
     "teks": "20",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Itu nilai y yang digandakan, bukan x."
    }
   ]
  },
@@ -4361,28 +4785,32 @@
     "soal_id": 107,
     "teks": "0",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "range(3) berisi 0, 1, dan 2, jadi list tidak kosong."
    },
    {
     "id": 1081,
     "soal_id": 107,
     "teks": "3",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Default n = 3 membuat list berisi tiga elemen."
    },
    {
     "id": 1082,
     "soal_id": 107,
     "teks": "2",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "range(3) berhenti di 2, tetapi jumlah elemennya tetap tiga."
    },
    {
     "id": 1083,
     "soal_id": 107,
     "teks": "None",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Fungsi mengembalikan list, bukan None."
    }
   ]
  },
@@ -4402,28 +4830,32 @@
     "soal_id": 108,
     "teks": "3",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "3 tidak lolos karena tidak lebih besar dari 5."
    },
    {
     "id": 1091,
     "soal_id": 108,
     "teks": "7",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "7 adalah angka pertama yang lebih dari 5."
    },
    {
     "id": 1092,
     "soal_id": 108,
     "teks": "9",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "9 lolos, tetapi muncul setelah 7."
    },
    {
     "id": 1093,
     "soal_id": 108,
     "teks": "4",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "4 tidak lolos karena tidak lebih dari 5."
    }
   ]
  },
@@ -4443,28 +4875,32 @@
     "soal_id": 109,
     "teks": "10",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Indeks 0 mengambil elemen pertama, yaitu 10."
    },
    {
     "id": 1101,
     "soal_id": 109,
     "teks": "20",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Indeks 1 mengambil elemen kedua list, yaitu 20."
    },
    {
     "id": 1102,
     "soal_id": 109,
     "teks": "30",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu indeks 2, yaitu elemen ketiga."
    },
    {
     "id": 1103,
     "soal_id": 109,
     "teks": "KeyError",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Key items ada, dan indeks 1 juga valid."
    }
   ]
  },
@@ -4484,28 +4920,32 @@
     "soal_id": 110,
     "teks": "3",
     "benar": 0,
-    "urutan": 1
+    "urutan": 1,
+    "penjelasan": "Bilangan ganjilnya 1, 3, 5, dan 7, jadi empat."
    },
    {
     "id": 1111,
     "soal_id": 110,
     "teks": "4",
     "benar": 1,
-    "urutan": 2
+    "urutan": 2,
+    "penjelasan": "Loop menghitung 1, 3, 5, dan 7 sehingga hasilnya 4."
    },
    {
     "id": 1112,
     "soal_id": 110,
     "teks": "7",
     "benar": 0,
-    "urutan": 3
+    "urutan": 3,
+    "penjelasan": "Itu angka terakhir, bukan jumlah bilangan ganjil."
    },
    {
     "id": 1113,
     "soal_id": 110,
     "teks": "10",
     "benar": 0,
-    "urutan": 4
+    "urutan": 4,
+    "penjelasan": "Tidak ada penjumlahan nilai; total hanya ditambah 1."
    }
   ]
  }

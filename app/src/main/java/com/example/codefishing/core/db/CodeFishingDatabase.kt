@@ -28,7 +28,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TantanganHarianEntity::class,
     ],
     views = [KoleksiLengkapView::class, StatistikPemainView::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class CodeFishingDatabase : RoomDatabase() {
@@ -68,6 +68,18 @@ abstract class CodeFishingDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Versi 3: alasan singkat per pilihan jawaban. Kolom diberi nilai kosong agar baris
+         * lama tetap valid; SeedLoader mengisinya saat konten kuis dimuat ulang.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `pilihan` ADD COLUMN `penjelasan` TEXT NOT NULL DEFAULT ''",
+                )
+            }
+        }
+
         fun get(context: Context): CodeFishingDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -75,7 +87,7 @@ abstract class CodeFishingDatabase : RoomDatabase() {
                     CodeFishingDatabase::class.java,
                     "codefishing.db",
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }

@@ -98,6 +98,7 @@ class SeedLoader(
                         teks = p.getString("teks"),
                         benar = p.optInt("benar", 0),
                         urutan = p.optInt("urutan", i + 1),
+                        penjelasan = p.optString("penjelasan", ""),
                     )
                 }
             })
@@ -174,7 +175,7 @@ class SeedLoader(
         if (isNull(key) || !has(key)) null else optInt(key)
 
     companion object {
-        private const val SEED_VERSION = 11
+        private const val SEED_VERSION = 12
         private const val KEY_SEED_VERSION = "seed_version"
     }
 }
