@@ -186,6 +186,17 @@ internal object KamusInggris {
         "Ikan terkunci" to "Locked fish",
         "Terkunci" to "Locked",
         "Belum ditemukan" to "Not discovered",
+        "Dimiliki" to "Owned",
+        "Belum" to "Not owned",
+        "Belum dimiliki" to "Not owned",
+        "Saring" to "Filter",
+        "Disaring: {}" to "Filtered: {}",
+        "Belum ada ikan yang dimiliki di sini" to "No owned fish here yet",
+        "Tangkap ikan di stage atau Sandbox, lalu kembali ke koleksi." to
+            "Catch fish in a stage or Sandbox, then come back to the collection.",
+        "Semua ikan di sini sudah dimiliki" to "You own every fish here",
+        "Coba pilih saringan tier atau peta lain untuk mencari ikan yang belum tertangkap." to
+            "Try another tier or map filter to find fish you have not caught yet.",
         "Selesaikan tantangan untuk membuka ikan ini." to "Complete the challenge to unlock this fish.",
         "Jumlah ×{}" to "Amount ×{}",
         "Terberat {} kg" to "Heaviest {} kg",

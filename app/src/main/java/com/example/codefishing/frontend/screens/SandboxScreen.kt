@@ -1296,21 +1296,24 @@ private fun HasilMisiSheet(
 @Composable
 private fun KepalaExpert(jumlahMisi: Int, bintang: Int, modifier: Modifier = Modifier) {
     val warna = LocalWarna.current
+    // Chip memakai aksen tema: di tema terang berupa warna pekat yang lolos kontras sebagai teks.
     val a1 = aksenMisi(1, warna.gelap)
     val a3 = aksenMisi(3, warna.gelap)
-    val a6 = aksenMisi(6, warna.gelap)
+    // Banner butuh warna bidang, bukan warna teks. Di tema terang aksen pekat dicampur di atas
+    // putih jadi keruh (hijau tua + ungu tua + emas tua = abu-abu), sedangkan aksen cerah palet
+    // gelap di atas putih tetap bersih. Teks banner tetap tinta gelap sehingga kontras aman.
+    val b1 = aksenMisi(1, true)
+    val b3 = aksenMisi(3, true)
+    val b6 = aksenMisi(6, true)
     // Hemat: ombak berhenti di fase tetap, jadi tidak ada yang terus-menerus menggambar.
     val fase = if (LocalEfekVisual.current.hemat) 0f else faseOmbakExpert()
     val bentuk = RoundedCornerShape(24.dp)
-    // Tema terang perlu aksen lebih pekat supaya banner benar-benar berwarna; tema gelap justru
-    // perlu lebih tipis, karena latarnya sudah pekat dan teks terang di atasnya bisa turun
-    // kontras (pada 0,52 teks kecil hanya ~3,9:1).
-    // Di tema terang aksen dicampur di atas dasar putih, bukan di atas kertas krem layar, supaya
-    // warna gradien tetap bersih (dulu krem membuat campuran hijau/ungu/emas terlihat keruh).
-    val alfa = if (warna.gelap) 0.34f else 0.72f
-    // Ujung kanan banner di tema terang digeser ke arah koral: emas misi 6 yang dicampur ungu
-    // menghasilkan abu-abu keruh, sedangkan emas-koral memberi transisi jingga yang hangat.
-    val ujung = if (warna.gelap) a6 else lerp(a6, warna.aksi, 0.45f)
+    // Tema terang perlu bidang yang benar-benar berwarna; tema gelap justru perlu lebih tipis,
+    // karena latarnya sudah pekat dan teks terang di atasnya bisa turun kontras.
+    val alfa = if (warna.gelap) 0.34f else 0.92f
+    // Ujung kanan banner digeser ke arah koral: emas yang dicampur ungu/putih terbaca pucat,
+    // sedangkan emas-koral memberi transisi jingga yang hangat.
+    val ujung = if (warna.gelap) b6 else lerp(b6, warna.aksi, 0.45f)
 
     Box(
         modifier
@@ -1335,8 +1338,8 @@ private fun KepalaExpert(jumlahMisi: Int, bintang: Int, modifier: Modifier = Mod
             .background(
                 Brush.linearGradient(
                     listOf(
-                        a1.copy(alpha = alfa),
-                        a3.copy(alpha = alfa * 0.85f),
+                        b1.copy(alpha = alfa),
+                        b3.copy(alpha = alfa * 0.85f),
                         ujung.copy(alpha = alfa * 0.72f),
                     ),
                 ),

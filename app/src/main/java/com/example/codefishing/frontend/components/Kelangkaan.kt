@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -629,11 +630,21 @@ fun BingkaiTier(
     val warna = LocalWarna.current
     val utama = tierWarna(tier)
     val bentuk = RoundedCornerShape(radius)
+    // Tema terang: latar layar adalah kertas krem, jadi kartu berisi `kartuLembut` (krem juga)
+    // menyatu dengan latar dan ikan terlihat mengambang. Kartu memakai putih + bayangan lembut
+    // supaya bidangnya terbaca. Tema gelap tetap memakai `kartuLembut` seperti semula.
+    val dasar = if (warna.gelap) warna.kartuLembut else warna.kartu
+    val bayangan = if (warna.gelap) {
+        Modifier
+    } else {
+        Modifier.shadow(3.dp, bentuk, ambientColor = warna.bayangan, spotColor = warna.bayangan)
+    }
     if (k == Kelangkaan.BIASA) {
         Box(
             modifier
+                .then(bayangan)
                 .clip(bentuk)
-                .background(warna.kartuLembut, bentuk)
+                .background(dasar, bentuk)
                 .border(1.dp, utama.copy(alpha = 0.45f), bentuk),
             content = isi,
         )
@@ -642,7 +653,7 @@ fun BingkaiTier(
     val g = gayaTier(k)
     val p = paletEfek(k, utama, warna.gelap)
     val waktu = rememberWaktuTier(animasi)
-    Box(modifier.clip(bentuk).background(warna.kartuLembut, bentuk)) {
+    Box(modifier.then(bayangan).clip(bentuk).background(dasar, bentuk)) {
         Canvas(Modifier.matchParentSize()) {
             efekBelakang(k, g, p, waktu.value, bulat = false, gelap = warna.gelap)
         }

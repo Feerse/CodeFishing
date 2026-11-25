@@ -1,5 +1,10 @@
 package com.example.codefishing.frontend.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -85,12 +90,28 @@ private val filterTier = listOf(
     "mitos" to "Mitos",
 )
 
+/**
+ * Saringan status koleksi. Koleksi memuat semua jenis ikan sejak awal (yang belum tertangkap
+ * tampil sebagai siluet "???"), jadi tanpa saringan ini pemain harus menggulir puluhan ikan
+ * terkunci untuk melihat ikan yang sudah dia miliki.
+ */
+private enum class StatusKoleksi(val label: String) {
+    Semua("Semua"),
+    Dimiliki("Dimiliki"),
+    Belum("Belum dimiliki"),
+}
+
 @Composable
 fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
     val c = LocalContainer.current
     val warna = LocalWarna.current
     var filter by remember { mutableStateOf<String?>(null) }
     var wilayah by remember { mutableStateOf<WilayahIkan?>(null) }
+    var status by remember { mutableStateOf(StatusKoleksi.Semua) }
+    // Panel saringan bisa dilipat: empat baris chip menutupi hampir seperempat layar, padahal
+    // saringan hanya diubah sesekali. Saat tertutup, saringan yang sedang aktif diringkas satu
+    // baris supaya isi grid tetap bisa dibaca.
+    var panelSaring by remember { mutableStateOf(false) }
     val list by c.game.observeKoleksi(filter).collectAsState(emptyList())
     val statistik by c.game.observeStatistik().collectAsState(null)
     val jumlahAkuarium by c.game.observeJumlahAkuarium().collectAsState(emptyMap())
@@ -109,8 +130,22 @@ fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
             ikan.id to WilayahIkanAturan.dari(nomor[ikan.asal_stage_id], ikan.tier, ikan.syarat_unlock)
         }
     }
-    val tampil = remember(list, wilayah, wilayahIkan) {
+    // Daftar setelah saringan tier + peta, sebelum saringan status. Dipakai dua kali: isi grid
+    // (setelah status) dan angka progres wilayah (sebelum status).
+    val perWilayah = remember(list, wilayah, wilayahIkan) {
         if (wilayah == null) list else list.filter { wilayahIkan[it.ikan_id] == wilayah }
+    }
+    val tampil = remember(perWilayah, status) {
+        when (status) {
+            StatusKoleksi.Semua -> perWilayah
+            StatusKoleksi.Dimiliki -> perWilayah.filter { it.dimiliki == 1 }
+            StatusKoleksi.Belum -> perWilayah.filter { it.dimiliki != 1 }
+        }
+    }
+    // Jumlah per status dihitung dari daftar yang sudah tersaring tier + peta, supaya angka di chip
+    // cocok dengan isi grid saat saringan lain aktif.
+    val jumlahStatus = remember(perWilayah) {
+        perWilayah.count { it.dimiliki == 1 } to perWilayah.count { it.dimiliki != 1 }
     }
 
     Box(
@@ -121,7 +156,26 @@ fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
     ) {
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(t("Koleksi Ikan"), style = MaterialTheme.typography.headlineMedium)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        t("Koleksi Ikan"),
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    // Jumlah saringan aktif ikut tertulis di tombol, jadi pemain tahu daftar sedang
+                    // tersaring meskipun panelnya tertutup.
+                    val jumlahAktif = (if (filter != null) 1 else 0) +
+                        (if (wilayah != null) 1 else 0) +
+                        (if (status != StatusKoleksi.Semua) 1 else 0)
+                    ChipSaring(
+                        aktif = panelSaring || jumlahAktif > 0,
+                        teks = if (panelSaring) t("Tutup") else t("Saring") + if (jumlahAktif > 0) " $jumlahAktif" else "",
+                    ) { panelSaring = !panelSaring }
+                }
                 Text(
                     t(
                         "{} dari {} jenis ikan sudah dikoleksi · akuarium {}/{} ekor",
@@ -133,35 +187,100 @@ fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    filterTier.take(3).forEach { (value, label) -> FilterChip(value, label, filter) { filter = it } }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    filterTier.drop(3).forEach { (value, label) -> FilterChip(value, label, filter) { filter = it } }
-                }
-                // Empat chip peta berbagi lebar baris, tanpa gulir mendatar: chip yang tergulir
-                // membuat ketukan di tepinya meleset. Angka progres pindah ke judul bagian supaya
-                // label chip cukup satu kata.
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                AnimatedVisibility(
+                    visible = panelSaring,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut(),
                 ) {
-                    ChipSaring(wilayah == null, t("Semua"), Modifier.weight(1f)) { wilayah = null }
-                    WilayahIkan.entries.forEach { w ->
-                        ChipSaring(
-                            aktif = wilayah == w,
-                            teks = t(w.labelSingkat),
-                            modifier = Modifier.weight(1f),
-                        ) { wilayah = if (wilayah == w) null else w }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Saringan status: tiga chip berbagi lebar baris. Angka di tiap chip adalah
+                        // jumlah jenis pada saringan tier + peta yang sedang aktif, jadi pemain tahu
+                        // berapa ikan yang belum ditemukan tanpa harus menggulir.
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            val (punya, belum) = jumlahStatus
+                            ChipSaring(status == StatusKoleksi.Semua, "${t("Semua")} ${punya + belum}", Modifier.weight(1f)) {
+                                status = StatusKoleksi.Semua
+                            }
+                            ChipSaring(status == StatusKoleksi.Dimiliki, "${t("Dimiliki")} $punya", Modifier.weight(1f)) {
+                                status = StatusKoleksi.Dimiliki
+                            }
+                            ChipSaring(status == StatusKoleksi.Belum, "${t("Belum")} $belum", Modifier.weight(1f)) {
+                                status = StatusKoleksi.Belum
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                            filterTier.take(3).forEach { (value, label) -> FilterChip(value, label, filter) { filter = it } }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                            filterTier.drop(3).forEach { (value, label) -> FilterChip(value, label, filter) { filter = it } }
+                        }
+                        // Empat chip peta berbagi lebar baris, tanpa gulir mendatar: chip yang tergulir
+                        // membuat ketukan di tepinya meleset. Angka progres pindah ke judul bagian supaya
+                        // label chip cukup satu kata.
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            ChipSaring(wilayah == null, t("Semua"), Modifier.weight(1f)) { wilayah = null }
+                            WilayahIkan.entries.forEach { w ->
+                                ChipSaring(
+                                    aktif = wilayah == w,
+                                    teks = t(w.labelSingkat),
+                                    modifier = Modifier.weight(1f),
+                                ) { wilayah = if (wilayah == w) null else w }
+                            }
+                        }
+                    }
+                }
+                // Ringkasan saringan saat panel tertutup: satu baris teks + tombol reset.
+                if (!panelSaring) {
+                    val ringkas = buildList {
+                        if (status != StatusKoleksi.Semua) add(t(status.label))
+                        filter?.let { f -> filterTier.firstOrNull { it.first == f }?.let { add(t(it.second)) } }
+                        wilayah?.let { add(t(it.labelSingkat)) }
+                    }
+                    if (ringkas.isNotEmpty()) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                t("Disaring: {}", ringkas.joinToString(" · ")),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            ChipSaring(false, t("Reset")) {
+                                filter = null
+                                wilayah = null
+                                status = StatusKoleksi.Semua
+                            }
+                        }
                     }
                 }
             }
 
             if (tampil.isEmpty()) {
-                Kosong(
-                    t("Belum ada ikan"),
-                    t("Selesaikan stage atau jalankan misi Sandbox untuk mengisi koleksi."),
-                )
+                when (status) {
+                    StatusKoleksi.Dimiliki -> Kosong(
+                        t("Belum ada ikan yang dimiliki di sini"),
+                        t("Tangkap ikan di stage atau Sandbox, lalu kembali ke koleksi."),
+                    )
+                    StatusKoleksi.Belum -> Kosong(
+                        t("Semua ikan di sini sudah dimiliki"),
+                        t("Coba pilih saringan tier atau peta lain untuk mencari ikan yang belum tertangkap."),
+                    )
+                    StatusKoleksi.Semua -> Kosong(
+                        t("Belum ada ikan"),
+                        t("Selesaikan stage atau jalankan misi Sandbox untuk mengisi koleksi."),
+                    )
+                }
             } else {
                 // Efek kelangkaan dibekukan selama grid digulir: menggambar ulang puluhan kanvas
                 // beranimasi saat scroll adalah penyebab utama patah-patah di daftar panjang.
@@ -169,14 +288,22 @@ fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
                 // Isi grid berganti setiap kali saringan peta/tier berubah. Tanpa gulir ke atas,
                 // grid tetap di posisi lama, jadi bagian yang terlihat bukan bagian pertama peta
                 // yang baru dipilih (mis. memilih "Semua" dari Khusus tetap menampilkan Khusus).
-                LaunchedEffect(wilayah, filter) { gridState.scrollToItem(0) }
+                LaunchedEffect(wilayah, filter, status) { gridState.scrollToItem(0) }
                 val animasiKartu = !gridState.isScrollInProgress
                 // Saat tidak ada filter peta, grid dibagi menjadi tiga bagian berjudul. Saat filter
                 // peta aktif, judulnya hanya satu supaya daftar tidak terasa berulang.
+                // Angka di judul bagian memakai jumlah SEBELUM saringan status: dengan saringan
+                // "Dimiliki", "2/2 jenis" menyesatkan karena Pasifik sebenarnya berisi 31 jenis.
                 val kelompok = if (wilayah != null) {
-                    listOf(wilayah!! to tampil)
+                    listOf(Triple(wilayah!!, tampil, perWilayah))
                 } else {
-                    WilayahIkan.entries.map { w -> w to tampil.filter { wilayahIkan[it.ikan_id] == w } }
+                    WilayahIkan.entries.map { w ->
+                        Triple(
+                            w,
+                            tampil.filter { wilayahIkan[it.ikan_id] == w },
+                            perWilayah.filter { wilayahIkan[it.ikan_id] == w },
+                        )
+                    }
                 }
                 LazyVerticalGrid(
                     state = gridState,
@@ -186,10 +313,10 @@ fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    kelompok.forEach { (w, anggota) ->
+                    kelompok.forEach { (w, anggota, semua) ->
                         if (anggota.isEmpty()) return@forEach
                         item(key = "kepala_${w.name}", span = { GridItemSpan(maxLineSpan) }) {
-                            KepalaWilayah(w, anggota.count { it.dimiliki == 1 }, anggota.size)
+                            KepalaWilayah(w, semua.count { it.dimiliki == 1 }, semua.size)
                         }
                         items(anggota, key = { it.ikan_id }) { ikan ->
                             KartuIkan(ikan, jumlahAkuarium[ikan.ikan_id] ?: 0, animasiKartu) {
@@ -353,7 +480,15 @@ private fun KartuIkan(ikan: KoleksiLengkapView, jumlahAkuarium: Int, animasi: Bo
                     ikan.syarat_unlock ?: t("Belum ditemukan")
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = if (dimiliki) MaterialTheme.colorScheme.onSurfaceVariant else palet.petaTeksRedup.copy(alpha = 0.7f),
+                color = if (dimiliki) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else if (palet.gelap) {
+                    palet.petaTeksRedup.copy(alpha = 0.7f)
+                } else {
+                    // Tema terang: label syarat unlock dulu 0,7 alpha di atas krem (≈3,4:1) dan
+                    // nyaris tak terbaca. Token khusus ini lolos 6,1:1.
+                    palet.petaTeksTerkunci
+                },
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
