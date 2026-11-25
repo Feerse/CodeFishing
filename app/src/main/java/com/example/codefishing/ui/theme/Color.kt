@@ -12,14 +12,19 @@ val OnDark = Color(0xFFF4F8F9)
 val OnDarkMuted = Color(0xFF9DB5BF)
 val ErrorRed = Color(0xFFFF6B81)
 
-// Palet "Oceanic Daylight" (mode terang)
-val PrimaryLight = Color(0xFFC2410C)
+// Palet "Dermaga Pagi" (mode terang): kertas hangat, kartu putih, tinta biru laut.
+// Dibuat sebagai wajah siang dari palet gelap, bukan inversi: aksen aksi tetap koral yang sama
+// (#F26A2E) tetapi teks di atasnya memakai tinta gelap, sedangkan koral pekat dipakai untuk
+// teks/ikon aksen agar tetap lolos kontras 4,5:1 di atas kertas.
+val PrimaryLight = Color(0xFFB23A0A)   // koral tinta: teks & ikon aksen (6,0:1 di atas putih)
 val OnPrimaryLight = Color(0xFFFFFFFF)
-val SecondaryLight = Color(0xFF3D6472)
-val TertiaryLight = Color(0xFF157A57)
-val NeutralLight = Color(0xFFF4F8F9)
+val AksiLight = Color(0xFFF26A2E)      // isi tombol utama, sama dengan koral tema gelap
+val DiAksiLight = Color(0xFF06212B)    // teks di atas koral (5,5:1)
+val SecondaryLight = Color(0xFF0E5568)
+val TertiaryLight = Color(0xFF0F7A57)
+val NeutralLight = Color(0xFFFDF7EC)   // kertas hangat
 val OnLight = Color(0xFF0C2B3A)
-val OnLightMuted = Color(0xFF4A6470)
+val OnLightMuted = Color(0xFF4E6B74)
 
 // Warna kelangkaan ikan (mode gelap)
 val RarityCommon = Color(0xFFB7C2C6)
@@ -35,6 +40,13 @@ val RarityMythic = Color(0xFFFF6B81)
 @Immutable
 data class WarnaCodeFishing(
     val gelap: Boolean,
+    /** Warna isi tombol utama. Tema terang tetap memakai koral pekat, teksnya tinta gelap. */
+    val aksi: Color,
+    val diAksi: Color,
+    /** Label stage yang masih terkunci di peta; dibuat terbaca, bukan sekadar diredupkan. */
+    val petaTeksTerkunci: Color,
+    /** Warna bayangan lembut kartu; tema gelap tidak memakai bayangan. */
+    val bayangan: Color,
     val latarAtas: Color,
     val latarBawah: Color,
     val kartu: Color,
@@ -73,6 +85,10 @@ data class WarnaCodeFishing(
 
 val WarnaGelap = WarnaCodeFishing(
     gelap = true,
+    aksi = Primary,
+    diAksi = Color(0xFF06212B),
+    petaTeksTerkunci = Color(0x8C9DB5BF),
+    bayangan = Color(0x00000000),
     latarAtas = Color(0xFF0B2C3B),
     latarBawah = Color(0xFF071923),
     kartu = Secondary,
@@ -111,36 +127,40 @@ val WarnaGelap = WarnaCodeFishing(
 
 val WarnaTerang = WarnaCodeFishing(
     gelap = false,
-    latarAtas = Color(0xFFEAF6FA),
-    latarBawah = Color(0xFFF7FBFC),
+    aksi = AksiLight,
+    diAksi = DiAksiLight,
+    petaTeksTerkunci = Color(0xFF4E6672),
+    bayangan = Color(0x240C2B3A),
+    latarAtas = Color(0xFFFFF8ED),
+    latarBawah = Color(0xFFF6E7CF),
     kartu = Color(0xFFFFFFFF),
-    kartuTinggi = Color(0xFFF1F8FA),
-    kartuLembut = Color(0xFFE7F2F6),
-    garis = Color(0x380C2B3A), // dulu 0x1F: garis tepi kartu nyaris tak terlihat di latar terang
-    suksesLatar = Color(0xFFE3F5EC),
-    suksesTeks = Color(0xFF146B4C),
-    peringatanLatar = Color(0xFFFFF4D6),
-    peringatanTeks = Color(0xFF8A5B00),
-    bahayaLatar = Color(0xFFFCE8EB),
-    bahayaTeks = Color(0xFFA32A3A),
-    kodeLatar = Color(0xFFF1F7F9),
-    kodeTeks = Color(0xFF12333F),
+    kartuTinggi = Color(0xFFFFFBF2),
+    kartuLembut = Color(0xFFF5EAD8),
+    garis = Color(0xFFE7D8BF),
+    suksesLatar = Color(0xFFE4F4EB),
+    suksesTeks = Color(0xFF0E6A48),
+    peringatanLatar = Color(0xFFFFF2D0),
+    peringatanTeks = Color(0xFF745000),
+    bahayaLatar = Color(0xFFFCE7E4),
+    bahayaTeks = Color(0xFFA32A34),
+    kodeLatar = Color(0xFFF6ECD9),
+    kodeTeks = Color(0xFF14333D),
     kodeKataKunci = Color(0xFFA64700),
-    kodeKomentar = Color(0xFF3F6B79), // kontras 4.35 -> 5.6 terhadap kodeLatar
-    petaLatar = Color(0xFFEAF7FB),
-    petaLatarBawah = Color(0xFFDFF1F8),
-    petaTeks = Color(0xFF12333F),
-    petaTeksRedup = Color(0xFF4A6470),
-    petaChipLatar = Color(0xF0EAF7FB),
-    petaLabelLatar = Color(0xE6FFFFFF),
+    kodeKomentar = Color(0xFF4A6B75),
+    petaLatar = Color(0xFFE3F2F8),
+    petaLatarBawah = Color(0xFFCFE9F4),
+    petaTeks = Color(0xFF0B3340),
+    petaTeksRedup = Color(0xFF46626E),
+    petaChipLatar = Color(0xF2FFF8EC),
+    petaLabelLatar = Color(0xF2FFFFFF),
     petaGaris = Color(0xFF0B3C52), // rute di atas laut biru siang peta terang (dulu pudar 3.6:1)
-    petaNomorTeks = Color(0xFF8A5B00),
-    akuariumAtas = Color(0xFFDFF3F8),
-    akuariumBawah = Color(0xFFBCE6F0),
-    ombak = Color(0xFF5E8794),
-    teksDiAdegan = Color(0xFF12333F),
-    teksDiAdeganRedup = Color(0xBF12333F),
-    rarityBiasa = Color(0xFF5F7078),
+    petaNomorTeks = Color(0xFF7A5300),
+    akuariumAtas = Color(0xFFE4F4F8),
+    akuariumBawah = Color(0xFFBCE4EF),
+    ombak = Color(0xFF8FBEC8),
+    teksDiAdegan = Color(0xFF0C2B3A),
+    teksDiAdeganRedup = Color(0xB30C2B3A),
+    rarityBiasa = Color(0xFF566A72),
     rarityLangka = Color(0xFF2C63C4),
     rarityEpik = Color(0xFF7444C9),
     rarityLegenda = Color(0xFF8A5B00),

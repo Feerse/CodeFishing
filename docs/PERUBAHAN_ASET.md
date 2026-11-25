@@ -78,8 +78,27 @@ Kontinuitas dijaga: akhir Lempar = awal Dapat/Lepas, akhir Dapat = kondisi Diam.
 | Tali, ombak, salju, hujan di adegan memancing memakai warna tema (navy di tema terang) di atas ilustrasi yang selalu gelap | Warna tetap terang di `MemancingScene.kt` |
 | Rute peta, garis tepi kartu, komentar kode terlalu samar | `petaGaris`, `garis`, `kodeKomentar` di `Color.kt`; alpha rute 0,8 di tema terang |
 
-### 3. Studi kasus mengikuti peta
-- Varian `adegan_*_antartika.png` (tools/buat_adegan_antartika.py): bongkahan es, gunung es di cakrawala, salju di dermaga/atap kapal, es menggantung, aurora, langit-langit es di bawah laut. Zona lemparan dan jalur ikan dijaga kosong.
+### 2b. Palet tema terang "Dermaga Pagi"
+Tema terang dulu hanya inversi tema gelap: latar biru pucat, kartu putih di atas latar nyaris
+putih (tanpa kedalaman), tombol bata `#C2410C`, banner Expert keruh, dan label stage terkunci
+2,3:1. Sekarang tema terang punya palet sendiri yang dirancang terhadap tema gelap:
+
+| Peran | Nilai | Alasan |
+|---|---|---|
+| Latar | kertas hangat `#FFF8ED` → `#F6E7CF` | memberi bidang hangat, bukan biru pucat |
+| Kartu | putih + garis krem `#E7D8BF` + bayangan hangat | kartu terangkat dari kertas |
+| Teks | tinta laut `#0C2B3A` (14,8:1) / redup `#4E6B74` (5,7:1) | terbaca di kartu dan kertas |
+| Aksen teks/ikon | koral tinta `#B23A0A` (6,0:1) | koral asli gagal 3,05:1 sebagai teks |
+| Isi tombol | koral `#F26A2E` + teks `#06212B` (5,5:1) | identitas koral tetap, teks jadi gelap |
+| Kode | kertas `#F6ECD9` | blok kode ikut hangat, bukan putih dingin |
+| Label stage terkunci | `#4E6672` (6,1:1) | dulu `petaTeksRedup` alpha 0,55 → 2,3:1 |
+
+Token baru di `WarnaCodeFishing`: `aksi`, `diAksi`, `petaTeksTerkunci`, `bayangan`.
+`TombolUtama` memakai `aksi`/`diAksi` di kedua tema; `Kartu` memasang bayangan hanya saat
+`gelap = false`. Banner Expert mendapat dasar putih + kilau putih tipis di tema terang supaya
+campuran aksen misi tidak keruh. `PaletTemaTest` mengunci semua pasangan teks/latar ≥ 4,5:1.
+
+### 3. Studi kasus mengikuti peta- Varian `adegan_*_antartika.png` (tools/buat_adegan_antartika.py): bongkahan es, gunung es di cakrawala, salju di dermaga/atap kapal, es menggantung, aurora, langit-langit es di bawah laut. Zona lemparan dan jalur ikan dijaga kosong.
 - Lubang es dipindah ke Antartika (stage 12, 15, 19). Pasifik stage 5 memakai kapal.
 
 ### 4. Kelangkaan visual (`Kelangkaan.kt`)

@@ -149,10 +149,17 @@ fun TombolUtama(
     enabled: Boolean = true,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
 ) {
+    // Tema gelap dan terang sama-sama memakai koral pekat sebagai isi tombol; di tema terang
+    // teksnya tinta gelap supaya kontras tetap 5,5:1 tanpa mengorbankan warna khas aplikasi.
+    val warna = LocalWarna.current
     Button(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = warna.aksi,
+            contentColor = warna.diAksi,
+        ),
         contentPadding = contentPadding,
     ) { Text(teks) }
 }

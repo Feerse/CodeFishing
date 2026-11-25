@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -118,8 +119,24 @@ fun Kartu(
 ) {
     // Column, bukan Box: isi kartu sering terdiri dari beberapa teks/Spacer.
     // Dengan Box semua child menumpuk di posisi yang sama.
+    val warnaTema = LocalWarna.current
     Column(
         modifier
+            // Tema terang memakai kertas putih di atas latar krem, jadi kartu butuh bayangan
+            // lembut hangat supaya terbaca sebagai bidang yang terangkat. Tema gelap sudah
+            // punya kontras kartu-latar sendiri, jadi bayangannya dibiarkan nol.
+            .then(
+                if (warnaTema.gelap) {
+                    Modifier
+                } else {
+                    Modifier.shadow(
+                        elevation = 4.dp,
+                        shape = bentuk,
+                        ambientColor = warnaTema.bayangan,
+                        spotColor = warnaTema.bayangan,
+                    )
+                },
+            )
             .clip(bentuk)
             .background(warna)
             .then(
@@ -131,7 +148,7 @@ fun Kartu(
                     }
                 },
             )
-            .border(tebalGaris, warnaGaris ?: LocalWarna.current.garis, bentuk)
+            .border(tebalGaris, warnaGaris ?: warnaTema.garis, bentuk)
             .padding(16.dp),
     ) { isi() }
 }

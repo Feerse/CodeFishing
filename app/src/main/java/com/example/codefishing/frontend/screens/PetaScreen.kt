@@ -377,7 +377,7 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues) {
                                     overflow = TextOverflow.Ellipsis,
                                     textAlign = TextAlign.Center,
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
-                                    color = if (stage.terbuka == 1) warna.petaTeks else warna.petaTeksRedup.copy(alpha = 0.55f),
+                                    color = if (stage.terbuka == 1) warna.petaTeks else warna.petaTeksTerkunci,
                                 )
                             }
                         }
@@ -414,7 +414,7 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues) {
                                 Text(
                                     t(if (antartikaTerbuka) "rute terbuka" else "terkunci"),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = warna.petaTeksRedup.copy(alpha = 0.75f),
+                                    color = if (warna.gelap) warna.petaTeksRedup.copy(alpha = 0.75f) else warna.petaTeksTerkunci,
                                 )
                             }
                         }
@@ -471,7 +471,7 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues) {
                         Text(
                             t(if (petaAktif == PetaAktif.PASIFIK) "PERAIRAN ANTARTIKA" else "PERAIRAN BERIKUTNYA"),
                             style = MaterialTheme.typography.labelSmall,
-                            color = warna.petaTeks.copy(alpha = 0.55f),
+                            color = if (warna.gelap) warna.petaTeks.copy(alpha = 0.55f) else warna.petaTeksRedup,
                             textAlign = TextAlign.Center,
                             letterSpacing = 2.sp,
                         )

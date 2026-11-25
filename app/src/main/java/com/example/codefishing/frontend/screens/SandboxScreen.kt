@@ -67,6 +67,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -1304,19 +1305,39 @@ private fun KepalaExpert(jumlahMisi: Int, bintang: Int, modifier: Modifier = Mod
     // Tema terang perlu aksen lebih pekat supaya banner benar-benar berwarna; tema gelap justru
     // perlu lebih tipis, karena latarnya sudah pekat dan teks terang di atasnya bisa turun
     // kontras (pada 0,52 teks kecil hanya ~3,9:1).
-    val alfa = if (warna.gelap) 0.34f else 0.52f
+    // Di tema terang aksen dicampur di atas dasar putih, bukan di atas kertas krem layar, supaya
+    // warna gradien tetap bersih (dulu krem membuat campuran hijau/ungu/emas terlihat keruh).
+    val alfa = if (warna.gelap) 0.34f else 0.72f
+    // Ujung kanan banner di tema terang digeser ke arah koral: emas misi 6 yang dicampur ungu
+    // menghasilkan abu-abu keruh, sedangkan emas-koral memberi transisi jingga yang hangat.
+    val ujung = if (warna.gelap) a6 else lerp(a6, warna.aksi, 0.45f)
 
     Box(
         modifier
             .fillMaxWidth()
             .height(176.dp)
+            .then(
+                if (warna.gelap) {
+                    Modifier
+                } else {
+                    Modifier.shadow(
+                        elevation = 6.dp,
+                        shape = bentuk,
+                        ambientColor = warna.bayangan,
+                        spotColor = warna.bayangan,
+                    )
+                },
+            )
             .clip(bentuk)
+            // Dasar putih hanya untuk tema terang; tema gelap tetap gradien di atas latar kartu
+            // seperti sebelumnya supaya tampilannya tidak berubah.
+            .then(if (warna.gelap) Modifier else Modifier.background(warna.kartu))
             .background(
                 Brush.linearGradient(
                     listOf(
                         a1.copy(alpha = alfa),
                         a3.copy(alpha = alfa * 0.85f),
-                        a6.copy(alpha = alfa * 0.72f),
+                        ujung.copy(alpha = alfa * 0.72f),
                     ),
                 ),
             )
@@ -1339,7 +1360,14 @@ private fun KepalaExpert(jumlahMisi: Int, bintang: Int, modifier: Modifier = Mod
                 }
                 path.lineTo(w, h)
                 path.close()
-                drawPath(path, (if (i == 0) a1 else a3).copy(alpha = if (i == 0) alfa * 0.40f else alfa * 0.26f))
+                // Tema terang memakai kilau putih tipis, bukan lapisan aksen gelap: aksen gelap
+                // yang ditumpuk dua kali membuat paruh bawah banner terlihat keruh/abu-abu.
+                val isi = if (warna.gelap) {
+                    (if (i == 0) a1 else a3).copy(alpha = if (i == 0) alfa * 0.40f else alfa * 0.26f)
+                } else {
+                    Color.White.copy(alpha = if (i == 0) 0.26f else 0.15f)
+                }
+                drawPath(path, isi)
             }
         }
         Row(
