@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +37,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -129,11 +132,11 @@ private sealed interface PilihanPeta {
 private enum class PetaAktif { PASIFIK, ANTARTIKA }
 
 /**
- * Ruang bawah yang disisakan untuk pill navigasi yang mengapung di atas peta (56dp pill +
- * padding + inset bilah sistem). Dipakai elemen yang menempel ke tepi bawah — kompas dan lembar
- * detail stage — supaya tidak tertutup pill.
+ * Jarak dari tepi bawah layar ke tepi atas pill navigasi, di luar inset bilah sistem: 8dp padding
+ * + 56dp pill + 8dp sela. Dipakai elemen yang menempel ke tepi bawah (kompas, lembar detail stage)
+ * supaya tidak tertabrak pill. Inset bilah sistem dihitung terpisah lewat [WindowInsets].
  */
-private val RUANG_NAV_PETA = 92.dp
+private val JARAK_NAV_PETA = 72.dp
 
 /**
  * Tinggi selubung pudar di tepi bawah peta. Lebih tinggi dari [RUANG_NAV_PETA] supaya gambar peta
@@ -273,15 +276,25 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
     }
     BackHandler(enabled = terpilih != null) { terpilih = null }
 
+    // Tinggi bilah atas Scaffold (bilah status + toolbar hamburger). Peta digambar sampai tepi
+    // layar, jadi nilai ini dipakai ulang untuk menjorokkan chip peta dari bawah toolbar dan untuk
+    // tinggi selubung pudar di tepi atas.
+    val tinggiToolbar = padding.calculateTopPadding()
+    // Jarak bebas bawah untuk elemen yang menempel ke tepi: pill navigasi (di luar inset bilah
+    // sistem). Dihitung dari inset nyata perangkat supaya tidak meleset di HP ber-tombol maupun
+    // bergestur.
+    val ruangBawahNav = WindowInsets.navigationBars.asPaddingValues()
+        .calculateBottomPadding() + JARAK_NAV_PETA
+
     Box(
         Modifier
             .fillMaxSize()
-            // Bawah sengaja tidak diberi padding Scaffold: pill navigasi mengapung DI ATAS peta,
-            // bukan duduk di bawahnya. Dulu peta berhenti tepat di atas bar, sehingga muncul pita
-            // warna latar aplikasi yang memotong gambar peta — terlihat seperti toolbar tempelan.
+            // Atas dan bawah sengaja tanpa padding Scaffold: peta mengisi seluruh layar dan toolbar
+            // hamburger maupun pill navigasi mengapung DI ATASNYA. Dulu peta berhenti di bawah
+            // toolbar, sehingga muncul pita warna latar aplikasi yang berbeda dari peta — itulah
+            // yang membuat toolbar terbaca seperti tempelan (plosan).
             .padding(
                 start = padding.calculateStartPadding(LocalLayoutDirection.current),
-                top = padding.calculateTopPadding(),
                 end = padding.calculateEndPadding(LocalLayoutDirection.current),
             )
             .background(warna.petaLatar),
@@ -531,7 +544,7 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
                 // Peta sekarang menggambar sampai tepi bawah layar, jadi pill navigasi menutupi
                 // ujung peta. Ruang ekstra ini memberi tempat gulir supaya node stage terakhir
                 // tetap bisa dibawa ke atas pill, bukan tersembunyi di baliknya.
-                Spacer(Modifier.height(PUDAR_PETA))
+                Spacer(Modifier.height(ruangBawahNav + 24.dp))
             }
         }
 
@@ -552,10 +565,29 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
                 ),
         )
 
+        // Selubung pudar di tepi atas: peta memudar ke warna lautnya sendiri di bawah toolbar
+        // hamburger, jadi toolbar mengapung di atas peta, bukan duduk di pita warna terpisah.
+        Box(
+            Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(tinggiToolbar + 24.dp)
+                .background(
+                    Brush.verticalGradient(
+                        0f to warna.petaLatar,
+                        0.62f to warna.petaLatar.copy(alpha = 0.72f),
+                        1f to Color.Transparent,
+                    ),
+                ),
+        )
+
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(12.dp)
+                // Chip peta diberi jarak setinggi toolbar supaya tidak bertabrakan dengan judul
+                // dan ikon hamburger.
+                .padding(top = tinggiToolbar),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top,
         ) {
@@ -595,8 +627,13 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 8.dp, bottom = 8.dp + RUANG_NAV_PETA)
+                .padding(end = 8.dp, bottom = ruangBawahNav)
                 .size(48.dp)
+                // Lingkaran tembus pandang senada pill navigasi: peta di bawahnya masih terlihat,
+                // tapi ikon kompas tidak lagi mengambang di atas gambar yang ramai (terbaca seperti
+                // tempelan).
+                .background(warna.kartu.copy(alpha = 0.82f), CircleShape)
+                .border(1.dp, warna.garis, CircleShape)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClickLabel = t("Geser ke soal terakhir")) {
                     c.audio.play(Sfx.Klik)
@@ -616,7 +653,7 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
             visible = terpilih != null,
             // Lembar detail muncul dari bawah; dinaikkan setinggi pill navigasi yang mengapung
             // supaya tombol di kaki lembar tidak tertutup.
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = RUANG_NAV_PETA),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = ruangBawahNav),
             enter = fadeIn() + slideInVertically { it / 2 },
             exit = fadeOut() + slideOutVertically { it / 2 },
         ) {
