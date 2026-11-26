@@ -9,10 +9,6 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,17 +22,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.unit.dp
 import com.example.codefishing.core.LocalContainer
-import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Bgm
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
@@ -44,8 +34,8 @@ import com.example.codefishing.core.nav.BottomItem
 import com.example.codefishing.core.nav.DrawerItem
 import com.example.codefishing.core.nav.Screen
 import com.example.codefishing.frontend.components.AppScaffold
-import com.example.codefishing.frontend.components.Gambar
 import com.example.codefishing.frontend.components.IndikatorUmpan
+import com.example.codefishing.frontend.components.NavigasiBawah
 import com.example.codefishing.frontend.screens.AkuariumScreen
 import com.example.codefishing.frontend.screens.BossScreen
 import com.example.codefishing.frontend.screens.GaleriAsetScreen
@@ -187,48 +177,12 @@ fun App() {
             kanan = { if (saatIni.screen in layarUmpan) IndikatorUmpan(umpan?.sisa ?: 0) },
             bottomBar = {
                 if (saatIni.screen in layarBottom) {
-                    val aktif = aktifBottom(saatIni.screen)
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                        BottomItem.entries.forEach { item ->
-                            NavigationBarItem(
-                                selected = aktif == item,
-                                onClick = { nav.resetTo(item.target) },
-                                icon = {
-                                    Box {
-                                        Gambar(
-                                            if (gelap) item.ikon else item.ikonTerang,
-                                            null,
-                                            Modifier.size(28.dp).alpha(if (aktif == item) 1f else 0.7f),
-                                        )
-                                        // Tab Expert tetap bisa dibuka untuk melihat syaratnya, tapi
-                                        // lencana gembok menjelaskan kenapa isinya belum bisa dipakai.
-                                        if (item == BottomItem.Expert && !sandboxTerbuka) {
-                                            Box(
-                                                Modifier
-                                                    .align(Alignment.BottomEnd)
-                                                    .size(14.dp)
-                                                    .clip(CircleShape)
-                                                    .background(MaterialTheme.colorScheme.surface),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                Gambar(
-                                                    Art.node_terkunci,
-                                                    t("Terkunci"),
-                                                    Modifier.size(11.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                },
-                                label = { Text(t(item.label)) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                                ),
-                            )
-                        }
-                    }
+                    NavigasiBawah(
+                        aktif = aktifBottom(saatIni.screen),
+                        gelap = gelap,
+                        onPilih = { item -> nav.resetTo(item.target) },
+                        terkunci = { item -> item == BottomItem.Expert && !sandboxTerbuka },
+                    )
                 }
             },
         ) { padding ->
