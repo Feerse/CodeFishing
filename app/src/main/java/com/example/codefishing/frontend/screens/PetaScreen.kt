@@ -553,26 +553,10 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
                         }
                     }
 
-                    // Judul "perairan berikutnya" ditaruh cukup jauh di atas ujung peta supaya,
-                    // saat peta digeser sampai bawah, teksnya tetap di atas pill navigasi (kalau
-                    // mepet tepi, teks ini tertutup pill).
-                    Box(
-                        Modifier
-                            .offset(
-                                x = lebar * 0.5f - 100.dp,
-                                y = tinggi * (2480f / PetaGeometri.TINGGI_DUNIA),
-                            )
-                            .width(200.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            t(if (petaAktif == PetaAktif.PASIFIK) "PERAIRAN ANTARTIKA" else "PERAIRAN BERIKUTNYA"),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (warna.gelap) warna.petaTeks.copy(alpha = 0.55f) else warna.petaTeksRedup,
-                            textAlign = TextAlign.Center,
-                            letterSpacing = 2.sp,
-                        )
-                    }
+                    // Catatan: dulu ada judul dunia "perairan berikutnya" di dekat ujung peta.
+                    // Judul itu dihapus karena duduk tepat di bawah label node Antartika/Bermuda
+                    // (node y + 34dp) sehingga dua blok teks bertumpuk; selain itu nama perairan
+                    // berikutnya sudah tertera pada label node itu sendiri.
 
                     val titikMulai =
                         if (petaAktif == PetaAktif.PASIFIK) PetaGeometri.mulai else PetaGeometri.mulaiAntartika
@@ -637,7 +621,10 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 8.dp, bottom = ruangBawahNav)
+                // Naik sedikit di atas ruang pill supaya lingkaran kompas tidak menutupi label node
+                // di ujung peta (label "SEGITIGA BERMUDA" + "segera hadir · ketuk untuk pratinjau"
+                // berada tepat di ketinggian kompas saat peta digulir penuh).
+                .padding(end = 8.dp, bottom = ruangBawahNav + 26.dp)
                 .size(48.dp)
                 // Lingkaran tembus pandang senada pill navigasi: peta di bawahnya masih terlihat,
                 // tapi ikon kompas tidak lagi mengambang di atas gambar yang ramai (terbaca seperti
