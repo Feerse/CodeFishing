@@ -189,6 +189,10 @@ fun App() {
                     )
                 }
             },
+            // Toolbar juga disembunyikan selama tirai berlayar antar-peta: tirai digambar di dalam
+            // layar Peta dan berada DI BAWAH toolbar Scaffold, jadi tanpa ini judul dan ikon menu
+            // tetap mengambang di atas tirai pelayaran.
+            toolbarTampil = !petaBerlayar,
         ) { padding ->
             // Semua layar dibatasi lebarnya lalu dipusatkan supaya tablet tidak melar.
             // Peta dikecualikan karena memang kanvas penuh. Gradien dipasang di luar batas

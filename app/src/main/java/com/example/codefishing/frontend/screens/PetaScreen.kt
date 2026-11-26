@@ -139,10 +139,11 @@ private enum class PetaAktif { PASIFIK, ANTARTIKA }
 private val JARAK_NAV_PETA = 72.dp
 
 /**
- * Tinggi selubung pudar di tepi bawah peta. Lebih tinggi dari [RUANG_NAV_PETA] supaya gambar peta
- * sudah mulai memudar sebelum tepinya, bukan terpotong sebagai garis lurus tepat di belakang pill.
+ * Tinggi selubung pudar tipis di tepi bawah peta. Peta digambar penuh sampai tepi bawah, jadi ini
+ * hanya alas tempat pill navigasi duduk (setinggi pill + inset bilah sistem). Node stage terakhir
+ * maupun laut di ujung peta tetap terlihat di atasnya — tidak ada bidang kosong yang tersisa.
  */
-private val PUDAR_PETA = 168.dp
+private val PUDAR_PETA = 108.dp
 
 /**
  * 03 Peta Perairan: peta nautical vertikal yang digeser ke atas-bawah.
@@ -500,11 +501,14 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
                         }
                     }
 
+                    // Judul "perairan berikutnya" ditaruh cukup jauh di atas ujung peta supaya,
+                    // saat peta digeser sampai bawah, teksnya tetap di atas pill navigasi (kalau
+                    // mepet tepi, teks ini tertutup pill).
                     Box(
                         Modifier
                             .offset(
                                 x = lebar * 0.5f - 100.dp,
-                                y = tinggi * (2700f / PetaGeometri.TINGGI_DUNIA),
+                                y = tinggi * (2480f / PetaGeometri.TINGGI_DUNIA),
                             )
                             .width(200.dp),
                         contentAlignment = Alignment.Center,
@@ -541,16 +545,12 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
                         animasi = kapalPilihan != null,
                     )
                 }
-                // Peta sekarang menggambar sampai tepi bawah layar, jadi pill navigasi menutupi
-                // ujung peta. Ruang ekstra ini memberi tempat gulir supaya node stage terakhir
-                // tetap bisa dibawa ke atas pill, bukan tersembunyi di baliknya.
-                Spacer(Modifier.height(ruangBawahNav + 24.dp))
             }
         }
 
-        // Selubung pudar di tepi bawah: peta memudar ke warna lautnya sendiri lalu pill navigasi
-        // mengapung di atasnya. Tanpa ini, tepi bawah peta berhenti sebagai garis lurus dan pill
-        // terbaca seperti tempelan di luar peta.
+        // Selubung pudar di tepi bawah: hanya alas tipis tempat pill navigasi duduk. Tinggi dan
+        // kepekatannya sengaja dibatasi supaya laut di ujung peta tetap terlihat — peta sudah
+        // digambar penuh sampai tepi bawah, jadi tidak ada lagi bidang kosong di sini.
         Box(
             Modifier
                 .align(Alignment.BottomCenter)
@@ -559,8 +559,8 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
                 .background(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
-                        0.5f to warna.petaLatar.copy(alpha = 0.75f),
-                        1f to warna.petaLatar,
+                        0.55f to warna.petaLatar.copy(alpha = 0.30f),
+                        1f to warna.petaLatar.copy(alpha = 0.85f),
                     ),
                 ),
         )
