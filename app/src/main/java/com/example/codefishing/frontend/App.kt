@@ -106,6 +106,10 @@ fun App() {
     // Animasi berlayar antar-stage hidup di sini, bukan di HasilStageScreen: layar hasil
     // diganti tepat di tengah animasi, jadi tirai tidak boleh ikut terbuang.
     var berlayar by remember { mutableStateOf<PermintaanBerlayar?>(null) }
+    // Tirai berlayar antar-peta digambar di dalam layar Peta, jadi ia berada DI BAWAH bottom bar
+    // Scaffold. Saat tirai terbuka penuh, pill navigasi harus disembunyikan dulu supaya tirai
+    // benar-benar menutup layar, bukan tertimpa toolbar.
+    var petaBerlayar by remember { mutableStateOf(false) }
 
     // Back di layar akar berarti keluar dari aplikasi, jadi minta konfirmasi dulu.
     // Tanpa ini satu ketukan Back langsung menutup permainan di tengah sesi.
@@ -176,7 +180,7 @@ fun App() {
             },
             kanan = { if (saatIni.screen in layarUmpan) IndikatorUmpan(umpan?.sisa ?: 0) },
             bottomBar = {
-                if (saatIni.screen in layarBottom) {
+                if (saatIni.screen in layarBottom && !petaBerlayar) {
                     NavigasiBawah(
                         aktif = aktifBottom(saatIni.screen),
                         gelap = gelap,
@@ -225,7 +229,7 @@ fun App() {
                         when (screen) {
                             Screen.Home -> HomeScreen(nav, padding)
                             Screen.PilihMode -> PilihModeScreen(nav, padding)
-                            Screen.Peta -> PetaScreen(nav, padding)
+                            Screen.Peta -> PetaScreen(nav, padding, onTransisi = { petaBerlayar = it })
                             Screen.Materi -> MateriScreen(nav, padding)
                             Screen.Kuis -> KuisScreen(nav, padding)
                             Screen.HasilStage -> HasilStageScreen(nav, padding, onBerlayar = { berlayar = it })

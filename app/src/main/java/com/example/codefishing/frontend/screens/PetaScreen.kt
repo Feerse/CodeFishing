@@ -44,6 +44,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -145,7 +146,7 @@ private val PUDAR_PETA = 168.dp
  * Latar peta dirender dari SVG; rute, node stage, kapal, dan info dibuat native Compose.
  */
 @Composable
-fun PetaScreen(nav: AppNavigator, padding: PaddingValues) {
+fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) -> Unit = {}) {
     val c = LocalContainer.current
     val warna = LocalWarna.current
     val stages by c.game.observeStages().collectAsState(emptyList())
@@ -252,6 +253,10 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues) {
     // Pelayaran antar peta: petaAktif baru diganti saat layar transisi tertutup penuh.
     var berlayarKe by remember { mutableStateOf<PetaAktif?>(null) }
     var berlayarDari by remember { mutableStateOf(PetaAktif.PASIFIK) }
+    // Tirai berlayar digambar di dalam layar ini, jadi bottom bar Scaffold ada di atasnya. Layar
+    // induk diberi tahu supaya menyembunyikan pill navigasi selama tirai terbuka.
+    LaunchedEffect(berlayarKe != null) { onTransisi(berlayarKe != null) }
+    DisposableEffect(Unit) { onDispose { onTransisi(false) } }
     fun mulaiBerlayar(tujuan: PetaAktif) {
         if (berlayarKe != null || tujuan == petaAktif) return
         terpilih = null
