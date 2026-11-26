@@ -300,6 +300,58 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
             )
             .background(warna.petaLatar),
     ) {
+        Column(Modifier.fillMaxSize()) {
+            // Ruang untuk toolbar hamburger Scaffold. Scaffold menggambar toolbarnya DI ATAS konten,
+            // jadi ruang setinggi itu disisakan di alur. Band-nya memakai warna laut peta (bukan
+            // gradien latar aplikasi) supaya toolbar tidak terbaca sebagai pita tempelan.
+            Spacer(Modifier.height(tinggiToolbar))
+            // Header tetap, bukan melayang di atas peta: toolbar peta + chip progres stage. Karena
+            // ikut alur kolom, membuka daftar peta hanya menambah tinggi header dan mengecilkan area
+            // peta — node stage awal tidak pernah tertutup UI.
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                // Toolbar pergantian peta: daftar peta Pasifik / Antartika / Bermuda. Mengetuk peta
+                // lain memicu animasi berlayar; Antartika terkunci membuka lembar gerbang.
+                AreaToolbarPeta(
+                    tampil = toolbarTampil,
+                    aktif = petaAktif,
+                    antartikaTerbuka = antartikaTerbuka,
+                    onPilih = { tujuan ->
+                        c.audio.play(Sfx.Klik)
+                        // Toolbar ditutup lagi setelah memilih agar peta langsung terlihat penuh.
+                        toolbarTampil = false
+                        if (tujuan == PetaAktif.ANTARTIKA && !antartikaTerbuka) {
+                            terpilih = PilihanPeta.Gerbang
+                        } else {
+                            mulaiBerlayar(tujuan)
+                        }
+                    },
+                    onBermuda = {
+                        c.audio.play(Sfx.Klik)
+                        toolbarTampil = false
+                        terpilih = PilihanPeta.Bermuda
+                    },
+                    onSembunyikan = {
+                        c.audio.play(Sfx.Klik)
+                        toolbarTampil = false
+                    },
+                    onTampilkan = {
+                        c.audio.play(Sfx.Klik)
+                        toolbarTampil = true
+                    },
+                )
+                ChipPeta("$jumlahSelesaiTotal/$totalStage", t("stage selesai"), alignEnd = true)
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val lebar = maxWidth
             val tinggi = lebar * (PetaGeometri.TINGGI_DUNIA / PetaGeometri.LEBAR_DUNIA)
@@ -547,6 +599,23 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
                 }
             }
         }
+                // Selubung pudar: tepi atas gambar peta memudar ke warna band header supaya tepi
+                // lurusnya tidak terlihat sebagai garis.
+                Box(
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .height(32.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                0f to warna.petaLatar,
+                                0.45f to warna.petaLatar.copy(alpha = 0.55f),
+                                1f to Color.Transparent,
+                            ),
+                        ),
+                )
+            }
+        }
 
         // Selubung pudar di tepi bawah: hanya alas tipis tempat pill navigasi duduk. Tinggi dan
         // kepekatannya sengaja dibatasi supaya laut di ujung peta tetap terlihat — peta sudah
@@ -565,65 +634,6 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
                 ),
         )
 
-        // Selubung pudar di tepi atas: peta memudar ke warna lautnya sendiri di bawah toolbar
-        // hamburger, jadi toolbar mengapung di atas peta, bukan duduk di pita warna terpisah.
-        Box(
-            Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .height(tinggiToolbar + 24.dp)
-                .background(
-                    Brush.verticalGradient(
-                        0f to warna.petaLatar,
-                        0.62f to warna.petaLatar.copy(alpha = 0.72f),
-                        1f to Color.Transparent,
-                    ),
-                ),
-        )
-
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(12.dp)
-                // Chip peta diberi jarak setinggi toolbar supaya tidak bertabrakan dengan judul
-                // dan ikon hamburger.
-                .padding(top = tinggiToolbar),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
-            // Toolbar pergantian peta: judul peta yang sedang dilihat + tab Pasifik / Antartika.
-            // Mengetuk peta lain memicu animasi berlayar. Antartika yang masih terkunci membuka
-            // lembar gerbang (syarat membuka) tanpa berlayar.
-            AreaToolbarPeta(
-                tampil = toolbarTampil,
-                aktif = petaAktif,
-                antartikaTerbuka = antartikaTerbuka,
-                onPilih = { tujuan ->
-                    c.audio.play(Sfx.Klik)
-                    // Toolbar ditutup lagi setelah memilih agar peta langsung terlihat penuh.
-                    toolbarTampil = false
-                    if (tujuan == PetaAktif.ANTARTIKA && !antartikaTerbuka) {
-                        terpilih = PilihanPeta.Gerbang
-                    } else {
-                        mulaiBerlayar(tujuan)
-                    }
-                },
-                onBermuda = {
-                    c.audio.play(Sfx.Klik)
-                    toolbarTampil = false
-                    terpilih = PilihanPeta.Bermuda
-                },
-                onSembunyikan = {
-                    c.audio.play(Sfx.Klik)
-                    toolbarTampil = false
-                },
-                onTampilkan = {
-                    c.audio.play(Sfx.Klik)
-                    toolbarTampil = true
-                },
-            )
-            ChipPeta("$jumlahSelesaiTotal/$totalStage", t("stage selesai"), alignEnd = true)
-        }
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
