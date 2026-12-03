@@ -80,6 +80,11 @@ enum class Bgm(
      * bukan seperti lagu.
      */
     val volume: Float = 1f,
+    /**
+     * Apakah trek boleh dipilih pemain di Pengaturan. Ambience akuarium tidak masuk daftar karena
+     * ia terikat ke layarnya sendiri: layar Akuarium selalu memakainya otomatis.
+     */
+    val pilihan: Boolean = true,
 ) {
     /** Trek lama aplikasi (130 detik), tetap disediakan sebagai pilihan "Laut". */
     Laut(R.raw.bgm_umum, "Laut"),
@@ -93,14 +98,18 @@ enum class Bgm(
     /** Musik Jepang lembut — Yugen (Keys Of Moon). */
     Jepang(R.raw.bgm_jepang, "Jepang", acak = true),
 
-    /** Musik perang — Endless Storm (Makai Symphony). Khusus stage boss. */
-    Badai(R.raw.bgm_badai, "Badai"),
+    /**
+     * Musik perang — Endless Storm (Makai Symphony). Terikat ke layar Boss dan dipakai otomatis di
+     * sana, jadi tidak muncul sebagai pilihan pemain.
+     */
+    Badai(R.raw.bgm_badai, "Badai", pilihan = false),
 
     /**
      * Ambience akuarium: gelembung dan air, tanpa melodi. Ini bukan musik, jadi ia tetap enak
-     * didengar berulang kali — dan sengaja diputar lebih pelan daripada trek lain.
+     * didengar berulang kali — dan sengaja diputar lebih pelan daripada trek lain. Terikat ke
+     * layar Akuarium dan dipakai otomatis di sana, jadi tidak muncul sebagai pilihan pemain.
      */
-    Akuarium(R.raw.bgm_aquarium, "Akuarium", volume = 0.55f),
+    Akuarium(R.raw.bgm_aquarium, "Akuarium", volume = 0.55f, pilihan = false),
 }
 
 /**
@@ -157,6 +166,12 @@ class AudioManager(context: Context, private val store: AudioStore) {
     /** Layar saat ini mengizinkan musik (kuis tidak). */
     @Volatile private var bolehMusik = true
 
+    /**
+     * Trek yang terikat ke layar (Badai di Boss, Akuarium di Akuarium). `null` berarti layar
+     * memakai lagu global pilihan pemain.
+     */
+    @Volatile private var laguLayar: Bgm? = null
+
     /** Aplikasi sedang di depan. */
     @Volatile private var hidup = true
 
@@ -209,10 +224,14 @@ class AudioManager(context: Context, private val store: AudioStore) {
         if (sfx in SFX_PENTING) redamSesaat()
     }
 
-    /** Dipanggil layar saat berpindah. `false` untuk layar yang harus hening (kuis). */
-    fun setLayarBolehMusik(boleh: Boolean) {
-        if (bolehMusik == boleh) return
+    /**
+     * Dipanggil layar saat berpindah. [boleh] `false` untuk layar yang harus hening (kuis);
+     * [laguKhusus] untuk trek yang terikat layar (Badai di Boss, Akuarium di Akuarium).
+     */
+    fun setLayarMusik(boleh: Boolean, laguKhusus: Bgm? = null) {
+        if (bolehMusik == boleh && laguLayar == laguKhusus) return
         bolehMusik = boleh
+        laguLayar = laguKhusus
         perbarui()
     }
 
@@ -251,7 +270,10 @@ class AudioManager(context: Context, private val store: AudioStore) {
     /** Satu pintu masuk untuk semua perubahan: saklar, lagu, layar, dan lifecycle. */
     private fun perbarui() {
         if (sudahRelease) return
-        val target = if (hidup && bolehMusik && store.musikAktif) store.laguSekarang else null
+        // Trek khusus layar (Boss/Akuarium) menang atas pilihan global. "Hening" tetap dihormati:
+        // kalau pemain memilih hening, tidak ada musik di layar mana pun.
+        val trek = if (store.laguSekarang == null) null else laguLayar ?: store.laguSekarang
+        val target = if (hidup && bolehMusik && store.musikAktif) trek else null
         if (target == null) {
             hentikan()
             return

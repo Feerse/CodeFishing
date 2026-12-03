@@ -296,10 +296,12 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
         BarisSaklar(Art.ikon_musik, Art.ikon_musik_terang, t("Musik"), musikOn) {
             c.audioStore.setMusik(it)
         }
-        // Satu lagu dipakai di semua layar; hanya kuis yang sengaja hening. Slider di bawahnya
-        // langsung mengubah volume lagu yang sedang berbunyi, jadi tidak perlu tombol "terapkan".
+        // Satu lagu dipakai di semua layar; hanya kuis yang sengaja hening. Layar Boss dan Akuarium
+        // punya trek sendiri yang otomatis, jadi keduanya tidak muncul di daftar ini. Slider di
+        // bawahnya langsung mengubah volume lagu yang sedang berbunyi, jadi tidak perlu tombol
+        // "terapkan".
         Text(
-            t("Satu lagu dipakai di semua layar. Layar kuis tetap hening agar tidak mengganggu konsentrasi."),
+            t("Satu lagu dipakai di semua layar. Kuis tetap hening; Boss dan Akuarium memakai trek khususnya sendiri."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -338,7 +340,7 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
                 c.audio.play(Sfx.Klik)
                 c.audioStore.setLagu(null)
             }
-            Bgm.entries.forEach { track ->
+            Bgm.entries.filter { it.pilihan }.forEach { track ->
                 ChipMusik(
                     teks = t(track.label),
                     terpilih = lagu == track,

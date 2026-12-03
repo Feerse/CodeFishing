@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.TagUji
+import com.example.codefishing.core.audio.Bgm
 import com.example.codefishing.core.data.LocalEfekVisual
 import com.example.codefishing.core.data.hemat
 import com.example.codefishing.core.i18n.t
@@ -202,14 +203,22 @@ private fun KartuJudulStage(judul: JudulStage, onSelesai: () -> Unit) {
 }
 
 /**
- * Kelompok musik untuk tiap layar. `null` berarti layar itu tanpa musik.
- *
- * Layar kuis sengaja hening: itu layar tempat pemain berpikir, dan trek yang sama berulang selama
- * 20 menit belajar adalah cara tercepat membuat musik dibenci. Layar lain memakai satu lagu global
- * yang dipilih di Pengaturan. Pengaturan dan galeri aset ikut berbunyi supaya pemain bisa langsung
- * mendengar lagu yang sedang dipilih.
+ * Apakah layar boleh berbunyi. Hanya kuis yang sengaja hening: itu layar tempat pemain berpikir,
+ * dan trek yang sama berulang selama 20 menit belajar adalah cara tercepat membuat musik dibenci.
+ * Layar lain memakai lagu global, kecuali trek yang terikat layar di [laguKhususLayar].
  */
 private fun layarBolehMusik(s: Screen): Boolean = s != Screen.Kuis
+
+/**
+ * Trek yang selalu dipakai di layar tertentu, terlepas dari lagu global yang dipilih pemain.
+ * Badai hanya untuk stage Boss dan ambience Akuarium hanya untuk layar Akuarium, jadi keduanya
+ * tidak muncul di daftar pilihan Pengaturan.
+ */
+private fun laguKhususLayar(s: Screen): Bgm? = when (s) {
+    Screen.Boss -> Bgm.Badai
+    Screen.Akuarium -> Bgm.Akuarium
+    else -> null
+}
 
 /** Layar mana yang menyorot item drawer yang mana. */
 private fun aktifDrawer(s: Screen): DrawerItem? = when (s) {
@@ -284,11 +293,14 @@ fun App() {
 
     val saatIni = nav.current
     val gelap = LocalWarna.current.gelap
-    // Satu lagu global dipakai semua layar; AudioManager sendiri yang membaca AudioStore dan
-    // mengurus fade, audio focus, serta saklar musik. Layar hanya memberi tahu apakah layar ini
-    // boleh berbunyi (kuis tidak).
+    // AudioManager sendiri yang membaca AudioStore dan mengurus fade, audio focus, serta saklar
+    // musik. Layar hanya memberi tahu apakah layar ini boleh berbunyi (kuis tidak) dan apakah ia
+    // punya trek khusus (Boss = Badai, Akuarium = ambience).
     LaunchedEffect(saatIni.screen) {
-        c.audio.setLayarBolehMusik(layarBolehMusik(saatIni.screen))
+        c.audio.setLayarMusik(
+            layarBolehMusik(saatIni.screen),
+            laguKhususLayar(saatIni.screen),
+        )
     }
 
     // Kartu judul muncul saat pemain benar-benar mulai menjawab soal: masuk layar Kuis (setelah

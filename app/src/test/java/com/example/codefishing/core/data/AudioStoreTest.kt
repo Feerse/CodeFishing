@@ -2,6 +2,7 @@ package com.example.codefishing.core.data
 
 import com.example.codefishing.core.audio.Bgm
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -12,8 +13,9 @@ import org.junit.Test
 class AudioStoreTest {
 
     @Test
-    fun `nilai kosong memakai piano`() {
-        assertEquals(Bgm.Piano, bacaLaguDariNilai(null))
+    fun `nilai kosong memakai lagu bawaan laut`() {
+        assertEquals(Bgm.Laut, bacaLaguDariNilai(null))
+        assertEquals(Bgm.Laut, LAGU_BAWAAN)
     }
 
     @Test
@@ -22,14 +24,24 @@ class AudioStoreTest {
     }
 
     @Test
-    fun `nama trek dikenali`() {
+    fun `nama trek pilihan dikenali`() {
         assertEquals(Bgm.Jepang, bacaLaguDariNilai("Jepang"))
-        assertEquals(Bgm.Akuarium, bacaLaguDariNilai("Akuarium"))
+        assertEquals(Bgm.Piano, bacaLaguDariNilai("Piano"))
+        assertEquals(Bgm.Klasik, bacaLaguDariNilai("Klasik"))
+        assertEquals(Bgm.Laut, bacaLaguDariNilai("Laut"))
     }
 
     @Test
-    fun `nama tak dikenal jatuh ke piano`() {
-        assertEquals(Bgm.Piano, bacaLaguDariNilai("Diskotik"))
+    fun `trek khusus layar tidak bisa dipulihkan sebagai pilihan`() {
+        assertFalse(Bgm.Badai.pilihan)
+        assertFalse(Bgm.Akuarium.pilihan)
+        assertEquals(Bgm.Laut, bacaLaguDariNilai("Badai"))
+        assertEquals(Bgm.Laut, bacaLaguDariNilai("Akuarium"))
+    }
+
+    @Test
+    fun `nama tak dikenal jatuh ke lagu bawaan`() {
+        assertEquals(Bgm.Laut, bacaLaguDariNilai("Diskotik"))
     }
 
     @Test

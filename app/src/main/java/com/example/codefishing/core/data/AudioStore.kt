@@ -101,11 +101,22 @@ class AudioStore(context: Context) {
     }
 }
 
-/** Nilai lagu tersimpan: `null` (belum pernah diatur) = Piano, `"-"` = hening. */
+/**
+ * Lagu bawaan aplikasi: trek asli yang dulu dipakai di semua layar. Dipakai saat pemain belum
+ * pernah memilih lagu.
+ */
+internal val LAGU_BAWAAN: Bgm = Bgm.Laut
+
+/**
+ * Nilai lagu tersimpan: `null` (belum pernah diatur) = [LAGU_BAWAAN], `"-"` = hening.
+ *
+ * Hanya trek dengan [Bgm.pilihan] yang boleh dipulihkan dari penyimpanan. Trek yang terikat layar
+ * (Badai, Akuarium) tidak pernah jadi pilihan pemain, jadi nilai lama seperti itu jatuh ke bawaan.
+ */
 internal fun bacaLaguDariNilai(nilai: String?): Bgm? = when (nilai) {
-    null -> Bgm.Piano
+    null -> LAGU_BAWAAN
     "-" -> null
-    else -> Bgm.entries.firstOrNull { it.name == nilai } ?: Bgm.Piano
+    else -> Bgm.entries.firstOrNull { it.name == nilai && it.pilihan } ?: LAGU_BAWAAN
 }
 
 /** Menjaga volume tetap di rentang 0..1. */
