@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,6 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,7 +37,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import com.example.codefishing.core.art.Art
+import com.example.codefishing.core.data.LocalEfekVisual
+import com.example.codefishing.core.data.hemat
 import com.example.codefishing.core.i18n.t
+import com.example.codefishing.ui.theme.CodeFont
 import com.example.codefishing.ui.theme.LocalWarna
 
 @Composable
@@ -111,7 +116,7 @@ fun Kartu(
      * (belum selesai / selesai / sempurna) supaya status terbaca dari siluet kartu, bukan
      * hanya dari warna bintang.
      */
-    bentuk: Shape = RoundedCornerShape(20.dp),
+    bentuk: Shape = RoundedCornerShape(22.dp),
     /** Warna garis tepi; null berarti memakai warna garis tema. */
     warnaGaris: Color? = null,
     tebalGaris: Dp = 1.dp,
@@ -139,6 +144,23 @@ fun Kartu(
             )
             .clip(bentuk)
             .background(warna)
+            // Kilau tipis di bagian atas kartu: kesan permukaan kaca tanpa menambah gambar atau
+            // animasi. Hanya di tema gelap, karena di tema terang kartunya sudah putih.
+            .then(
+                if (warnaTema.gelap) {
+                    Modifier.drawBehind {
+                        drawRect(
+                            Brush.verticalGradient(
+                                listOf(Color.White.copy(alpha = 0.05f), Color.Transparent),
+                                startY = 0f,
+                                endY = size.height * 0.65f,
+                            ),
+                        )
+                    }
+                } else {
+                    Modifier
+                },
+            )
             .then(
                 if (aksenSisi == null) {
                     Modifier
@@ -266,7 +288,7 @@ fun KodeBlok(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp, vertical = if (ringkas) 8.dp else 12.dp),
-            fontFamily = FontFamily.Monospace,
+            fontFamily = CodeFont,
             fontSize = if (ringkas) 13.sp else 14.sp,
             color = warna.kodeTeks,
             lineHeight = if (ringkas) 19.sp else 22.sp,
@@ -320,17 +342,39 @@ fun LabelNilai(label: String, nilai: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun BarProgres(nilai: Float, modifier: Modifier = Modifier, warna: Color = MaterialTheme.colorScheme.primary) {
+    // Lebar isi dianimasikan di fase tata letak; nilainya hanya berubah saat progres berubah,
+    // jadi tidak ada frame tambahan selama bilah diam.
+    val hemat = LocalEfekVisual.current.hemat
+    val lebar by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = nilai.coerceIn(0f, 1f),
+        animationSpec = if (hemat) {
+            androidx.compose.animation.core.tween(0)
+        } else {
+            androidx.compose.animation.core.spring(
+                dampingRatio = 0.82f,
+                stiffness = androidx.compose.animation.core.Spring.StiffnessLow,
+            )
+        },
+        label = "bar-progres",
+    )
+    val bentuk = RoundedCornerShape(50)
     Box(
         modifier
             .fillMaxWidth()
             .height(8.dp)
-            .background(LocalWarna.current.garis, RoundedCornerShape(50)),
+            .clip(bentuk)
+            .background(LocalWarna.current.garis),
     ) {
         Box(
             Modifier
-                .fillMaxWidth(nilai.coerceIn(0f, 1f))
-                .height(8.dp)
-                .background(warna, RoundedCornerShape(50)),
+                .fillMaxWidth(lebar.coerceIn(0.0001f, 1f))
+                .fillMaxHeight()
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(warna.copy(alpha = 0.80f), warna, warna.copy(alpha = 0.92f)),
+                    ),
+                    bentuk,
+                ),
         )
     }
 }

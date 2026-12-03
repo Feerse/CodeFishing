@@ -55,6 +55,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -137,6 +138,7 @@ import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.pemula.FishRules
 import com.example.codefishing.pemula.MODE_BELAJAR
 import com.example.codefishing.pemula.PengalamanPython
+import com.example.codefishing.ui.theme.CodeFont
 import com.example.codefishing.ui.theme.LocalWarna
 import com.example.codefishing.ui.theme.WarnaCodeFishing
 import com.example.codefishing.ui.theme.aksenMisi
@@ -705,7 +707,7 @@ private fun EditorMisi(
                         }
                     },
                 textStyle = TextStyle(
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = CodeFont,
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                 ),
@@ -1214,7 +1216,7 @@ private fun HasilMisiSheet(
                                 t("Baris {}", hasil.hasil.errorBaris)
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = CodeFont,
                             color = warna.bahayaTeks,
                         )
                     }
@@ -1306,7 +1308,9 @@ private fun KepalaExpert(jumlahMisi: Int, bintang: Int, modifier: Modifier = Mod
     val b3 = aksenMisi(3, true)
     val b6 = aksenMisi(6, true)
     // Hemat: ombak berhenti di fase tetap, jadi tidak ada yang terus-menerus menggambar.
-    val fase = if (LocalEfekVisual.current.hemat) 0f else faseOmbakExpert()
+    // Nilai fase dibaca di dalam Canvas (fase gambar), bukan di sini: kalau dibaca saat komposisi,
+    // seluruh banner disusun ulang 60 kali per detik hanya untuk menggeser dua pita ombak.
+    val faseOmbak = if (LocalEfekVisual.current.hemat) null else rememberFaseOmbakExpert()
     val bentuk = RoundedCornerShape(24.dp)
     // Tema terang perlu bidang yang benar-benar berwarna; tema gelap justru perlu lebih tipis,
     // karena latarnya sudah pekat dan teks terang di atasnya bisa turun kontras.
@@ -1352,7 +1356,7 @@ private fun KepalaExpert(jumlahMisi: Int, bintang: Int, modifier: Modifier = Mod
             repeat(2) { i ->
                 val dasar = h * (0.60f + i * 0.15f)
                 val amplitudo = h * 0.035f
-                val geser = fase * (if (i == 0) 1f else -0.7f) * w
+                val geser = (faseOmbak?.value ?: 0f) * (if (i == 0) 1f else -0.7f) * w
                 val path = Path()
                 path.moveTo(0f, h)
                 var x = 0f
@@ -1408,15 +1412,14 @@ private fun KepalaExpert(jumlahMisi: Int, bintang: Int, modifier: Modifier = Mod
 }
 
 @Composable
-private fun faseOmbakExpert(): Float {
+private fun rememberFaseOmbakExpert(): State<Float> {
     val transisi = rememberInfiniteTransition(label = "ombakExpert")
-    val fase by transisi.animateFloat(
+    return transisi.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing)),
         label = "faseOmbakExpert",
     )
-    return fase
 }
 
 @Composable
@@ -1592,7 +1595,7 @@ private fun JejakRingkas(trace: List<Langkah>) {
                 t("baris {} · {}{} · tick {}", l.baris, l.aksi, l.pesan?.let { " · $it" } ?: "", l.tick),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = CodeFont,
             )
         }
     }

@@ -1,0 +1,15 @@
+# Profil dasar (baseline profile) CodeFishing.
+#
+# ART memakai daftar ini saat memasang aplikasi untuk mengompilasi lebih awal kelas dan metode
+# yang dipakai pada detik-detik pertama, sehingga layar pembuka dan layar utama tidak perlu
+# di-JIT satu per satu (penyebab patah-patah pertama kali aplikasi dibuka).
+#
+# Format: HRF (human readable format). AGP mengompilasinya ke assets/dexopt/baseline.prof dan
+# memetakan namanya lewat mapping R8, jadi aturan ini tetap berlaku walau kode di-obfuscate.
+
+# Semua kelas aplikasi dimuat saat startup (katalog aset + navigator menyentuh hampir semuanya).
+Lcom/example/codefishing/**;
+
+# Semua metode aplikasi yang dipanggil pada fase startup. Wildcard dipakai supaya profil tidak
+# perlu diperbarui setiap kali ada perubahan kecil di layar pembuka.
+HSPLcom/example/codefishing/**->**(**)**;

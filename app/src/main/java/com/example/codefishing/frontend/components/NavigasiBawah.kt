@@ -48,6 +48,8 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -159,6 +161,7 @@ fun NavigasiBawah(
                             terpilih = tab == aktif,
                             gelap = gelap,
                             terkunci = terkunci(tab),
+                            hemat = hemat,
                             onClick = { onPilih(tab) },
                             modifier = Modifier.weight(1f),
                         )
@@ -231,13 +234,26 @@ private fun ItemNavigasi(
     terpilih: Boolean,
     gelap: Boolean,
     terkunci: Boolean,
+    hemat: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val warna = LocalWarna.current
+    // Ikon tab aktif membesar sedikit: gerak kecil ini yang membuat perpindahan tab terasa
+    // "mengunci" ke tujuan, tanpa perlu mengganti warna ilustrasi.
+    val skala by animateFloatAsState(
+        targetValue = if (terpilih) 1.10f else 1f,
+        animationSpec = if (hemat) {
+            snap()
+        } else {
+            spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium)
+        },
+        label = "ikon-navigasi",
+    )
     Column(
         modifier
             .fillMaxHeight()
+            .testTag("nav_${item.name.lowercase()}")
             .selectable(selected = terpilih, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -247,7 +263,13 @@ private fun ItemNavigasi(
             Gambar(
                 if (gelap) item.ikon else item.ikonTerang,
                 null,
-                Modifier.size(26.dp).alpha(if (terpilih) 1f else 0.55f),
+                Modifier
+                    .size(26.dp)
+                    .graphicsLayer {
+                        scaleX = skala
+                        scaleY = skala
+                    }
+                    .alpha(if (terpilih) 1f else 0.55f),
             )
             // Tab Expert tetap bisa dibuka untuk melihat syaratnya, tapi lencana gembok menjelaskan
             // kenapa isinya belum bisa dipakai.

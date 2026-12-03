@@ -4,12 +4,19 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,15 +26,34 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.codefishing.core.LocalContainer
+import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.audio.Bgm
+import com.example.codefishing.core.data.AreaMusik
+import com.example.codefishing.core.data.LocalEfekVisual
+import com.example.codefishing.core.data.hemat
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.core.nav.BottomItem
@@ -55,6 +81,11 @@ import com.example.codefishing.frontend.peta.PermintaanBerlayar
 import com.example.codefishing.frontend.peta.TransisiStage
 import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.ui.theme.LocalWarna
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Layar Mode Belajar yang menampilkan indikator umpan di kanan toolbar. */
 private val layarUmpan = setOf(
@@ -75,6 +106,118 @@ private val layarBottom = setOf(
     Screen.Home, Screen.PilihMode, Screen.Peta, Screen.Materi, Screen.HasilStage,
     Screen.Sandbox, Screen.HasilProgram, Screen.Koleksi, Screen.Akuarium, Screen.Pengaturan,
 )
+
+/** Data yang ditampilkan kartu judul saat pemain masuk sebuah stage. */
+private data class JudulStage(val nomor: Int, val nama: String, val boss: Boolean)
+
+/**
+ * Kartu judul stage: layar hitam penuh dengan tulisan "STAGE 3 / Nama Stage", lalu memudar
+ * memperlihatkan layar di belakangnya.
+ *
+ * Urutannya disengaja: hitam muncul seketika (bukan memudar masuk), teks menyusul, lalu teks
+ * memudar lebih dulu dan baru hitamnya menguar. Jadi pemain tidak pernah melihat soal berkedip
+ * sebelum judul tampil, dan perpindahan ke soal terasa seperti "fade in" dari gelap.
+ *
+ * Bisa dilewati dengan satu ketukan. Di mode Hemat tidak ada animasi sama sekali.
+ */
+@Composable
+private fun KartuJudulStage(judul: JudulStage, onSelesai: () -> Unit) {
+    val warna = LocalWarna.current
+    val hemat = LocalEfekVisual.current.hemat
+    // Tirai mulai dari 1f: frame pertama kartu ini sudah menutup layar sepenuhnya dengan hitam.
+    val tirai = remember { Animatable(1f) }
+    val teks = remember { Animatable(0f) }
+    val aksen = if (judul.boss) warna.bahayaTeks else warna.aksi
+
+    LaunchedEffect(judul) {
+        if (hemat) {
+            teks.snapTo(1f)
+            delay(750)
+            teks.snapTo(0f)
+            tirai.snapTo(0f)
+            onSelesai()
+            return@LaunchedEffect
+        }
+        teks.animateTo(1f, tween(300, easing = LinearOutSlowInEasing))
+        delay(900)
+        teks.animateTo(0f, tween(180, easing = FastOutLinearInEasing))
+        tirai.animateTo(0f, tween(280, easing = LinearOutSlowInEasing))
+        onSelesai()
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = tirai.value }
+            .testTag(TagUji.JUDUL_STAGE)
+            .background(Color.Black)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { onSelesai() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = TataLetakResponsif.LEBAR_KONTEN_UMUM)
+                .padding(horizontal = 32.dp)
+                .graphicsLayer {
+                    alpha = teks.value
+                    val s = 0.94f + 0.06f * teks.value
+                    scaleX = s
+                    scaleY = s
+                    translationY = (1f - teks.value) * 18.dp.toPx()
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = if (judul.boss) t("BOSS STAGE {}", judul.nomor) else t("STAGE {}", judul.nomor),
+                style = MaterialTheme.typography.labelLarge,
+                color = aksen,
+                letterSpacing = 5.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Box(
+                Modifier
+                    .widthIn(min = 64.dp)
+                    .height(2.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color.Transparent, aksen, Color.Transparent),
+                        ),
+                    ),
+            )
+            Text(
+                text = judul.nama,
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color.White,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = t("Ketuk untuk lanjut"),
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White.copy(alpha = 0.45f),
+            )
+        }
+    }
+}
+
+/**
+ * Kelompok musik untuk tiap layar. `null` berarti layar itu tanpa musik.
+ *
+ * Kuis, Sandbox, dan materi baca sengaja hening: itu layar tempat pemain berpikir, dan trek yang
+ * sama berulang selama 20 menit belajar adalah cara tercepat membuat musik dibenci. Pengaturan dan
+ * galeri aset ikut hening supaya pemain bisa mendengar efek suara saat menguji pengaturan audio.
+ */
+private fun areaMusik(s: Screen): AreaMusik? = when (s) {
+    Screen.Home, Screen.PilihMode, Screen.Pengenalan -> AreaMusik.Beranda
+    Screen.Peta, Screen.Materi, Screen.HasilStage, Screen.UmpanHabis -> AreaMusik.Peta
+    Screen.Sandbox, Screen.HasilProgram -> AreaMusik.Expert
+    Screen.Boss -> AreaMusik.Boss
+    Screen.Koleksi, Screen.Akuarium -> AreaMusik.Akuarium
+    Screen.Kuis, Screen.Pengaturan, Screen.GaleriAset -> null
+}
 
 /** Layar mana yang menyorot item drawer yang mana. */
 private fun aktifDrawer(s: Screen): DrawerItem? = when (s) {
@@ -111,6 +254,10 @@ fun App() {
     // benar-benar menutup layar, bukan tertimpa toolbar.
     var petaBerlayar by remember { mutableStateOf(false) }
 
+    // Kartu judul stage. Muncul saat pemain benar-benar mulai menjawab soal, bukan saat membaca
+    // materi — supaya tidak langsung melempar mereka ke soal tanpa jeda.
+    var judulStage by remember { mutableStateOf<JudulStage?>(null) }
+
     // Back di layar akar berarti keluar dari aplikasi, jadi minta konfirmasi dulu.
     // Tanpa ini satu ketukan Back langsung menutup permainan di tengah sesi.
     // Tab lain (Expert, Koleksi, Pengaturan, ...) kembali ke Home lebih dulu supaya
@@ -145,9 +292,31 @@ fun App() {
 
     val saatIni = nav.current
     val gelap = LocalWarna.current.gelap
-    // Musik: trek umum di semua layar, trek khusus di Akuarium.
-    LaunchedEffect(saatIni.screen) {
-        c.audio.pilihBgm(if (saatIni.screen == Screen.Akuarium) Bgm.Akuarium else Bgm.Umum)
+    // Musik mengikuti kelompok layar, bukan satu trek untuk semuanya. Pilihan pemain disimpan di
+    // MusikStore dan bisa diubah di Pengaturan > Musik latar.
+    val pilihanMusik by c.musik.peta.collectAsState()
+    LaunchedEffect(saatIni.screen, pilihanMusik) {
+        val area = areaMusik(saatIni.screen)
+        c.audio.pilihBgm(area?.let { pilihanMusik[it] ?: it.bawaan })
+    }
+
+    // Kartu judul muncul saat pemain benar-benar mulai menjawab soal: masuk layar Kuis (setelah
+    // materi) atau masuk stage Boss. Layar materi sengaja tidak memicunya — pemain masih membaca,
+    // dan judul stage akan terasa lebih tepat tepat sebelum soal pertama.
+    LaunchedEffect(saatIni.screen, saatIni.stage) {
+        val mulaiKuis = saatIni.screen == Screen.Kuis || saatIni.screen == Screen.Boss
+        if (!mulaiKuis) {
+            // Keluar dari kuis saat kartu masih tampil (mis. tombol Back): jangan biarkan
+            // kartunya tertinggal di atas layar lain.
+            judulStage = null
+            return@LaunchedEffect
+        }
+        val id = saatIni.stage ?: return@LaunchedEffect
+        val stage = withContext(Dispatchers.IO) { c.game.stageById(id) } ?: return@LaunchedEffect
+        // Tirai pelayaran peta masih menutup layar saat stage boss dibuka; tunggu sampai terbuka
+        // supaya kartu judul tidak tampil di baliknya.
+        withTimeoutOrNull(2_500) { snapshotFlow { berlayar == null }.first { it } }
+        judulStage = JudulStage(nomor = stage.nomor, nama = stage.nama, boss = stage.tipe == "boss")
     }
     if (saatIni.screen == Screen.Pengenalan) {
         PengenalanScreen(onSelesai = {
@@ -199,6 +368,7 @@ fun App() {
             // lebar agar warna latar tidak terpotong di sisi layar besar.
             val warnaApp = LocalWarna.current
             val layarPenuh = saatIni.screen == Screen.Peta
+            val hematGerak = LocalEfekVisual.current.hemat
             Box(
                 Modifier
                     .fillMaxSize()
@@ -207,6 +377,21 @@ fun App() {
                     ),
                 contentAlignment = Alignment.TopCenter,
             ) {
+                // Cahaya lembut dari tepi atas. Gradien statis seperti ini tidak meminta frame
+                // baru, tetapi membuat latar tidak lagi terasa sebagai dua warna datar.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(260.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    warnaApp.aksi.copy(alpha = if (warnaApp.gelap) 0.10f else 0.07f),
+                                    Color.Transparent,
+                                ),
+                            ),
+                        ),
+                )
                 Box(
                     if (layarPenuh) {
                         Modifier.fillMaxSize()
@@ -218,15 +403,54 @@ fun App() {
                 ) {
                     AnimatedContent(
                         targetState = saatIni.screen to saatIni.stage,
-                        // Transisi dibuat singkat dan tanpa animasi ukuran. Selama transisi layar lama dan baru
-                        // sama-sama tersusun dan digambar; bawaan (300 ms masuk + SizeTransform pegas) membuat
-                        // jendela patah-patah itu lebih panjang di HP menengah.
                         transitionSpec = {
-                            ContentTransform(
-                                targetContentEnter = fadeIn(tween(150, easing = LinearOutSlowInEasing)),
-                                initialContentExit = fadeOut(tween(90, easing = LinearEasing)),
-                                sizeTransform = null,
-                            )
+                            // Tiga jenis perpindahan, tiga biaya yang berbeda:
+                            //
+                            // 1. Pindah tab lewat bottom navigation (Home, Peta, Koleksi, Expert, ...)
+                            //    TIDAK dianimasikan sama sekali. Tab bukan "masuk ke halaman baru";
+                            //    pemain menuntut layar langsung berganti. Cross-fade dua layar penuh
+                            //    berarti dua lapisan alpha penuh digambar berbarengan selama 200 ms —
+                            //    di HP kelas bawah itu persis terasa sebagai patah-patah, dan pada peta
+                            //    yang penuh sampai tepi layar, skala masuk 97% malah memperlihatkan
+                            //    latar di pinggir sehingga seperti ada bingkai.
+                            // 2. Peta (layar penuh sampai tepi): hanya memudar, tanpa skala, supaya
+                            //    tidak pernah ada pinggiran latar yang terlihat.
+                            // 3. Perpindahan biasa (Materi -> Kuis, hasil stage, dsb.): memudar sambil
+                            //    mengembang tipis dari 98,5%. Semua transformasi di fase gambar, jadi
+                            //    tidak ada pengukuran ulang layout di tengah transisi.
+                            val dari = initialState.first
+                            val ke = targetState.first
+                            val gantiTab = dari in layarBottom && ke in layarBottom
+                            val sentuhPeta = dari == Screen.Peta || ke == Screen.Peta
+                            when {
+                                hematGerak || gantiTab -> ContentTransform(
+                                    targetContentEnter = EnterTransition.None,
+                                    initialContentExit = ExitTransition.None,
+                                    sizeTransform = null,
+                                )
+
+                                sentuhPeta -> ContentTransform(
+                                    targetContentEnter = fadeIn(tween(180, easing = LinearOutSlowInEasing)),
+                                    initialContentExit = fadeOut(tween(120, easing = LinearEasing)),
+                                    sizeTransform = null,
+                                )
+
+                                else -> ContentTransform(
+                                    targetContentEnter = fadeIn(
+                                        tween(200, easing = LinearOutSlowInEasing),
+                                    ) + scaleIn(
+                                        initialScale = 0.985f,
+                                        animationSpec = tween(240, easing = LinearOutSlowInEasing),
+                                    ),
+                                    initialContentExit = fadeOut(
+                                        tween(110, easing = FastOutLinearInEasing),
+                                    ) + scaleOut(
+                                        targetScale = 1.008f,
+                                        animationSpec = tween(150, easing = FastOutLinearInEasing),
+                                    ),
+                                    sizeTransform = null,
+                                )
+                            }
                         },
                         label = "screen_transition"
                     ) { (screen, _) ->
@@ -263,6 +487,12 @@ fun App() {
                 },
                 onSelesai = { berlayar = null },
             )
+        }
+
+        // Kartu judul stage digambar paling atas: menutup toolbar, bottom bar, dan tirai pelayaran
+        // yang mungkin masih memudar.
+        judulStage?.let { judul ->
+            KartuJudulStage(judul = judul, onSelesai = { judulStage = null })
         }
     }
 }

@@ -63,16 +63,19 @@ class MainActivity : ComponentActivity() {
         // memastikan layar utama baru dibuka setelah semuanya siap, sehingga tidak ada gambar yang
         // muncul terlambat atau kosong saat pemain mulai memakai aplikasi.
         PemuatAset.mulai(applicationContext, gelap)
+        // Ukur waktu frame sungguhan selama aplikasi dipakai. Hasilnya dipakai mode Otomatis
+        // untuk menurunkan kepadatan efek bila perangkat mulai tersendat.
+        container.efekVisual.pantau(this)
         setContent {
             CompositionLocalProvider(LocalContainer provides container) {
                 val mode by container.theme.mode.collectAsState()
                 val siap by container.siap.collectAsState()
                 val muat by PemuatAset.status.collectAsState()
-                val pilihanEfek by container.efekVisual.pilihan.collectAsState()
                 val bahasa by container.bahasa.pilihan.collectAsState()
-                // "Otomatis" sudah diterjemahkan ke Penuh/Hemat di store, jadi komponen gambar
-                // cukup membaca satu nilai pasti tanpa tahu jenis perangkatnya.
-                val efekAktif = remember(pilihanEfek) { container.efekVisual.aktif(pilihanEfek) }
+                // "Otomatis" sudah diterjemahkan ke Penuh/Hemat oleh store, termasuk hasil
+                // pengukuran frame saat aplikasi berjalan. Komponen gambar cukup membaca satu
+                // nilai pasti tanpa tahu jenis perangkatnya.
+                val efekAktif by container.efekVisual.aktifSekarang.collectAsState()
                 val teksAktif = remember(bahasa) {
                     if (bahasa == com.example.codefishing.core.i18n.Bahasa.Inggris) Teks.Inggris else Teks.Indonesia
                 }
@@ -126,6 +129,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        if (isFinishing) container.audio.release()
+        if (isFinishing) {
+            container.efekVisual.berhentiPantau()
+            container.audio.release()
+        }
     }
 }

@@ -49,11 +49,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.codefishing.core.LocalContainer
+import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.data.QuizData
 import com.example.codefishing.core.data.SesiKuis
@@ -324,6 +326,7 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
         Modifier
             .fillMaxSize()
             .padding(padding)
+            .testTag(TagUji.LAYAR_KUIS)
             .background(Brush.verticalGradient(listOf(warna.latarAtas, warna.latarBawah))),
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {

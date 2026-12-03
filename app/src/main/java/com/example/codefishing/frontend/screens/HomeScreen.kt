@@ -31,8 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.codefishing.core.LocalContainer
+import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.data.TantanganData
@@ -53,6 +55,7 @@ import com.example.codefishing.pemula.LevelRules
 import com.example.codefishing.pemula.ProgresPeta
 import com.example.codefishing.pemula.tentukanTujuanLanjut
 import com.example.codefishing.ui.theme.LocalWarna
+import com.example.codefishing.ui.theme.masuk
 import kotlinx.coroutines.launch
 
 @Composable
@@ -93,7 +96,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
     val terkumpul = statistik?.ikan_terkumpul ?: 0
     val totalIkan by produceState<Int?>(null) { value = c.game.jumlahIkan() }
 
-    Box(Modifier.fillMaxSize().padding(padding)) {
+    Box(Modifier.fillMaxSize().padding(padding).testTag(TagUji.LAYAR_HOME)) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -117,7 +120,11 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                Modifier.masuk(0),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Gambar(Art.logo_codefishing, t("Logo CodeFishing"), Modifier.size(52.dp))
                 Column(Modifier.weight(1f)) {
                     Text(t("CodeFishing"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
@@ -125,7 +132,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                 }
             }
 
-            Kartu(Modifier.fillMaxWidth()) {
+            Kartu(Modifier.fillMaxWidth().masuk(1)) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -153,7 +160,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
             }
 
             if (harian != null) {
-                Kartu(Modifier.fillMaxWidth(), warna = warna.kartuTinggi) {
+                Kartu(Modifier.fillMaxWidth().masuk(2), warna = warna.kartuTinggi) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         GambarKontras(gambarIkanKecil(harian!!.ikan.gambar), harian!!.ikan.nama, Modifier.size(52.dp))
                         Column(Modifier.weight(1f)) {
@@ -191,7 +198,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                 }
             }
 
-            Kartu(Modifier.fillMaxWidth(), warna = warna.kartu) {
+            Kartu(Modifier.fillMaxWidth().masuk(3), warna = warna.kartu) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(t("Lanjutkan perjalanan"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
                     Text(judulLanjut, style = MaterialTheme.typography.titleLarge)
@@ -206,6 +213,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                     )
                     TombolUtama(
                         teks = t("Mulai Main"),
+                        modifier = Modifier.testTag(TagUji.TOMBOL_MULAI_MAIN),
                         onClick = {
                             c.audio.play(Sfx.KlikUtama)
                             // "Mulai Main" = pilih cara bermain; "Lanjutkan" = langsung ke stage.
@@ -236,7 +244,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                 }
             }
 
-            Kartu(Modifier.fillMaxWidth()) {
+            Kartu(Modifier.fillMaxWidth().masuk(4)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Gambar(Art.ikan_hiu_merah, t("Hiu Merah"), Modifier.size(56.dp))
                     Column(Modifier.weight(1f)) {

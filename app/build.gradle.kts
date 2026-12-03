@@ -27,8 +27,11 @@ android {
             // BUKAN ukuran yang tepat untuk menilai patah-patah. Kunci debug di bawah hanya agar varian
             // release bisa dipasang langsung saat uji lokal; ganti dengan keystore sendiri sebelum rilis.
             signingConfig = signingConfigs.getByName("debug")
+            // R8 penuh: menyatukan kelas, membuang kode mati, dan mengoptimalkan bytecode. Tanpa ini
+            // APK berisi 2 dex tanpa optimasi apa pun, jadi kelas dimuat lebih banyak dan startup
+            // lebih lambat. Aturan bawaan Compose/Room/ProfileInstaller sudah ikut dari AAR-nya.
             optimization {
-                enable = false
+                enable = true
             }
         }
     }
@@ -42,6 +45,11 @@ android {
     ksp {
         arg("room.schemaLocation", "$projectDir/schemas")
     }
+}
+
+composeCompiler {
+    reportsDestination = layout.buildDirectory.dir("compose_reports")
+    metricsDestination = layout.buildDirectory.dir("compose_metrics")
 }
 
 dependencies {

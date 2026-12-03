@@ -57,14 +57,18 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -72,6 +76,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -95,6 +100,7 @@ import androidx.compose.animation.shrinkVertically
 import com.example.codefishing.frontend.peta.TransisiBerlayar
 import com.example.codefishing.frontend.peta.SuasanaLaut
 import com.example.codefishing.core.LocalContainer
+import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.db.IkanEntity
@@ -119,7 +125,9 @@ import com.example.codefishing.pemula.ProgresPeta
 import com.example.codefishing.ui.theme.LocalWarna
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 private sealed interface PilihanPeta {
     data class Stage(val nomor: Int) : PilihanPeta
@@ -350,7 +358,8 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .testTag(TagUji.LAYAR_PETA),
             ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val lebar = maxWidth
@@ -367,7 +376,12 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
 
             LaunchedEffect(stages.size, player?.stage_terakhir_id, tinggi, petaAktif) {
                 if (stages.isNotEmpty()) {
-                    delay(120)
+                    // Tunggu sampai tinggi konten benar-benar terukur (maxValue > 0) alih-alih
+                    // menunggu 120 ms tetap. Peta sekarang muncul tanpa animasi layar, jadi
+                    // penundaan tetap akan terlihat sebagai lompatan dari puncak peta ke kapal.
+                    withTimeoutOrNull(1_500) {
+                        snapshotFlow { scroll.maxValue }.first { it > 0 }
+                    }
                     // Langsung pasang posisi awal (tanpa animasi gulir) supaya peta tidak terlihat
                     // bergerak dari stage awal ke stage terakhir saat dibuka.
                     geserKe(titikKapal, halus = false)
@@ -432,7 +446,8 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
                                 if (stage.terbuka == 1) kapalPilihan = stage.nomor
                                 terpilih = PilihanPeta.Stage(stage.nomor)
                             },
-                            modifier = Modifier.tempatNode(titik, lebar, tinggi, ukuran),
+                            modifier = Modifier.tempatNode(titik, lebar, tinggi, ukuran)
+                                .testTag(TagUji.nodeStage(stage.nomor)),
                         )
                         if (stage.tipe == "boss") {
                             Box(
@@ -1167,37 +1182,69 @@ private fun LembarBermuda(jumlahSelesai: Int, onTutup: () -> Unit) {
 private fun RutePeta(peta: PetaAktif, jumlahSelesai: Int, modifier: Modifier = Modifier) {
     val warna = LocalWarna.current
     val warnaAktif = MaterialTheme.colorScheme.primary
-    Canvas(modifier) {
-        val sx = size.width / PetaGeometri.LEBAR_DUNIA
-        val sy = size.height / PetaGeometri.TINGGI_DUNIA
-        val antartika = peta == PetaAktif.ANTARTIKA
-        val semua = PetaGeometri.pathDari(
-            if (antartika) PetaGeometri.ruteLengkapAntartika() else PetaGeometri.ruteLengkap(),
-            sx,
-            sy,
-        )
-        drawPath(
-            path = semua,
-            color = warna.petaGaris.copy(alpha = if (warna.gelap) 0.55f else 0.80f),
-            style = Stroke(
-                width = 3.dp.toPx(),
-                cap = StrokeCap.Round,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 12.dp.toPx())),
-            ),
-        )
-        val sudah = if (antartika) {
-            PetaGeometri.ruteSelesaiAntartika(jumlahSelesai)
-        } else {
-            PetaGeometri.ruteSelesai(jumlahSelesai)
-        }
-        if (sudah.size > 1) {
-            drawPath(
-                path = PetaGeometri.pathDari(sudah, sx, sy),
-                color = warnaAktif,
-                style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round),
+    val antartika = peta == PetaAktif.ANTARTIKA
+    // Path rute dibangun di dalam cache: hasilnya dipakai ulang selama ukuran kanvas tidak berubah.
+    // Sebelumnya setiap gambar ulang (mis. saat peta digeser) menyusun dua path baru berisi ratusan
+    // titik, dan itu justru terjadi saat pemain sedang menggeser peta — momen paling butuh mulus.
+    Spacer(
+        modifier.drawWithCache {
+            val sx = size.width / PetaGeometri.LEBAR_DUNIA
+            val sy = size.height / PetaGeometri.TINGGI_DUNIA
+            val semua = PetaGeometri.pathDari(
+                if (antartika) PetaGeometri.ruteLengkapAntartika() else PetaGeometri.ruteLengkap(),
+                sx,
+                sy,
             )
-        }
+            val sudah = if (antartika) {
+                PetaGeometri.ruteSelesaiAntartika(jumlahSelesai)
+            } else {
+                PetaGeometri.ruteSelesai(jumlahSelesai)
+            }
+            val pathSudah = if (sudah.size > 1) PetaGeometri.pathDari(sudah, sx, sy) else null
+            // Garis putus-putus dibuat SEKALI di sini sebagai path berisi potongan-potongan, bukan
+            // lewat PathEffect.dashPathEffect. PathEffect menghitung ulang seluruh interval garis
+            // setiap kali path digambar — pada kurva sepanjang peta, itu pekerjaan CPU berat yang
+            // terjadi di tiap frame gulir. Hasil potongannya identik secara visual.
+            val pathPutus = pathPutusPutus(semua, 3.dp.toPx(), 12.dp.toPx())
+            val tebalDasar = 3.dp.toPx()
+            val tebalAktif = 6.dp.toPx()
+            onDrawBehind {
+                drawPath(
+                    path = pathPutus,
+                    color = warna.petaGaris.copy(alpha = if (warna.gelap) 0.55f else 0.80f),
+                    style = Stroke(width = tebalDasar, cap = StrokeCap.Round),
+                )
+                if (pathSudah != null) {
+                    drawPath(
+                        path = pathSudah,
+                        color = warnaAktif,
+                        style = Stroke(width = tebalAktif, cap = StrokeCap.Round),
+                    )
+                }
+            }
+        },
+    )
+}
+
+/**
+ * Memotong [sumber] menjadi garis putus-putus: potongan sepanjang [panjang] dengan jeda [jeda].
+ *
+ * Hasilnya path biasa tanpa `PathEffect`, jadi rute bisa digambar tanpa menghitung ulang seluruh
+ * interval garis di setiap frame. Perhitungan ini hanya berjalan sekali per perubahan ukuran peta.
+ */
+private fun pathPutusPutus(sumber: Path, panjang: Float, jeda: Float): Path {
+    if (panjang <= 0f || jeda < 0f) return sumber
+    val ukur = PathMeasure()
+    ukur.setPath(sumber, false)
+    val total = ukur.length
+    if (total <= 0f) return sumber
+    val hasil = Path()
+    var mulai = 0f
+    while (mulai < total) {
+        ukur.getSegment(mulai, (mulai + panjang).coerceAtMost(total), hasil, true)
+        mulai += panjang + jeda
     }
+    return hasil
 }
 
 @Composable
@@ -1358,13 +1405,22 @@ private fun KapalPeta(
             .offset {
                 IntOffset(
                     x.roundToPx(),
-                    (y + naikTurun.dp).roundToPx(),
+                    y.roundToPx(),
                 )
             }
             .size(68.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Gambar(Art.kapal_peta, t("Kapal pemain"), Modifier.size(68.dp))
+        Gambar(
+            Art.kapal_peta,
+            t("Kapal pemain"),
+            Modifier
+                .size(68.dp)
+                // Naik-turun kapal dibaca di fase gambar, bukan di dalam `offset { }`. Dulu nilainya
+                // masuk ke offset sehingga setiap frame memicu tata letak ulang simpul ini — dan itu
+                // terjadi terus-menerus, termasuk saat peta sedang digulir.
+                .graphicsLayer { translationY = naikTurun.dp.toPx() },
+        )
     }
 }
 
@@ -1460,6 +1516,7 @@ private fun LembarStage(
             }
             Spacer(Modifier.height(2.dp))
             TombolUtama(
+                modifier = Modifier.testTag(TagUji.TOMBOL_BERLAYAR),
                 teks = t(
                     when {
                         !buka -> "Terkunci"

@@ -43,6 +43,7 @@ import com.example.codefishing.frontend.components.Gambar
 import com.example.codefishing.frontend.components.IndikatorUmpan
 import com.example.codefishing.frontend.components.Kartu
 import com.example.codefishing.frontend.components.TombolSekunder
+import com.example.codefishing.ui.theme.CodeFont
 import com.example.codefishing.ui.theme.LocalWarna
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -104,7 +105,7 @@ fun UmpanHabisScreen(nav: AppNavigator, padding: PaddingValues) {
                     Gambar(Art.jam_hitung_mundur, t("Hitung mundur pemulihan umpan"), Modifier.size(56.dp))
                     Text(
                         if ((u?.sisa ?: 0) > 0) t("Umpan tersedia: {}", u?.sisa) else formatWaktu(u?.sisaMs ?: 0),
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = CodeFont,
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
                         color = if ((u?.sisa ?: 0) > 0) MaterialTheme.colorScheme.primary else warna.bahayaTeks,

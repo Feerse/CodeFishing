@@ -50,6 +50,7 @@ import com.example.codefishing.frontend.components.Memuat
 import com.example.codefishing.frontend.components.TombolSekunder
 import com.example.codefishing.frontend.components.TombolUtama
 import com.example.codefishing.frontend.components.gambarIkan
+import com.example.codefishing.ui.theme.CodeFont
 import com.example.codefishing.ui.theme.LocalWarna
 
 @Composable
@@ -104,7 +105,7 @@ fun HasilProgramScreen(nav: AppNavigator, padding: PaddingValues) {
 
             if (!sukses && !d.hasil.error.isNullOrBlank()) {
                 Kartu(Modifier.fillMaxWidth(), warna = warna.bahayaLatar) {
-                    Text(d.hasil.error, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
+                    Text(d.hasil.error, style = MaterialTheme.typography.bodyMedium, fontFamily = CodeFont)
                 }
             }
 
@@ -136,7 +137,7 @@ fun HasilProgramScreen(nav: AppNavigator, padding: PaddingValues) {
                         Text(t("Kode terakhir"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             d.hasil.kode,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = CodeFont,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

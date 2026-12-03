@@ -6,6 +6,7 @@ import com.example.codefishing.core.audio.AudioManager
 import com.example.codefishing.core.content.ContentRepository
 import com.example.codefishing.core.data.EfekVisualStore
 import com.example.codefishing.core.data.GameRepository
+import com.example.codefishing.core.data.MusikStore
 import com.example.codefishing.core.i18n.BahasaStore
 import com.example.codefishing.core.data.ProgressRepository
 import com.example.codefishing.core.data.ThemeStore
@@ -29,6 +30,8 @@ class AppContainer(
     val audio = AudioManager(appContext, progress)
     /** Kepadatan efek visual; dibaca sebelum database siap, seperti tema. */
     val efekVisual = EfekVisualStore(appContext)
+    /** Pilihan musik latar per kelompok layar; juga dibaca sebelum database siap. */
+    val musik = MusikStore(appContext)
     /** Bahasa antarmuka; juga dibaca sebelum database siap. */
     val bahasa = BahasaStore(appContext)
 

@@ -2,27 +2,37 @@ package com.example.codefishing.frontend.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +44,7 @@ import androidx.compose.runtime.getValue
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.ui.theme.LocalWarna
+import com.example.codefishing.ui.theme.skalaTekan
 
 /**
  * Gambar dari katalog aset. Isi [deskripsi] dengan teks pembaca layar, atau null bila hanya hiasan.
@@ -147,21 +158,66 @@ fun TombolUtama(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
 ) {
     // Tema gelap dan terang sama-sama memakai koral pekat sebagai isi tombol; di tema terang
     // teksnya tinta gelap supaya kontras tetap 5,5:1 tanpa mengorbankan warna khas aplikasi.
+    //
+    // Tombol digambar sendiri (bukan Button Material) supaya bisa memakai gradien tipis di isinya
+    // dan mengecil sedikit saat ditekan. Skala itu dijalankan di fase gambar, jadi tidak ada
+    // pengukuran ulang layout di tengah ketukan.
     val warna = LocalWarna.current
-    Button(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        enabled = enabled,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = warna.aksi,
-            contentColor = warna.diAksi,
-        ),
-        contentPadding = contentPadding,
-    ) { Text(teks) }
+    val bentuk = RoundedCornerShape(16.dp)
+    val interaksi = remember { MutableInteractionSource() }
+    val skala = skalaTekan(interaksi)
+    val isi = if (enabled) warna.diAksi else warna.diAksi.copy(alpha = 0.55f)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = skala
+                scaleY = skala
+            }
+            .then(
+                if (warna.gelap) {
+                    Modifier.shadow(12.dp, bentuk, spotColor = warna.aksi.copy(alpha = 0.45f))
+                } else {
+                    Modifier.shadow(
+                        elevation = 8.dp,
+                        shape = bentuk,
+                        ambientColor = warna.bayangan,
+                        spotColor = warna.aksi.copy(alpha = 0.40f),
+                    )
+                },
+            )
+            .clip(bentuk)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        lerp(warna.aksi, Color.White, 0.16f),
+                        warna.aksi,
+                        lerp(warna.aksi, Color.Black, 0.10f),
+                    ),
+                ),
+            )
+            .clickable(
+                interactionSource = interaksi,
+                indication = LocalIndication.current,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .defaultMinSize(minHeight = 50.dp)
+            .padding(contentPadding),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            teks,
+            style = MaterialTheme.typography.titleMedium,
+            color = isi,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 @Composable
@@ -170,12 +226,39 @@ fun TombolSekunder(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
 ) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        enabled = enabled,
-        contentPadding = contentPadding,
-    ) { Text(teks) }
+    val warna = LocalWarna.current
+    val bentuk = RoundedCornerShape(16.dp)
+    val interaksi = remember { MutableInteractionSource() }
+    val skala = skalaTekan(interaksi)
+    val garis = if (enabled) warna.garis else warna.garis.copy(alpha = 0.5f)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = skala
+                scaleY = skala
+            }
+            .clip(bentuk)
+            .background(warna.kartuLembut.copy(alpha = 0.55f), bentuk)
+            .border(1.2.dp, garis, bentuk)
+            .clickable(
+                interactionSource = interaksi,
+                indication = LocalIndication.current,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .defaultMinSize(minHeight = 50.dp)
+            .padding(contentPadding),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            teks,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
 }

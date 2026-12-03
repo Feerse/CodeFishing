@@ -40,11 +40,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.codefishing.core.LocalContainer
+import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.pemula.AksesSandbox
@@ -122,6 +124,7 @@ fun PengenalanScreen(onSelesai: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .testTag(TagUji.LAYAR_PENGENALAN)
             .background(Brush.verticalGradient(listOf(warna.latarAtas, warna.latarBawah)))
             .statusBarsPadding()
             .navigationBarsPadding()
@@ -169,9 +172,9 @@ fun PengenalanScreen(onSelesai: () -> Unit) {
         if (!tanya) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (!terakhir) {
-                    TombolSekunder(t("Lewati"), onSelesai, Modifier.weight(1f))
+                    TombolSekunder(t("Lewati"), onSelesai, Modifier.weight(1f).testTag(TagUji.PENGENALAN_LEWATI))
                 }
-                TombolUtama(t(if (terakhir) "Mulai" else "Lanjut"), { if (terakhir) onSelesai() else i++ }, Modifier.weight(1f))
+                TombolUtama(t(if (terakhir) "Mulai" else "Lanjut"), { if (terakhir) onSelesai() else i++ }, Modifier.weight(1f).testTag(TagUji.PENGENALAN_LANJUT))
             }
         }
     }

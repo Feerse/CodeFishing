@@ -26,9 +26,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import com.example.codefishing.frontend.components.adeganStage
 import com.example.codefishing.frontend.components.CacheGambar
 import com.example.codefishing.core.LocalContainer
+import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.i18n.t
@@ -41,11 +43,13 @@ import com.example.codefishing.pemula.minimalBenar
 import com.example.codefishing.frontend.components.gambarIkanKecil
 import com.example.codefishing.frontend.components.GambarKontras
 import com.example.codefishing.frontend.components.AuraIkan
+import com.example.codefishing.frontend.components.BlokKeluaran
 import com.example.codefishing.frontend.components.ChipTier
 import com.example.codefishing.frontend.components.Gambar
 import com.example.codefishing.frontend.components.Kartu
 import com.example.codefishing.frontend.components.KodeBlok
 import com.example.codefishing.frontend.components.Memuat
+import com.example.codefishing.frontend.components.TeksMateri
 import com.example.codefishing.frontend.components.TombolUtama
 import com.example.codefishing.frontend.components.gambarIkan
 import com.example.codefishing.ui.theme.LocalWarna
@@ -99,6 +103,7 @@ fun MateriScreen(nav: AppNavigator, padding: PaddingValues) {
         Modifier
             .fillMaxSize()
             .padding(padding)
+            .testTag(TagUji.LAYAR_MATERI)
             .background(Brush.verticalGradient(listOf(warna.latarAtas, warna.latarBawah))),
     ) {
         Column(
@@ -134,12 +139,15 @@ fun MateriScreen(nav: AppNavigator, padding: PaddingValues) {
             Kartu(Modifier.fillMaxWidth(), warna = warna.kartuLembut) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(t("Materi"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
-                    Text(d.materi?.isi_markdown ?: t("Siapkan dirimu. Stage ini adalah ujian akhir perairan."), style = MaterialTheme.typography.bodyLarge)
+                    TeksMateri(d.materi?.isi_markdown ?: t("Siapkan dirimu. Stage ini adalah ujian akhir perairan."))
                     d.materi?.contoh_kode?.takeIf { it.isNotBlank() }?.let {
                         KodeBlok(it)
                     }
+                    // Keluaran ditampilkan sebagai blok terminal, bukan baris "Output: ..." di dalam
+                    // paragraf — supaya baris barunya terlihat dan bentuknya terbaca sebagai hasil
+                    // program, bukan bagian dari penjelasan.
                     d.materi?.output_contoh?.takeIf { it.isNotBlank() }?.let {
-                        Text(t("Output: {}", it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        BlokKeluaran(it)
                     }
                 }
             }
@@ -148,7 +156,7 @@ fun MateriScreen(nav: AppNavigator, padding: PaddingValues) {
                 Kartu(Modifier.fillMaxWidth(), warna = warna.peringatanLatar) {
                     Text(t("Trik Nelayan"), style = MaterialTheme.typography.labelLarge, color = warna.peringatanTeks)
                     Spacer(Modifier.height(6.dp))
-                    Text(d.materi!!.trik_nelayan!!, style = MaterialTheme.typography.bodyMedium)
+                    TeksMateri(d.materi!!.trik_nelayan!!, gaya = MaterialTheme.typography.bodyMedium)
                 }
             }
 
@@ -170,6 +178,7 @@ fun MateriScreen(nav: AppNavigator, padding: PaddingValues) {
             }
 
             TombolUtama(
+                modifier = Modifier.testTag(TagUji.TOMBOL_MULAI_KUIS),
                 teks = when {
                     // Sesi belum selesai: sebut "Lanjutkan" supaya pemain tahu soal yang sudah
                     // dikerjakan tidak diulang setelah keluar sebentar (mis. mematikan musik).

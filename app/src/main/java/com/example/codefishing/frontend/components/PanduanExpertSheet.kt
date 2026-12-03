@@ -43,6 +43,7 @@ import com.example.codefishing.expert.PanduanExpert
 import com.example.codefishing.expert.PanduanPerintah
 import com.example.codefishing.expert.PanduanSintaks
 import com.example.codefishing.expert.TombolSisip
+import com.example.codefishing.ui.theme.CodeFont
 import com.example.codefishing.ui.theme.LocalWarna
 
 private enum class TabPanduan(val label: String) {
@@ -180,7 +181,7 @@ private fun KartuPerintah(item: PanduanPerintah, onSisip: ((String, Int) -> Unit
             Text(
                 item.nama,
                 style = MaterialTheme.typography.titleMedium,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = CodeFont,
                 modifier = Modifier.weight(1f),
             )
             Text(
@@ -349,7 +350,7 @@ fun BarisPintasanKode(
                     label = {
                         Text(
                             tombol.label,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = CodeFont,
                             fontSize = 12.sp,
                         )
                     },

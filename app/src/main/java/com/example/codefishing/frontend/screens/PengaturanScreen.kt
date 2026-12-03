@@ -2,7 +2,10 @@ package com.example.codefishing.frontend.screens
 
 import android.content.pm.ApplicationInfo
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,8 +14,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -32,10 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.codefishing.core.LocalContainer
+import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
+import com.example.codefishing.core.audio.Bgm
 import com.example.codefishing.core.audio.Sfx
+import com.example.codefishing.core.data.AreaMusik
 import com.example.codefishing.core.data.EfekVisual
 import com.example.codefishing.core.data.ThemeMode
 import com.example.codefishing.core.db.PengaturanEntity
@@ -65,6 +75,7 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
     val statistik by c.game.observeStatistik().collectAsState(null)
     val tema by c.theme.mode.collectAsState()
     val efekPilihan by c.efekVisual.pilihan.collectAsState()
+    val efekAktif by c.efekVisual.aktifSekarang.collectAsState()
     val bahasa by c.bahasa.pilihan.collectAsState()
     val warna = LocalWarna.current
     // Untuk teks yang disusun di dalam lambda (bukan di posisi @Composable).
@@ -220,6 +231,34 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // Tingkat yang benar-benar berjalan ditampilkan apa adanya. Tanpa baris ini pemain tidak
+        // punya cara tahu bahwa mode Otomatis sudah menyesuaikan diri dengan perangkatnya.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(warna.kartuLembut.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                .border(1.dp, warna.garis, RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
+                Modifier
+                    .size(8.dp)
+                    .background(
+                        if (efekAktif == EfekVisual.Hemat) warna.peringatanTeks else MaterialTheme.colorScheme.tertiary,
+                        CircleShape,
+                    ),
+            )
+            Text(
+                t(
+                    "Berjalan sekarang: {}. Mode Otomatis menyesuaikan sendiri dari waktu frame perangkat.",
+                    t(efekAktif.label),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         Text(t("Bahasa"), style = MaterialTheme.typography.titleMedium)
         Text(
@@ -253,6 +292,48 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
             c.progress.musicOn = it
             c.audio.onMusicSettingChanged()
             ubah(pengaturan.copy(musik = if (it) 1 else 0))
+        }
+        // Pilihan lagu per bagian permainan. Ditaruh langsung di bawah saklar Musik supaya jelas
+        // bahwa saklar itu induknya: mematikan saklar menghentikan semua lagu tanpa menghapus pilihan.
+        Text(
+            t("Pilih lagu untuk tiap bagian. Layar kuis, sandbox, dan materi tetap hening agar tidak mengganggu konsentrasi."),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val pilihanMusik by c.musik.peta.collectAsState()
+        AreaMusik.entries.forEach { area ->
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    t(area.label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    ChipMusik(
+                        teks = t("Hening"),
+                        terpilih = pilihanMusik[area] == null,
+                        tag = TagUji.chipMusik(area.name, "HENING"),
+                    ) {
+                        c.audio.play(Sfx.Klik)
+                        c.musik.pilih(area, null)
+                    }
+                    Bgm.entries.forEach { lagu ->
+                        ChipMusik(
+                            teks = t(lagu.label),
+                            terpilih = pilihanMusik[area] == lagu,
+                            tag = TagUji.chipMusik(area.name, lagu.name),
+                        ) {
+                            c.audio.play(Sfx.Klik)
+                            c.musik.pilih(area, lagu)
+                        }
+                    }
+                }
+            }
         }
         BarisSaklar(Art.ikon_suara, Art.ikon_suara_terang, t("Getar (haptik)"), pengaturan.haptik == 1) {
             ubah(pengaturan.copy(haptik = if (it) 1 else 0))
@@ -352,6 +433,16 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
             dismissButton = { TextButton({ konfirmasiBuka = false }) { Text(t("Batal")) } },
         )
     }
+}
+
+@Composable
+private fun ChipMusik(teks: String, terpilih: Boolean, tag: String, onClick: () -> Unit) {
+    FilterChip(
+        selected = terpilih,
+        onClick = onClick,
+        label = { Text(teks) },
+        modifier = Modifier.testTag(tag),
+    )
 }
 
 @Composable
