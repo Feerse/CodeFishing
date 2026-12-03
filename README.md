@@ -22,6 +22,17 @@ Kode bersama (navigasi, audio, Room/ERD, seed) ada di `.../core/` dan dikelola m
 
 > Folder 1, 3, 4 sengaja hanya berisi panduan, karena kode Android harus berada di dalam `app/` agar Gradle bisa membangunnya.
 
+## Instal langsung di HP (tanpa Android Studio)
+
+Unduh APK dari halaman **[Releases](https://github.com/Feerse/CodeFishing/releases/latest)**, lalu buka berkasnya di HP. Tidak perlu memasang Android Studio atau menghubungkan kabel.
+
+| Berkas | Ukuran | Untuk |
+|---|---|---|
+| `CodeFishing-1.0-release.apk` | ±20 MB | **Disarankan** — sudah dioptimalkan (R8 + baseline profile), paling ringan dan paling mulus |
+| `CodeFishing-1.0-debug.apk` | ±32 MB | Pengujian/QA — lebih lambat karena tanpa optimasi |
+
+Syarat: Android 8.0 (API 26) ke atas. Saat pertama memasang dari luar Play Store, izinkan **Instal dari sumber tidak dikenal** untuk aplikasi file manager atau browser yang dipakai.
+
 ## Menjalankan
 
 1. Buka folder ini di Android Studio, tunggu Gradle sync (butuh internet pertama kali).
