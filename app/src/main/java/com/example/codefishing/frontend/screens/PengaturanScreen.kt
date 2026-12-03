@@ -62,6 +62,7 @@ import com.example.codefishing.frontend.components.LabelNilai
 import com.example.codefishing.frontend.components.TombolSekunder
 import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.pemula.PengalamanPython
+import com.example.codefishing.pemula.ProgresPeta
 import com.example.codefishing.ui.theme.LocalWarna
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -74,6 +75,7 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
     val debug = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     val tersimpan by c.game.observeSettings().collectAsState(null)
     val statistik by c.game.observeStatistik().collectAsState(null)
+    val stages by c.game.observeStages().collectAsState(emptyList())
     val tema by c.theme.mode.collectAsState()
     val efekPilihan by c.efekVisual.pilihan.collectAsState()
     val efekAktif by c.efekVisual.aktifSekarang.collectAsState()
@@ -90,6 +92,13 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
     var pengalaman by remember { mutableStateOf(c.progress.pengalamanPython) }
 
     val pengaturan = tersimpan ?: PengaturanEntity()
+
+    // Piano adalah tema Antartika, jadi pilihannya untuk layar utama baru terbuka setelah
+    // seluruh stage Samudra Pasifik selesai.
+    val selesaiPasifik = stages.count {
+        it.nomor <= ProgresPeta.STAGE_PASIFIK_TERAKHIR && it.status == "selesai"
+    }
+    val pianoTerbuka = ProgresPeta.antartikaTerbuka(selesaiPasifik)
 
     fun ubah(baru: PengaturanEntity) {
         scope.launch { c.game.simpanPengaturan(baru) }
@@ -296,12 +305,11 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
         BarisSaklar(Art.ikon_musik, Art.ikon_musik_terang, t("Musik"), musikOn) {
             c.audioStore.setMusik(it)
         }
-        // Satu lagu dipakai di semua layar; hanya kuis yang sengaja hening. Layar Boss dan Akuarium
-        // punya trek sendiri yang otomatis, jadi keduanya tidak muncul di daftar ini. Slider di
-        // bawahnya langsung mengubah volume lagu yang sedang berbunyi, jadi tidak perlu tombol
-        // "terapkan".
+        // Lagu utama hanya untuk layar non-peta; tema peta, Boss, dan Akuarium ditentukan otomatis.
+        // Slider di bawahnya langsung mengubah volume lagu yang sedang berbunyi, jadi tidak perlu
+        // tombol "terapkan".
         Text(
-            t("Satu lagu dipakai di semua layar. Kuis tetap hening; Boss dan Akuarium memakai trek khususnya sendiri."),
+            t("Lagu utama dipakai di Home, Koleksi, dan Sandbox. Peta Pasifik memakai Jepang, peta Antartika memakai Piano, dan stage Boss memakai Badai."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -325,31 +333,32 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(t("Lagu"), style = MaterialTheme.typography.labelLarge)
+        Text(t("Lagu utama"), style = MaterialTheme.typography.labelLarge)
         Row(
             Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ChipMusik(
-                teks = t("Hening"),
-                terpilih = lagu == null,
-                tag = TagUji.chipLagu("HENING"),
-            ) {
-                c.audio.play(Sfx.Klik)
-                c.audioStore.setLagu(null)
-            }
             Bgm.entries.filter { it.pilihan }.forEach { track ->
+                val terkunci = track == Bgm.Piano && !pianoTerbuka
                 ChipMusik(
                     teks = t(track.label),
                     terpilih = lagu == track,
                     tag = TagUji.chipLagu(track.name),
+                    aktif = !terkunci,
                 ) {
                     c.audio.play(Sfx.Klik)
                     c.audioStore.setLagu(track)
                 }
             }
+        }
+        if (!pianoTerbuka) {
+            Text(
+                t("Piano terbuka setelah seluruh stage Samudra Pasifik selesai."),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         BarisSaklar(Art.ikon_suara, Art.ikon_suara_terang, t("Getar (haptik)"), pengaturan.haptik == 1) {
             ubah(pengaturan.copy(haptik = if (it) 1 else 0))
@@ -452,11 +461,18 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
 }
 
 @Composable
-private fun ChipMusik(teks: String, terpilih: Boolean, tag: String, onClick: () -> Unit) {
+private fun ChipMusik(
+    teks: String,
+    terpilih: Boolean,
+    tag: String,
+    aktif: Boolean = true,
+    onClick: () -> Unit,
+) {
     FilterChip(
         selected = terpilih,
         onClick = onClick,
         label = { Text(teks) },
+        enabled = aktif,
         modifier = Modifier.testTag(tag),
     )
 }

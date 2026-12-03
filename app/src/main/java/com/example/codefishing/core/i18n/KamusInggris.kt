@@ -349,6 +349,12 @@ internal object KamusInggris {
         "Efek suara" to "Sound effects",
         "Getar (haptik)" to "Vibration (haptics)",
         "Pewarnaan sintaks" to "Syntax highlighting",
+        "Lagu utama" to "Main track",
+        "Volume musik" to "Music volume",
+        "Lagu utama dipakai di Home, Koleksi, dan Sandbox. Peta Pasifik memakai Jepang, peta Antartika memakai Piano, dan stage Boss memakai Badai." to
+            "The main track plays on Home, Collection, and Sandbox. The Pacific map uses Japan, the Antarctic map uses Piano, and the Boss stage uses Storm.",
+        "Piano terbuka setelah seluruh stage Samudra Pasifik selesai." to
+            "Piano unlocks after every Pacific Ocean stage is complete.",
         "Efek visual" to "Visual effects",
         "Pilih tema terang, gelap, atau ikuti pengaturan perangkat." to
             "Pick light, dark, or follow the device setting.",

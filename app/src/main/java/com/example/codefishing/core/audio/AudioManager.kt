@@ -113,12 +113,13 @@ enum class Bgm(
 }
 
 /**
- * Pemutar efek suara dan satu lagu latar global.
+ * Pemutar efek suara dan musik latar.
  *
  * Kebijakan yang dijaga di sini:
  * - Hanya ada satu sumber pengaturan: [AudioStore]. Kelas ini tidak menyimpan saklar sendiri.
- * - Musik berbunyi bila saklar musik menyala, lagu tidak "Hening", aplikasi di depan, layar
- *   mengizinkan musik (kuis tidak), dan audio focus dipegang.
+ * - Musik berbunyi bila saklar musik menyala, aplikasi di depan, dan audio focus dipegang.
+ * - Tiap layar boleh memakai lagu utama pilihan pemain (`null`) atau trek tetap seperti tema
+ *   peta, Badai di Boss, dan ambience Akuarium.
  * - Semua perubahan volume memakai satu jalur: [volumeDasar] × [faktorRedam], di-fade halus
  *   dengan [Handler]. Tidak ada `Thread.sleep` di thread kerja, jadi pindah layar beruntun tidak
  *   menumpuk antrean.
@@ -150,6 +151,9 @@ class AudioManager(context: Context, private val store: AudioStore) {
     private var bgm: MediaPlayer? = null
     private var trekDimuat: Bgm? = null
 
+    /** Trek yang sedang dimuat/diminta. Mencegah permintaan beruntun memuat trek yang sama. */
+    private var trekDiminta: Bgm? = null
+
     /** Volume trek setelah pengali per trek (mis. ambience akuarium 0,55). */
     private var volumeDasar = 0f
 
@@ -163,12 +167,9 @@ class AudioManager(context: Context, private val store: AudioStore) {
     private var redamKembali: Runnable? = null
     private var tokenTrek = 0
 
-    /** Layar saat ini mengizinkan musik (kuis tidak). */
-    @Volatile private var bolehMusik = true
-
     /**
-     * Trek yang terikat ke layar (Badai di Boss, Akuarium di Akuarium). `null` berarti layar
-     * memakai lagu global pilihan pemain.
+     * Trek tetap untuk layar saat ini (tema peta, Badai di Boss, ambience di Akuarium).
+     * `null` berarti layar memakai lagu utama pilihan pemain.
      */
     @Volatile private var laguLayar: Bgm? = null
 
@@ -225,13 +226,12 @@ class AudioManager(context: Context, private val store: AudioStore) {
     }
 
     /**
-     * Dipanggil layar saat berpindah. [boleh] `false` untuk layar yang harus hening (kuis);
-     * [laguKhusus] untuk trek yang terikat layar (Badai di Boss, Akuarium di Akuarium).
+     * Dipanggil layar saat berpindah. [lagu] `null` berarti layar memakai lagu utama; selain itu
+     * trek tetap (tema peta, Badai di Boss, ambience di Akuarium).
      */
-    fun setLayarMusik(boleh: Boolean, laguKhusus: Bgm? = null) {
-        if (bolehMusik == boleh && laguLayar == laguKhusus) return
-        bolehMusik = boleh
-        laguLayar = laguKhusus
+    fun setLayarMusik(lagu: Bgm?) {
+        if (laguLayar == lagu) return
+        laguLayar = lagu
         perbarui()
     }
 
@@ -258,6 +258,7 @@ class AudioManager(context: Context, private val store: AudioStore) {
         val p = bgm
         bgm = null
         trekDimuat = null
+        trekDiminta = null
         pekerja.execute { runCatching { p?.release() } }
         pekerja.shutdown()
         lepasFokus()
@@ -270,10 +271,10 @@ class AudioManager(context: Context, private val store: AudioStore) {
     /** Satu pintu masuk untuk semua perubahan: saklar, lagu, layar, dan lifecycle. */
     private fun perbarui() {
         if (sudahRelease) return
-        // Trek khusus layar (Boss/Akuarium) menang atas pilihan global. "Hening" tetap dihormati:
-        // kalau pemain memilih hening, tidak ada musik di layar mana pun.
-        val trek = if (store.laguSekarang == null) null else laguLayar ?: store.laguSekarang
-        val target = if (hidup && bolehMusik && store.musikAktif) trek else null
+        // Trek tetap layar (tema peta/Boss/Akuarium) menang atas lagu utama. Saklar musik tetap
+        // satu-satunya cara mematikan BGM di layar mana pun.
+        val trek = laguLayar ?: store.laguSekarang
+        val target = if (hidup && store.musikAktif) trek else null
         if (target == null) {
             hentikan()
             return
@@ -288,6 +289,9 @@ class AudioManager(context: Context, private val store: AudioStore) {
             fadeKe(volumeTarget(), 200)
             return
         }
+        // Sudah ada permintaan muat untuk trek yang sama; jangan reset pemutar berkali-kali
+        // hanya karena saklar, pilihan lagu, dan lifecycle memanggil perbarui() beruntun.
+        if (trekDiminta == target) return
         gantiTrek(target)
     }
 
@@ -303,8 +307,14 @@ class AudioManager(context: Context, private val store: AudioStore) {
 
     private fun gantiTrek(target: Bgm) {
         val token = ++tokenTrek
+        trekDiminta = target
         val lama = bgm
-        fadeKe(0f, 140) {
+        fadeKe(0f, 140)
+        // Muat trek setelah fade-out, tetapi lewat antrean sendiri: fade lain (mis. ducking efek
+        // suara) tidak boleh membatalkan pemuatan seperti kalau digantungkan pada fadeKe(setelah).
+        val tunda = if (lama != null) 140L else 0L
+        main.postDelayed({
+            if (token != tokenTrek || sudahRelease) return@postDelayed
             pekerja.execute {
                 val hasil = buatPemutar(target)
                 main.post {
@@ -316,6 +326,7 @@ class AudioManager(context: Context, private val store: AudioStore) {
                     bgm = hasil?.player
                     trekDimuat = hasil?.trek
                     if (hasil == null) {
+                        trekDiminta = null
                         volumeDasar = 0f
                         volumeTerpasang = 0f
                         return@post
@@ -329,12 +340,13 @@ class AudioManager(context: Context, private val store: AudioStore) {
                     fadeKe(volumeTarget(), 240)
                 }
             }
-        }
+        }, tunda)
     }
 
     private fun hentikan() {
         // Batalkan pergantian trek yang belum selesai.
         tokenTrek++
+        trekDiminta = null
         val p = bgm ?: return
         fadeKe(0f, 160) {
             pekerja.execute { runCatching { if (p.isPlaying) p.pause() } }

@@ -3,7 +3,6 @@ package com.example.codefishing.core.data
 import com.example.codefishing.core.audio.Bgm
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
@@ -19,8 +18,8 @@ class AudioStoreTest {
     }
 
     @Test
-    fun `tanda hubung berarti hening`() {
-        assertNull(bacaLaguDariNilai("-"))
+    fun `nilai hening lama jatuh ke lagu bawaan`() {
+        assertEquals(Bgm.Laut, bacaLaguDariNilai("-"))
     }
 
     @Test

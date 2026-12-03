@@ -103,6 +103,7 @@ import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Sfx
+import com.example.codefishing.core.audio.TemaMusik
 import com.example.codefishing.core.db.IkanEntity
 import com.example.codefishing.core.db.StageStatusRow
 import com.example.codefishing.core.i18n.LocalTeks
@@ -158,7 +159,11 @@ private val PUDAR_PETA = 108.dp
  * Latar peta dirender dari SVG; rute, node stage, kapal, dan info dibuat native Compose.
  */
 @Composable
-fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) -> Unit = {}) {
+fun PetaScreen(
+    nav: AppNavigator,
+    padding: PaddingValues,
+    onTransisi: (Boolean) -> Unit = {},
+) {
     val c = LocalContainer.current
     val warna = LocalWarna.current
     val stages by c.game.observeStages().collectAsState(emptyList())
@@ -192,6 +197,9 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
     } else {
         PetaAktif.PASIFIK
     }
+    // Sebelum data stage termuat, peta masih menebak Pasifik. Jangan ikut mengganti musik
+    // berdasarkan tebakan itu; tunggu data (atau pilihan manual pemain) dulu.
+    val petaSiap = petaPilihan != null || stages.isNotEmpty()
 
     fun nomorLokal(nomor: Int): Int =
         if (petaAktif == PetaAktif.ANTARTIKA) nomor - ProgresPeta.STAGE_PASIFIK_TERAKHIR else nomor
@@ -232,6 +240,16 @@ fun PetaScreen(nav: AppNavigator, padding: PaddingValues, onTransisi: (Boolean) 
 
     // Fokus kapal hanya berlaku di peta tempat node diketuk.
     LaunchedEffect(petaAktif) { kapalPilihan = null }
+
+    // Beri tahu AudioManager tema peta yang sedang tampil. Hanya layar ini yang bisa berganti
+    // tema tanpa pindah layar (Pasifik <-> Antartika), jadi hanya di sini treknya diatur.
+    LaunchedEffect(petaAktif, petaSiap) {
+        if (petaSiap) {
+            c.audio.setLayarMusik(
+                TemaMusik.untuk(Screen.Peta, antartika = petaAktif == PetaAktif.ANTARTIKA),
+            )
+        }
+    }
 
     // Peta berupa WebP hasil render sekali (PetaLatar): bila sudah ada di memori langsung tampil,
     // bila belum didekode di thread latar tanpa menahan komposisi layar.

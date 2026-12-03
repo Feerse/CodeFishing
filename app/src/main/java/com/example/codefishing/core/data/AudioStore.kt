@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Pengaturan audio aplikasi: saklar efek suara, saklar musik, volume musik, dan satu lagu global.
+ * Pengaturan audio aplikasi: saklar efek suara, saklar musik, volume musik, dan lagu utama.
  *
  * Disimpan di SharedPreferences (bukan Room) karena dibaca sebelum database siap dan dipakai oleh
  * [com.example.codefishing.core.audio.AudioManager] sejak aplikasi dibuka. Sebelumnya pengaturan
@@ -35,14 +35,14 @@ class AudioStore(context: Context) {
     val volume: StateFlow<Float> = _volume.asStateFlow()
 
     private val _lagu = MutableStateFlow(bacaLaguDariNilai(sp.getString(KUNCI_LAGU, null)))
-    /** Lagu global. `null` berarti hening. */
-    val lagu: StateFlow<Bgm?> = _lagu.asStateFlow()
+    /** Lagu utama untuk layar non-peta. Selalu ada; hening diatur lewat saklar musik. */
+    val lagu: StateFlow<Bgm> = _lagu.asStateFlow()
 
     // Pembacaan langsung untuk AudioManager (tanpa collect).
     val musikAktif: Boolean get() = _musikOn.value
     val sfxAktif: Boolean get() = _sfxOn.value
     val volumeSekarang: Float get() = _volume.value
-    val laguSekarang: Bgm? get() = _lagu.value
+    val laguSekarang: Bgm get() = _lagu.value
 
     fun setMusik(on: Boolean) {
         _musikOn.value = on
@@ -60,9 +60,9 @@ class AudioStore(context: Context) {
         sp.edit { putFloat(KUNCI_VOLUME, v) }
     }
 
-    fun setLagu(track: Bgm?) {
+    fun setLagu(track: Bgm) {
         _lagu.value = track
-        sp.edit { putString(KUNCI_LAGU, track?.name ?: HENING) }
+        sp.edit { putString(KUNCI_LAGU, track.name) }
     }
 
     /**
@@ -84,7 +84,7 @@ class AudioStore(context: Context) {
             if (!sp.contains(KUNCI_LAGU)) {
                 val nilai = lamaMusik.getString("musik_peta", null)
                     ?: lamaMusik.getString("musik_beranda", null)
-                putString(KUNCI_LAGU, bacaLaguDariNilai(nilai)?.name ?: HENING)
+                putString(KUNCI_LAGU, bacaLaguDariNilai(nilai).name)
             }
             putBoolean(KUNCI_MIGRASI, true)
         }
@@ -96,7 +96,6 @@ class AudioStore(context: Context) {
         const val KUNCI_VOLUME = "volume_musik"
         const val KUNCI_LAGU = "lagu"
         const val KUNCI_MIGRASI = "migrasi_v1"
-        const val HENING = "-"
         const val VOLUME_BAWAAN = 0.38f
     }
 }
@@ -108,14 +107,14 @@ class AudioStore(context: Context) {
 internal val LAGU_BAWAAN: Bgm = Bgm.Laut
 
 /**
- * Nilai lagu tersimpan: `null` (belum pernah diatur) = [LAGU_BAWAAN], `"-"` = hening.
+ * Nilai lagu tersimpan: `null` (belum pernah diatur) = [LAGU_BAWAAN].
  *
  * Hanya trek dengan [Bgm.pilihan] yang boleh dipulihkan dari penyimpanan. Trek yang terikat layar
  * (Badai, Akuarium) tidak pernah jadi pilihan pemain, jadi nilai lama seperti itu jatuh ke bawaan.
+ * Nilai hening lama (`"-"`) juga jatuh ke bawaan karena sekarang hening diatur lewat saklar musik.
  */
-internal fun bacaLaguDariNilai(nilai: String?): Bgm? = when (nilai) {
+internal fun bacaLaguDariNilai(nilai: String?): Bgm = when (nilai) {
     null -> LAGU_BAWAAN
-    "-" -> null
     else -> Bgm.entries.firstOrNull { it.name == nilai && it.pilihan } ?: LAGU_BAWAAN
 }
 

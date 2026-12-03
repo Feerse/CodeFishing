@@ -23,7 +23,7 @@ Skrip tersebut menulis SVG sumber di `assets-source/01_Peta_Perairan/peta_perair
 | Folder | Isi |
 |---|---|
 | `assets-source/NN_Fitur/` | 197 PNG transparan (10 folder fitur + logo) + `peta_perairan.svg` + `ic_logo_fg_launcher.png`. Pakai PNG di kode: `Art.nama_file` |
-| `audio/` | 17 audio: 6 musik latar (satu lagu global + trek khusus Boss/Akuarium) dan 11 efek suara |
+| `audio/` | 17 audio: 6 musik latar (lagu utama + tema peta Pasifik/Antartika + trek khusus Boss/Akuarium) dan 11 efek suara |
 | `logo/` | Logo resmi: SVG (sumber) dan PNG transparan |
 | `tools/` | `sync_assets.py`, `generate_seed.js`, `generate_peta_svg.js` |
 
@@ -45,8 +45,10 @@ Semua 58 ikan punya aset berwarna `ikan_<slug>` dan siluet `ikan_terkunci_<slug>
 
 | Nama | Dipakai untuk (`Sfx` di `core/audio/AudioManager.kt`) |
 |---|---|
-| `bgm_umum` | Trek "Laut"; lagu **bawaan** dan pilihan bebas di Pengaturan |
-| `bgm_piano` / `bgm_klasik` / `bgm_jepang` | Pilihan bebas lagu global (Piano, Klasik, Jepang) |
+| `bgm_umum` | Trek "Laut"; lagu utama **bawaan** dan pilihan bebas di Pengaturan |
+| `bgm_jepang` | Tema peta Pasifik (stage 1-10, termasuk kuis); juga pilihan bebas lagu utama |
+| `bgm_piano` | Tema peta Antartika (stage 11-20, termasuk kuis); pilihan lagu utama terbuka setelah Pasifik selesai |
+| `bgm_klasik` | Pilihan bebas lagu utama |
 | `bgm_badai` | Khusus stage Boss; dipakai otomatis di layar Boss, tidak muncul di daftar pilihan |
 | `bgm_aquarium` | Ambience air khusus layar Akuarium (diputar lebih pelan); tidak muncul di daftar pilihan |
 | `sfx_klik_1` / `sfx_klik_2` | Klik biasa / hamburger, drawer, tombol utama (`sfx_klik_1` kini versi final UI_Click1.mp3, bukan .ogg kasar) |
@@ -55,6 +57,6 @@ Semua 58 ikan punya aset berwarna `ikan_<slug>` dan siluet `ikan_terkunci_<slug>
 | `sfx_cipratan` | Lempar kail |
 | `sfx_sukses_4` / `_2` / `_1` / `_3` | Ikan baru / misi selesai / stage lulus / 3 bintang dan Boss |
 
-Pemetaan ke peristiwa adalah usulan awal; ubah di enum `Sfx`. Satu lagu global (bawaan: Laut) dipakai di semua layar; kuis sengaja hening, sedangkan Boss dan Akuarium memakai trek khususnya sendiri. Pilihan lagu, volume, dan saklar disimpan di `AudioStore` (`SharedPreferences` `codefishing_audio`).
+Pemetaan ke peristiwa adalah usulan awal; ubah di enum `Sfx`. Layar non-peta memakai lagu utama (bawaan: Laut) yang bisa diganti di Pengaturan; peta Pasifik memakai Jepang, peta Antartika memakai Piano (termasuk kuis), Boss memakai Badai, dan Akuarium memakai ambience-nya sendiri. Pilihan lagu, volume, dan saklar disimpan di `AudioStore` (`SharedPreferences` `codefishing_audio`).
 
 Lihat semua gambar di app: build debug, Pengaturan, Galeri Aset.
