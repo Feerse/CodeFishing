@@ -50,8 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.TagUji
-import com.example.codefishing.core.audio.Bgm
-import com.example.codefishing.core.data.AreaMusik
 import com.example.codefishing.core.data.LocalEfekVisual
 import com.example.codefishing.core.data.hemat
 import com.example.codefishing.core.i18n.t
@@ -206,18 +204,12 @@ private fun KartuJudulStage(judul: JudulStage, onSelesai: () -> Unit) {
 /**
  * Kelompok musik untuk tiap layar. `null` berarti layar itu tanpa musik.
  *
- * Kuis, Sandbox, dan materi baca sengaja hening: itu layar tempat pemain berpikir, dan trek yang
- * sama berulang selama 20 menit belajar adalah cara tercepat membuat musik dibenci. Pengaturan dan
- * galeri aset ikut hening supaya pemain bisa mendengar efek suara saat menguji pengaturan audio.
+ * Layar kuis sengaja hening: itu layar tempat pemain berpikir, dan trek yang sama berulang selama
+ * 20 menit belajar adalah cara tercepat membuat musik dibenci. Layar lain memakai satu lagu global
+ * yang dipilih di Pengaturan. Pengaturan dan galeri aset ikut berbunyi supaya pemain bisa langsung
+ * mendengar lagu yang sedang dipilih.
  */
-private fun areaMusik(s: Screen): AreaMusik? = when (s) {
-    Screen.Home, Screen.PilihMode, Screen.Pengenalan -> AreaMusik.Beranda
-    Screen.Peta, Screen.Materi, Screen.HasilStage, Screen.UmpanHabis -> AreaMusik.Peta
-    Screen.Sandbox, Screen.HasilProgram -> AreaMusik.Expert
-    Screen.Boss -> AreaMusik.Boss
-    Screen.Koleksi, Screen.Akuarium -> AreaMusik.Akuarium
-    Screen.Kuis, Screen.Pengaturan, Screen.GaleriAset -> null
-}
+private fun layarBolehMusik(s: Screen): Boolean = s != Screen.Kuis
 
 /** Layar mana yang menyorot item drawer yang mana. */
 private fun aktifDrawer(s: Screen): DrawerItem? = when (s) {
@@ -292,12 +284,11 @@ fun App() {
 
     val saatIni = nav.current
     val gelap = LocalWarna.current.gelap
-    // Musik mengikuti kelompok layar, bukan satu trek untuk semuanya. Pilihan pemain disimpan di
-    // MusikStore dan bisa diubah di Pengaturan > Musik latar.
-    val pilihanMusik by c.musik.peta.collectAsState()
-    LaunchedEffect(saatIni.screen, pilihanMusik) {
-        val area = areaMusik(saatIni.screen)
-        c.audio.pilihBgm(area?.let { pilihanMusik[it] ?: it.bawaan })
+    // Satu lagu global dipakai semua layar; AudioManager sendiri yang membaca AudioStore dan
+    // mengurus fade, audio focus, serta saklar musik. Layar hanya memberi tahu apakah layar ini
+    // boleh berbunyi (kuis tidak).
+    LaunchedEffect(saatIni.screen) {
+        c.audio.setLayarBolehMusik(layarBolehMusik(saatIni.screen))
     }
 
     // Kartu judul muncul saat pemain benar-benar mulai menjawab soal: masuk layar Kuis (setelah

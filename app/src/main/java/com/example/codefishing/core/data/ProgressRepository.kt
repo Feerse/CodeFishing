@@ -34,14 +34,6 @@ class ProgressRepository(context: Context) {
         get() = sp.getBoolean("sandbox_diumumkan", false)
         set(v) = sp.edit().putBoolean("sandbox_diumumkan", v).apply()
 
-    var sfxOn: Boolean
-        get() = sp.getBoolean("sfx_on", true)
-        set(v) = sp.edit().putBoolean("sfx_on", v).apply()
-
-    var musicOn: Boolean
-        get() = sp.getBoolean("music_on", true)
-        set(v) = sp.edit().putBoolean("music_on", v).apply()
-
     /** Stage kuis terakhir yang dibuka. 0 berarti belum pernah bermain kuis. */
     var kuisTerakhirStage: Int
         get() = sp.getInt("kuis_terakhir_stage", 0)
@@ -90,16 +82,15 @@ class ProgressRepository(context: Context) {
         if (bintang > misiBintang(id)) sp.edit().putInt("misi_bintang_$id", bintang).apply()
     }
 
-    /** Hapus semua progres. Pengaturan suara, status pengenalan, dan jawaban pengalaman dijaga. */
+    /**
+     * Hapus semua progres. Pengaturan audio tinggal di berkas `codefishing_audio` tersendiri, jadi
+     * tidak ikut terhapus; status pengenalan dan jawaban pengalaman tetap dijaga.
+     */
     fun resetProgres() {
-        val sfx = sfxOn
-        val music = musicOn
         val seen = onboardingSeen
         val pengalaman = pengalamanPython
         val sandboxManual = sandboxDibukaManual
         sp.edit().clear().apply()
-        sfxOn = sfx
-        musicOn = music
         onboardingSeen = seen
         // Jawaban "sudah bisa Python" tetap dihormati setelah reset; pengumuman unlock dibuat ulang
         // supaya perayaan "Sandbox terbuka" bisa muncul lagi pada permainan berikutnya.

@@ -117,14 +117,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onPause() {
-        super.onPause()
-        container.audio.onAppPause()
+    override fun onStart() {
+        super.onStart()
+        container.audio.onAppStart()
     }
 
-    override fun onResume() {
-        super.onResume()
-        container.audio.onAppResume()
+    override fun onStop() {
+        super.onStop()
+        container.audio.onAppStop()
     }
 
     override fun onDestroy() {

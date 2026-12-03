@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,7 +46,6 @@ import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Bgm
 import com.example.codefishing.core.audio.Sfx
-import com.example.codefishing.core.data.AreaMusik
 import com.example.codefishing.core.data.EfekVisual
 import com.example.codefishing.core.data.ThemeMode
 import com.example.codefishing.core.db.PengaturanEntity
@@ -64,6 +64,7 @@ import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.pemula.PengalamanPython
 import com.example.codefishing.ui.theme.LocalWarna
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
@@ -283,55 +284,68 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
         }
 
         Text(t("Preferensi"), style = MaterialTheme.typography.titleMedium)
-        BarisSaklar(Art.ikon_suara, Art.ikon_suara_terang, t("Efek suara"), pengaturan.efek_suara == 1) {
-            c.progress.sfxOn = it
+        val musikOn by c.audioStore.musikOn.collectAsState()
+        val sfxOn by c.audioStore.sfxOn.collectAsState()
+        val volumeMusik by c.audioStore.volume.collectAsState()
+        val lagu by c.audioStore.lagu.collectAsState()
+
+        BarisSaklar(Art.ikon_suara, Art.ikon_suara_terang, t("Efek suara"), sfxOn) {
+            c.audioStore.setSfx(it)
             if (it) c.audio.play(Sfx.Klik)
-            ubah(pengaturan.copy(efek_suara = if (it) 1 else 0))
         }
-        BarisSaklar(Art.ikon_musik, Art.ikon_musik_terang, t("Musik"), pengaturan.musik == 1) {
-            c.progress.musicOn = it
-            c.audio.onMusicSettingChanged()
-            ubah(pengaturan.copy(musik = if (it) 1 else 0))
+        BarisSaklar(Art.ikon_musik, Art.ikon_musik_terang, t("Musik"), musikOn) {
+            c.audioStore.setMusik(it)
         }
-        // Pilihan lagu per bagian permainan. Ditaruh langsung di bawah saklar Musik supaya jelas
-        // bahwa saklar itu induknya: mematikan saklar menghentikan semua lagu tanpa menghapus pilihan.
+        // Satu lagu dipakai di semua layar; hanya kuis yang sengaja hening. Slider di bawahnya
+        // langsung mengubah volume lagu yang sedang berbunyi, jadi tidak perlu tombol "terapkan".
         Text(
-            t("Pilih lagu untuk tiap bagian. Layar kuis, sandbox, dan materi tetap hening agar tidak mengganggu konsentrasi."),
+            t("Satu lagu dipakai di semua layar. Layar kuis tetap hening agar tidak mengganggu konsentrasi."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        val pilihanMusik by c.musik.peta.collectAsState()
-        AreaMusik.entries.forEach { area ->
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    t(area.label),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Text(t("Volume musik"), style = MaterialTheme.typography.labelLarge)
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Slider(
+                value = volumeMusik,
+                onValueChange = { c.audioStore.setVolume(it) },
+                valueRange = 0f..1f,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag(TagUji.SLIDER_VOLUME),
+            )
+            Text(
+                "${(volumeMusik * 100).roundToInt()}%",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(t("Lagu"), style = MaterialTheme.typography.labelLarge)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ChipMusik(
+                teks = t("Hening"),
+                terpilih = lagu == null,
+                tag = TagUji.chipLagu("HENING"),
+            ) {
+                c.audio.play(Sfx.Klik)
+                c.audioStore.setLagu(null)
+            }
+            Bgm.entries.forEach { track ->
+                ChipMusik(
+                    teks = t(track.label),
+                    terpilih = lagu == track,
+                    tag = TagUji.chipLagu(track.name),
                 ) {
-                    ChipMusik(
-                        teks = t("Hening"),
-                        terpilih = pilihanMusik[area] == null,
-                        tag = TagUji.chipMusik(area.name, "HENING"),
-                    ) {
-                        c.audio.play(Sfx.Klik)
-                        c.musik.pilih(area, null)
-                    }
-                    Bgm.entries.forEach { lagu ->
-                        ChipMusik(
-                            teks = t(lagu.label),
-                            terpilih = pilihanMusik[area] == lagu,
-                            tag = TagUji.chipMusik(area.name, lagu.name),
-                        ) {
-                            c.audio.play(Sfx.Klik)
-                            c.musik.pilih(area, lagu)
-                        }
-                    }
+                    c.audio.play(Sfx.Klik)
+                    c.audioStore.setLagu(track)
                 }
             }
         }

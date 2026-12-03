@@ -1,12 +1,25 @@
 package com.example.codefishing.core.audio
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.MediaPlayer
 import android.media.SoundPool
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import androidx.annotation.RawRes
 import com.example.codefishing.R
-import com.example.codefishing.core.data.ProgressRepository
+import com.example.codefishing.core.data.AudioStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -90,7 +103,19 @@ enum class Bgm(
     Akuarium(R.raw.bgm_aquarium, "Akuarium", volume = 0.55f),
 }
 
-class AudioManager(context: Context, private val progress: ProgressRepository) {
+/**
+ * Pemutar efek suara dan satu lagu latar global.
+ *
+ * Kebijakan yang dijaga di sini:
+ * - Hanya ada satu sumber pengaturan: [AudioStore]. Kelas ini tidak menyimpan saklar sendiri.
+ * - Musik berbunyi bila saklar musik menyala, lagu tidak "Hening", aplikasi di depan, layar
+ *   mengizinkan musik (kuis tidak), dan audio focus dipegang.
+ * - Semua perubahan volume memakai satu jalur: [volumeDasar] × [faktorRedam], di-fade halus
+ *   dengan [Handler]. Tidak ada `Thread.sleep` di thread kerja, jadi pindah layar beruntun tidak
+ *   menumpuk antrean.
+ * - Audio focus dan kabel headset dicabut ikut menghentikan musik.
+ */
+class AudioManager(context: Context, private val store: AudioStore) {
     private val appContext = context.applicationContext
 
     private val pool: SoundPool = SoundPool.Builder()
@@ -105,88 +130,303 @@ class AudioManager(context: Context, private val progress: ProgressRepository) {
 
     private val ids = HashMap<Sfx, Int>()
     private val siap: MutableSet<Int> = ConcurrentHashMap.newKeySet()
-    // Semua operasi musik latar berjalan di satu thread kerja. MediaPlayer.create menyiapkan dan
-    // mendekode trek secara sinkron (puluhan hingga ratusan ms); di thread utama itu menahan layar
-    // saat aplikasi dibuka dan saat masuk/keluar Akuarium (ganti trek).
+
+    // Hanya pembuatan/pembebasan MediaPlayer yang berat; fade dan keputusan state berjalan di main.
     private val pekerja: ExecutorService = Executors.newSingleThreadExecutor { r ->
         Thread(r, "audio-bgm").apply { isDaemon = true }
     }
-    // Thread terpisah untuk menurunkan volume musik sesaat saat efek suara penting berbunyi,
-    // supaya peredaman tidak ikut menahan antrean ganti trek.
-    private val penunda: ExecutorService = Executors.newSingleThreadExecutor { r ->
-        Thread(r, "audio-duck").apply { isDaemon = true }
-    }
-    private fun kerja(blok: () -> Unit) {
-        try {
-            pekerja.execute(blok)
-        } catch (_: RejectedExecutionException) {
-            // Sudah di-release (activity dihancurkan); tidak ada yang perlu diputar lagi.
-        }
-    }
+    private val main = Handler(Looper.getMainLooper())
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var bgm: MediaPlayer? = null
-    @Volatile private var trackAktif: Bgm? = null
-    private var trackDimuat: Bgm? = null
-    /** Volume trek yang sedang diputar (sudah dikali pengali per trek). Dibaca [redamSesaat]. */
-    private var volumeSekarang = VOLUME
+    private var trekDimuat: Bgm? = null
+
+    /** Volume trek setelah pengali per trek (mis. ambience akuarium 0,55). */
+    private var volumeDasar = 0f
+
+    /** Pengali sementara dari ducking / focus loss. 1 = normal. */
+    private var faktorRedam = 1f
+
+    /** Nilai volume yang terakhir benar-benar dipasang ke pemutar; titik awal fade berikutnya. */
+    private var volumeTerpasang = 0f
+
+    private var fadeRunnable: Runnable? = null
+    private var redamKembali: Runnable? = null
+    private var tokenTrek = 0
+
+    /** Layar saat ini mengizinkan musik (kuis tidak). */
+    @Volatile private var bolehMusik = true
+
+    /** Aplikasi sedang di depan. */
+    @Volatile private var hidup = true
+
+    private var fokusAudio = false
+    private var sudahRelease = false
+
+    private val sistemAudio =
+        appContext.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+
+    private val fokusListener =
+        android.media.AudioManager.OnAudioFocusChangeListener { perubahan ->
+            main.post { tanganiFokus(perubahan) }
+        }
+
+    private val permintaanFokus = AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build(),
+        )
+        .setOnAudioFocusChangeListener(fokusListener)
+        .setWillPauseWhenDucked(false)
+        .build()
+
+    private val penerimaBerisik = object : BroadcastReceiver() {
+        override fun onReceive(c: Context?, i: Intent?) {
+            if (i?.action == android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
+                // Headset dicabut: jangan paksa pemain mendengar lewat speaker.
+                main.post { hentikan() }
+            }
+        }
+    }
 
     init {
         pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) siap.add(id) }
         Sfx.entries.forEach { ids[it] = pool.load(appContext, it.res, 1) }
+        daftarkanPenerimaBerisik()
+        // AudioManager sendiri yang bereaksi ke pengaturan, jadi layar tidak perlu memanggil apa pun
+        // saat pemain mengubah saklar, lagu, atau volume.
+        scope.launch { store.musikOn.collect { perbarui() } }
+        scope.launch { store.lagu.collect { perbarui() } }
+        scope.launch { store.volume.collect { perbaruiVolume() } }
     }
 
     fun play(sfx: Sfx) {
-        if (!progress.sfxOn) return
+        if (!store.sfxAktif) return
         val id = ids[sfx] ?: return
         if (id in siap) pool.play(id, 1f, 1f, 1, 0, 1f)
         if (sfx in SFX_PENTING) redamSesaat()
     }
 
-    /** Mulai (atau lanjutkan) trek yang sedang dipilih. Aman dipanggil berulang. */
-    fun startBgm() {
-        kerja { mainkanDiLatar(if (progress.musicOn) trackAktif else null) }
+    /** Dipanggil layar saat berpindah. `false` untuk layar yang harus hening (kuis). */
+    fun setLayarBolehMusik(boleh: Boolean) {
+        if (bolehMusik == boleh) return
+        bolehMusik = boleh
+        perbarui()
+    }
+
+    /** Dipanggil dari `Activity.onStart`. */
+    fun onAppStart() {
+        hidup = true
+        perbarui()
+    }
+
+    /** Dipanggil dari `Activity.onStop`. */
+    fun onAppStop() {
+        hidup = false
+        hentikan()
+        lepasFokus()
+    }
+
+    fun release() {
+        if (sudahRelease) return
+        sudahRelease = true
+        scope.cancel()
+        main.removeCallbacksAndMessages(null)
+        fadeRunnable = null
+        redamKembali = null
+        val p = bgm
+        bgm = null
+        trekDimuat = null
+        pekerja.execute { runCatching { p?.release() } }
+        pekerja.shutdown()
+        lepasFokus()
+        runCatching { appContext.unregisterReceiver(penerimaBerisik) }
+        pool.release()
+    }
+
+    // --- Musik ---------------------------------------------------------------------------------
+
+    /** Satu pintu masuk untuk semua perubahan: saklar, lagu, layar, dan lifecycle. */
+    private fun perbarui() {
+        if (sudahRelease) return
+        val target = if (hidup && bolehMusik && store.musikAktif) store.laguSekarang else null
+        if (target == null) {
+            hentikan()
+            return
+        }
+        if (!mintaFokus()) {
+            hentikan()
+            return
+        }
+        if (trekDimuat == target && bgm != null) {
+            val p = bgm
+            pekerja.execute { runCatching { p?.let { if (!it.isPlaying) it.start() } } }
+            fadeKe(volumeTarget(), 200)
+            return
+        }
+        gantiTrek(target)
+    }
+
+    /** Volume berubah dari slider: terapkan tanpa memuat ulang trek. */
+    private fun perbaruiVolume() {
+        if (trekDimuat != null) {
+            volumeDasar = store.volumeSekarang * (trekDimuat?.volume ?: 1f)
+        }
+        fadeKe(volumeTarget(), 120)
+    }
+
+    private fun volumeTarget(): Float = (volumeDasar * faktorRedam).coerceIn(0f, 1f)
+
+    private fun gantiTrek(target: Bgm) {
+        val token = ++tokenTrek
+        val lama = bgm
+        fadeKe(0f, 140) {
+            pekerja.execute {
+                val hasil = buatPemutar(target)
+                main.post {
+                    if (token != tokenTrek || sudahRelease) {
+                        hasil?.player?.release()
+                        return@post
+                    }
+                    runCatching { lama?.release() }
+                    bgm = hasil?.player
+                    trekDimuat = hasil?.trek
+                    if (hasil == null) {
+                        volumeDasar = 0f
+                        volumeTerpasang = 0f
+                        return@post
+                    }
+                    volumeDasar = store.volumeSekarang * hasil.trek.volume
+                    volumeTerpasang = 0f
+                    runCatching {
+                        hasil.player.setVolume(0f, 0f)
+                        hasil.player.start()
+                    }
+                    fadeKe(volumeTarget(), 240)
+                }
+            }
+        }
+    }
+
+    private fun hentikan() {
+        // Batalkan pergantian trek yang belum selesai.
+        tokenTrek++
+        val p = bgm ?: return
+        fadeKe(0f, 160) {
+            pekerja.execute { runCatching { if (p.isPlaying) p.pause() } }
+        }
     }
 
     /**
-     * Hanya dipanggil dari [pekerja]. `null` berarti hening.
-     *
-     * Trek lama dan baru dinyalakan berbarengan sebentar lalu disilang volumenya, jadi tidak ada
-     * potongan mendadak saat pemain berpindah layar.
+     * Fade [bgm] ke [target]. Selalu dipanggil di main thread. Fade sebelumnya dibatalkan, jadi
+     * perubahan beruntun (kuis -> peta -> kuis) tidak menumpuk.
      */
-    private fun mainkanDiLatar(target: Bgm?) {
-        if (target == null) {
-            // Hening pun tidak dipotong mendadak: volume diturunkan dulu supaya perpindahan ke
-            // layar tanpa musik tidak terasa seperti kerusakan.
-            val p = bgm
-            if (p != null) {
-                silangVolume(null, p, MS_SILANG, 0f, volumeSekarang)
-                runCatching { if (p.isPlaying) p.pause() }
-                trackDimuat = null
+    private fun fadeKe(target: Float, durasiMs: Long, setelah: (() -> Unit)? = null) {
+        fadeRunnable?.let { main.removeCallbacks(it) }
+        fadeRunnable = null
+        val p = bgm
+        if (p == null) {
+            setelah?.invoke()
+            return
+        }
+        val dari = volumeTerpasang
+        val langkah = 16L
+        val total = durasiMs.coerceAtLeast(langkah)
+        val mulai = SystemClock.uptimeMillis()
+        lateinit var r: Runnable
+        r = Runnable {
+            val t = ((SystemClock.uptimeMillis() - mulai).toFloat() / total).coerceIn(0f, 1f)
+            val v = dari + (target - dari) * t
+            volumeTerpasang = v
+            runCatching { p.setVolume(v, v) }
+            if (t < 1f) {
+                main.postDelayed(r, langkah)
+            } else {
+                if (fadeRunnable === r) fadeRunnable = null
+                setelah?.invoke()
             }
-            return
         }
-        if (trackDimuat == target && bgm != null) {
-            bgm?.let { runCatching { if (!it.isPlaying) it.start() } }
-            return
-        }
-        val lama = bgm
-        val baru = buatPemutar(target)
-        bgm = baru
-        trackDimuat = target
-        if (baru == null) {
-            lama?.let { runCatching { it.release() } }
-            return
-        }
-        // Trek ambience (akuarium) diputar lebih pelan daripada lagu; pengalinya ada di [Bgm.volume].
-        val volLama = volumeSekarang
-        val volBaru = VOLUME * target.volume
-        volumeSekarang = volBaru
-        baru.start()
-        silangVolume(baru, lama, MS_SILANG, volBaru, volLama)
-        lama?.let { runCatching { it.release() } }
+        fadeRunnable = r
+        main.postDelayed(r, langkah)
     }
 
-    private fun buatPemutar(track: Bgm): MediaPlayer? = runCatching {
+    /** Redam musik sesaat supaya efek suara penting terdengar jelas. */
+    private fun redamSesaat() {
+        main.post {
+            if (sudahRelease || bgm == null || trekDimuat == null) return@post
+            redamKembali?.let { main.removeCallbacks(it) }
+            faktorRedam = 0.30f
+            fadeKe(volumeTarget(), 90)
+            val kembali = Runnable {
+                if (sudahRelease) return@Runnable
+                faktorRedam = 1f
+                fadeKe(volumeTarget(), 220)
+            }
+            redamKembali = kembali
+            main.postDelayed(kembali, 320)
+        }
+    }
+
+    // --- Fokus audio & headset -----------------------------------------------------------------
+
+    private fun mintaFokus(): Boolean {
+        if (fokusAudio) return true
+        val hasil = sistemAudio.requestAudioFocus(permintaanFokus)
+        fokusAudio = hasil == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        return fokusAudio
+    }
+
+    private fun lepasFokus() {
+        if (!fokusAudio) return
+        sistemAudio.abandonAudioFocusRequest(permintaanFokus)
+        fokusAudio = false
+    }
+
+    private fun tanganiFokus(perubahan: Int) {
+        when (perubahan) {
+            android.media.AudioManager.AUDIOFOCUS_LOSS -> {
+                fokusAudio = false
+                hentikan()
+            }
+            android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> hentikan()
+            android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                faktorRedam = 0.30f
+                fadeKe(volumeTarget(), 150)
+            }
+            android.media.AudioManager.AUDIOFOCUS_GAIN -> {
+                faktorRedam = 1f
+                fokusAudio = true
+                perbarui()
+            }
+        }
+    }
+
+    @Suppress("UnspecifiedRegisterReceiverFlag")
+    private fun daftarkanPenerimaBerisik() {
+        val filter = IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                appContext.registerReceiver(penerimaBerisik, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                appContext.registerReceiver(penerimaBerisik, filter)
+            }
+        }
+    }
+
+    // --- Pemuat trek ---------------------------------------------------------------------------
+
+    private data class Pemutar(val player: MediaPlayer, val trek: Bgm)
+
+    /** Membuat pemutar; bila trek pilihan gagal didekode, jatuh ke Piano sekali. */
+    private fun buatPemutar(track: Bgm): Pemutar? {
+        cobaBuat(track)?.let { return Pemutar(it, track) }
+        if (track != Bgm.Piano) cobaBuat(Bgm.Piano)?.let { return Pemutar(it, Bgm.Piano) }
+        return null
+    }
+
+    private fun cobaBuat(track: Bgm): MediaPlayer? = runCatching {
         MediaPlayer.create(appContext, track.res)?.apply {
             isLooping = true
             setVolume(0f, 0f)
@@ -200,90 +440,7 @@ class AudioManager(context: Context, private val progress: ProgressRepository) {
         }
     }.getOrNull()
 
-    /**
-     * Menyilangkan volume dua pemutar dalam [ms] milidetik.
-     *
-     * Berjalan di thread kerja dan menahannya selama ±0,4 detik. Itu disengaja: thread ini hanya
-     * menangani musik latar, dan perintah berikutnya (ganti layar) datang jauh lebih lambat
-     * daripada durasi silang ini.
-     */
-    private fun silangVolume(
-        baru: MediaPlayer?,
-        lama: MediaPlayer?,
-        ms: Int,
-        volBaru: Float,
-        volLama: Float,
-    ) {
-        if (lama == null) {
-            runCatching { baru?.setVolume(volBaru, volBaru) }
-            return
-        }
-        val langkah = 20
-        val jeda: Long = (ms / langkah).toLong().coerceAtLeast(8L)
-        for (i in 0..langkah) {
-            val t = i.toFloat() / langkah
-            runCatching { baru?.setVolume(volBaru * t, volBaru * t) }
-            runCatching { lama.setVolume(volLama * (1f - t), volLama * (1f - t)) }
-            Thread.sleep(jeda)
-        }
-    }
-
-    /**
-     * Menurunkan musik ke 30% selama ±300 ms saat efek suara penting berbunyi, lalu
-     * mengembalikannya. Tanpa ini musik bersaing dengan umpan balik permainan (benar/salah/lulus)
-     * dan pemain cenderung mematikan musik karena terasa berisik.
-     */
-    private fun redamSesaat() {
-        try {
-            penunda.execute {
-                val p = bgm ?: return@execute
-                val v = volumeSekarang
-                runCatching { p.setVolume(v * 0.30f, v * 0.30f) }
-                Thread.sleep(300)
-                runCatching { p.setVolume(v, v) }
-            }
-        } catch (_: RejectedExecutionException) {
-            // Sudah di-release.
-        }
-    }
-
-    /** Ganti trek musik latar (dipanggil saat layar berganti). Tidak melakukan apa-apa bila trek sama. */
-    fun pilihBgm(track: Bgm?) {
-        if (trackAktif == track && track != null) return
-        trackAktif = track
-        kerja { mainkanDiLatar(if (progress.musicOn) track else null) }
-    }
-
-    fun stopBgm() {
-        kerja { bgm?.let { runCatching { if (it.isPlaying) it.pause() } } }
-    }
-
-    /** Dipanggil saat app ke latar belakang. */
-    fun onAppPause() = stopBgm()
-
-    /** Dipanggil saat app kembali tampil. */
-    fun onAppResume() = startBgm()
-
-    /** Dipanggil saat saklar Musik di Pengaturan berubah. */
-    fun onMusicSettingChanged() {
-        kerja { mainkanDiLatar(if (progress.musicOn) trackAktif else null) }
-    }
-
-    fun release() {
-        kerja {
-            bgm?.release()
-            bgm = null
-        }
-        pekerja.shutdown() // tugas yang sudah antre (termasuk release di atas) tetap dijalankan
-        penunda.shutdown()
-        pool.release()
-    }
-
     private companion object {
-        /** Volume musik latar; cukup terdengar tanpa menutupi efek suara. */
-        const val VOLUME = 0.38f
-        const val MS_SILANG = 400
-
         /** Efek yang menandakan hasil penting, jadi musiknya direndam sebentar. */
         val SFX_PENTING = setOf(
             Sfx.Benar,

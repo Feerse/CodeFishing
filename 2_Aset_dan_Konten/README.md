@@ -45,14 +45,15 @@ Semua 58 ikan punya aset berwarna `ikan_<slug>` dan siluet `ikan_terkunci_<slug>
 
 | Nama | Dipakai untuk (`Sfx` di `core/audio/AudioManager.kt`) |
 |---|---|
-| `bgm_umum` | Musik latar semua layar kecuali Akuarium, mengikuti saklar Musik di Pengaturan |
-| `bgm_aquarium` | Musik latar khusus layar Akuarium (loop 30 detik) |
+| `bgm_umum` | Trek "Laut"; salah satu pilihan lagu global di Pengaturan |
+| `bgm_piano` / `bgm_klasik` / `bgm_jepang` / `bgm_badai` | Pilihan lagu global (Piano, Klasik, Jepang, Badai) |
+| `bgm_aquarium` | Ambience air; pilihan lagu global (diputar lebih pelan) |
 | `sfx_klik_1` / `sfx_klik_2` | Klik biasa / hamburger, drawer, tombol utama (`sfx_klik_1` kini versi final UI_Click1.mp3, bukan .ogg kasar) |
 | `sfx_benar` / `sfx_salah_1` / `sfx_salah_2` | Jawaban benar / salah / stage gagal |
 | `sfx_error` | Kode Sandbox error |
 | `sfx_cipratan` | Lempar kail |
 | `sfx_sukses_4` / `_2` / `_1` / `_3` | Ikan baru / misi selesai / stage lulus / 3 bintang dan Boss |
 
-Pemetaan ke peristiwa adalah usulan awal; ubah di enum `Sfx`.
+Pemetaan ke peristiwa adalah usulan awal; ubah di enum `Sfx`. Satu lagu global dipakai di semua layar (layar kuis sengaja hening); pilihan lagu, volume, dan saklar disimpan di `AudioStore` (`SharedPreferences` `codefishing_audio`).
 
 Lihat semua gambar di app: build debug, Pengaturan, Galeri Aset.

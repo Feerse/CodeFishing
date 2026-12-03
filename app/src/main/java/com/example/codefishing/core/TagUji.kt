@@ -45,6 +45,9 @@ object TagUji {
     const val JUDUL_STAGE = "judul_stage"
 
     // --- Musik ----------------------------------------------------------------------------
-    /** Chip pilihan musik; mis. `musik_AKUARIUM_AKUARIUM`. */
-    fun chipMusik(area: String, lagu: String) = "musik_${area}_$lagu"
+    /** Chip pilihan lagu global; mis. `musik_lagu_PIANO`. */
+    fun chipLagu(lagu: String) = "musik_lagu_$lagu"
+
+    /** Slider volume musik. */
+    const val SLIDER_VOLUME = "slider_volume_musik"
 }

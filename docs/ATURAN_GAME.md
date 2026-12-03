@@ -95,6 +95,6 @@ Tata letak petak ada di `2_Aset_dan_Konten/konten/seed/misi.json` (field `cells`
 ## Progres, reset, dan penyimpanan
 
 - Data permainan (16 tabel + 2 view ERD) disimpan di Room `codefishing.db`.
-- Onboarding dan preferensi audio tetap memakai SharedPreferences agar tema/pengenalan tidak ikut terhapus saat reset.
+- Onboarding dan preferensi audio tetap memakai SharedPreferences agar tema/pengenalan tidak ikut terhapus saat reset. Pengaturan audio (saklar musik/efek, volume, lagu global) tinggal di berkas `codefishing_audio` tersendiri lewat `AudioStore`.
 - Reset progres menghapus progres stage, koleksi, hasil program, tantangan harian, dan riwayat jawaban; pengaturan tetap disimpan.
 - Seed konten dimuat sekali dari `app/src/main/assets/seed/`. Naikkan `SeedLoader.SEED_VERSION` bila konten berubah.
