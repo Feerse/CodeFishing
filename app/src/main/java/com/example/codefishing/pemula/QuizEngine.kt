@@ -27,7 +27,7 @@ data class HasilJawab(
 
 /**
  * Satu sesi kuis. Murni Kotlin.
- * Lulus stage >= 70%; boss memakai ambang 80% (8 dari 10 soal).
+ * Lulus stage normal >= 75% (12 dari 15 soal); boss memakai ambang 80% (16 dari 20 soal).
  */
 class QuizEngine(
     val soal: List<SoalKuis>,
@@ -52,9 +52,6 @@ class QuizEngine(
     val persen: Int get() = if (total == 0) 0 else (jumlahBenar * 100) / total
     val lulus: Boolean get() = persen >= skorLulus
     val sempurna: Boolean get() = jumlahSalah == 0 && jumlahBenar == total && total > 0
-
-    /** Penalti umpan dihitung sekali saat semua soal selesai dengan minimal 3 salah. */
-    val umpanBerkurang: Boolean get() = selesai && jumlahSalah >= 3
 
     fun pilih(pilihanIndeks: Int): HasilJawab? {
         val q = soalSaatIni ?: return null

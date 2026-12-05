@@ -2,7 +2,7 @@
 
 Game Android edukasi offline untuk satu pemain: **belajar Python sambil memancing**. Proyek PPBM Kelompok 1. Kotlin + Jetpack Compose + Room + AndroidSVG.
 
-- **Mode Belajar (Pemula)**: peta perairan SVG vertikal yang digeser, 10 stage Python, kuis 5 soal per stage, umpan (nyawa), boss 4/5, koleksi ikan.
+- **Mode Belajar (Pemula)**: peta perairan SVG vertikal yang digeser, 10 stage Python, kuis 15 soal per stage (boss 20), umpan (nyawa), lulus 12/15 dan boss 16/20, koleksi ikan.
 - **Mode Expert (Sandbox)**: tulis program Python subset untuk menggerakkan kapal dan menyelesaikan 7 misi, hasil tampil inline, dinilai bintang dan XP per ekor.
 - **Akuarium** dan **Koleksi 48 ikan**: 15 ikan berilustrasi dan 33 placeholder “Segera hadir — menunggu aset”.
 - **Tantangan harian** dan umpan emas.

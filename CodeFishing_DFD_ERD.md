@@ -62,7 +62,7 @@ Dokumen ini menjawab dua pertanyaan yang tidak dijawab artefak visual:
 | K3 | Aktor | satu, yaitu **Pemain** |
 | K4 | Soal | **5 soal per stage**; boss 5 soal gabungan (45 soal unik, 5 dipakai ulang di boss) |
 | K5 | Kelulusan | skor ≥ **70%**; boss minimal **4 dari 5** benar |
-| K6 | Umpan | maks 5, **+1 tiap 15 menit**, dihitung saat data dibaca |
+| K6 | Umpan | 5 kail = **10 setengah kail**, tiap jawaban salah −½, **+½ tiap 7,5 menit** (1 kail penuh = 15 menit), dihitung saat data dibaca |
 | K7 | Tier ikan | 5: Biasa, Langka, Epik, Legenda, Mitos |
 | K8 | Katalog ikan | 48 spesies (seed MVP 15–24, sisanya menyusul) |
 | K9 | Navigasi | bottom nav 4 tab + drawer 5 item |
@@ -74,8 +74,8 @@ Dokumen ini menjawab dua pertanyaan yang tidak dijawab artefak visual:
 |---|---|
 | Stage | Satu bab materi + kuis. Nomor 1–9, nomor 10 = Boss |
 | Zona | Pengelompokan stage secara geografis (Epipelagik, Pelagik, Batial, Abisal) |
-| Umpan | Nyawa kuis. Penalti −1 sekali saat stage selesai dengan minimal 3 salah. Pulih otomatis 1 per 15 menit |
-| Umpan Emas | Reward tantangan harian; dapat ditukar 1:1 menjadi umpan reguler |
+| Umpan | Nyawa kuis. 5 kail = 10 setengah kail. Setiap jawaban salah memotong ½ kail. Pulih otomatis ½ per 7,5 menit (1 kail penuh per 15 menit) |
+| Umpan Emas | Reward tantangan harian; dapat ditukar menjadi 1 kail penuh (2 setengah kail) |
 | Tick | Satuan waktu eksekusi Sandbox; 1 aksi = 1 tick (kecuali fungsi observasi) |
 | Par | Target tick terbaik sebuah misi, dipakai menghitung bintang |
 | Tier | Kelangkaan ikan; menentukan warna badge dan syarat unlock |
@@ -113,7 +113,7 @@ Konsekuensi untuk DFD:
 | F-01 | Menjalankan aplikasi, memilih mode, membuka drawer, melanjutkan sesi terakhir | I | P1 |
 | F-02 | Menampilkan peta perairan, status stage, statistik zona | A | P2 |
 | F-03 | Menampilkan materi dan menjalankan contoh kode | B | P3 |
-| F-04 | Kuis 5 soal berbasis token, combo, EXP, penalti umpan, hasil stage | B, C, E | P4 |
+| F-04 | Kuis 5 soal berbasis token, combo, EXP, potong kail, hasil stage | B, C, E | P4 |
 | F-05 | Mengelola sisa umpan dan pemulihan otomatis | C | P5 |
 | F-06 | Menampilkan katalog 48 ikan, filter tier, status terkunci | D | P6 |
 | F-07 | Akuarium interaktif: detail ikan, beri makan, status kenyang | H | P7 |
@@ -158,8 +158,8 @@ Konsekuensi untuk DFD:
 | P1 | Navigasi & Sesi | routing layar, drawer, resume posisi terakhir |
 | P2 | Peta Perairan | status 10 stage, statistik zona, gerbang boss |
 | P3 | Materi & Jalankan Kode | materi, contoh kode, output/error sementara |
-| P4 | Kuis & Evaluasi | 5 soal token, combo, EXP, penalti, hasil, boss |
-| P5 | Umpan & Pemulihan | −1 sekali saat stage selesai dengan ≥3 salah, +1 tiap 15 menit, tukar umpan emas |
+| P4 | Kuis & Evaluasi | 5 soal token, combo, EXP, potong ½ kail per salah, hasil, boss |
+| P5 | Umpan & Pemulihan | −½ per jawaban salah, +½ tiap 7,5 menit, tukar umpan emas (+1 kail penuh), status kail habis |
 | P6 | Koleksi Ikan | katalog 48 ikan, filter tier, status abu-abu |
 | P7 | Akuarium | detail ikan, animasi, beri makan, kenyang |
 | P8 | Sandbox & Eksekusi Kode | editor, eksekusi tick, animasi, error |
@@ -291,8 +291,8 @@ flowchart LR
   E1 -->|"ubah pengaturan / reset"| P11
   P11 -->|"terapan & konfirmasi"| E1
 
-  P4 -->|"penalti stage"| P5
-  P5 -->|"status umpan"| P4
+  P4 -->|"−½ kail / salah"| P5
+  P5 -->|"status kail"| P4
   P8 -->|"hasil eksekusi"| P9
 
   P1 --- D3
@@ -343,7 +343,7 @@ flowchart LR
   P41(("4.1<br/>Susun<br/>Soal"))
   P42(("4.2<br/>Validasi<br/>Jawaban"))
   P43(("4.3<br/>Combo<br/>& EXP"))
-  P44(("4.4<br/>Penalti<br/>Umpan"))
+  P44(("4.4<br/>Potong<br/>Kail"))
   P45(("4.5<br/>Catat<br/>Riwayat"))
   P46(("4.6<br/>Hitung<br/>Hasil"))
   P47(("4.7<br/>Berikan<br/>Ikan"))
@@ -366,8 +366,8 @@ flowchart LR
   P42 -->|"salah"| P44
   P42 -->|"jawaban"| P45
   P43 -->|"combo +1, EXP"| E1
-  P44 -->|"penalti ≥3 salah"| P5
-  P5 -->|"sisa umpan"| P44
+  P44 -->|"−½ kail / salah"| P5
+  P5 -->|"sisa kail"| P44
   P43 -->|"skor berjalan"| P46
   P46 -->|"lulus / terkunci"| E1
   P46 -->|"ikan baru"| P47
@@ -431,8 +431,8 @@ Catatan: P8 **tidak** memakai umpan (sesuai Figma "No Bait Counter" dan PPT "San
 | **P1** Navigasi & Sesi | pilih mode, buka drawer, buka layar | layar tujuan, kartu "Terakhir Dimainkan", status tab | R: D3, D4, D11 · W: D11 | Baca profil; tentukan stage aktif (`stage_terakhir_id`, jika null pilih stage terbuka pertama); perbarui `terakhir_main`, `mode_terakhir`; render bottom nav/drawer |
 | **P2** Peta Perairan | geser peta, pilih stage | status 10 stage, statistik zona, ringkasan stage | R: D3, D4, D6 | Status = `selesai` bila progres selesai; `aktif` bila prasyarat selesai; selain itu `terkunci`. Boss aktif bila stage 1–9 selesai. Persen zona = jumlah selesai / jumlah stage zona |
 | **P3** Materi & Jalankan | pilih stage, jalankan contoh | materi, output/error sementara | R: D1 | Ambil materi; jalankan `contoh_kode` memakai interpreter yang sama dengan 8.2 dalam mode terbatas; output **tidak** disimpan |
-| **P4** Kuis & Evaluasi | token/jawaban, lempar kail, lanjut | benar/salah, combo, EXP, skor, hasil stage | R: D2, D3, D5, D6, D11 · W: D4, D7, D11, D12 | Lihat 4.6.2. 5 soal; skor = benar/5×100; lulus ≥70; boss ≥4/5; sempurna → tier ikan boss naik satu tingkat |
-| **P5** Umpan & Pemulihan | penalti, minta status, tukar emas | sisa umpan, countdown, status habis | R: D5, D11 · W: D5, D11 | Saat dibaca: jika `regen_at <= now`, tambah `((now - regen_at) / interval) + 1`, batasi `maks`; jika penuh `regen_at = null`. Tukar 1 umpan emas → 1 umpan |
+| **P4** Kuis & Evaluasi | token/jawaban, lempar kail, lanjut | benar/salah, combo, EXP, skor, hasil stage | R: D2, D3, D5, D6, D11 · W: D4, D7, D11, D12 | Lihat 4.6.2. 5 soal; urutan soal dan opsi diacak per sesi; skor = benar/5×100; lulus ≥70; boss ≥4/5; tiap salah memotong ½ kail; sempurna → tier ikan boss naik satu tingkat |
+| **P5** Umpan & Pemulihan | potong kail, minta status, tukar emas | sisa kail (setengah), countdown, status habis | R: D5, D11 · W: D5, D11 | Saat dibaca: pulihkan `(now - regen_at) / (interval/2)` setengah kail, batasi `maks*2`; jika penuh `regen_at = null`. Tukar 1 umpan emas → +2 setengah kail (1 kail penuh) |
 | **P6** Koleksi Ikan | buka koleksi, filter tier | 48 kartu (berwarna/abu-abu), progres n/48, syarat | R: D6, D7 | `LEFT JOIN` katalog dengan koleksi; yang null dirender abu-abu + `syarat_unlock`; filter tier; urut tier lalu `urutan` |
 | **P7** Akuarium | ketuk ikan, beri makan | detail ikan, animasi, status kenyang | R: D6, D7 · W: D7 | Hitung decay 5 poin/jam sejak `diperbarui_pada`; beri makan +25 (maks 100), set `terakhir_makan` dan `diperbarui_pada` |
 | **P8** Sandbox & Eksekusi | kode, jalankan, stop, buka sheet | animasi, log, error + saran, hasil sementara | R: D8 · W: D9 | Lihat 4.6.2. Parse → eksekusi per tick → render → evaluasi; 1.000 tick maksimum |
@@ -446,10 +446,10 @@ Catatan: P8 **tidak** memakai umpan (sesuai Figma "No Bait Counter" dan PPT "San
 
 | Sub | Nama | Input | Output | Store | Aturan |
 |---|---|---|---|---|---|
-| 4.1 | Susun Soal | `id_stage`, mode | 5 soal + pilihan | R D2, D3 | Ambil `komposisi_kuis` urut; boss memakai komposisi gabungan stage 1–9 |
+| 4.1 | Susun Soal | `id_stage`, mode | 5 soal + pilihan | R D2, D3 | Ambil `komposisi_kuis` urut; boss memakai komposisi gabungan stage 1–9. Urutan soal **selalu diacak** dan urutan opsi diacak per sesi lalu disimpan |
 | 4.2 | Validasi Jawaban | `id_soal`, `id_pilihan`/teks | benar / salah | R D2 | `tipe='token'` → `pilihan.benar=1`; `tipe='isi_kode'` → normalisasi spasi lalu bandingkan `jawaban_benar` |
 | 4.3 | Combo & EXP | hasil validasi | combo baru, EXP | R/W D4, R/W D11 | Benar: combo +1, EXP +25; salah: combo 0 |
-| 4.4 | Penalti Umpan | hasil stage selesai | sisa umpan | W D5 (via P5) | −1 umpan sekali bila salah ≥3; bila 0 → layar Umpan Habis saat mulai stage berikutnya |
+| 4.4 | Potong Kail | jawaban salah dikunci | sisa kail | W D5 (via P5) | −½ kail tiap jawaban salah. Bila sisa 0 → kuis berhenti, stage gagal (tanpa XP/ikan), sesi dihapus, overlay Kail Habis. Stage baru tidak bisa dimulai sampai kail > 0 |
 | 4.5 | Catat Riwayat | jawaban | baris riwayat | W D12 | Simpan `pilihan_id`, `jawaban_teks`, `benar`, `combo_setelah`, `waktu` |
 | 4.6 | Hitung Hasil | skor berjalan | lulus/tidak, skor akhir | R/W D3, D4 | Skor = benar/5×100; lulus ≥70; boss ≥4/5; set `status='selesai'` dan `lulus_pada` |
 | 4.7 | Berikan Ikan | hasil lulus | ikan baru / update koleksi | R D6, W D7 | Ikan target stage masuk koleksi (`jumlah+1`); boss sempurna → `tier_didapat` naik satu tingkat (maks `mitos`) |
@@ -479,7 +479,7 @@ Notasi: `=` terdiri dari · `+` dan · `{ }` berulang · `[ ]` pilih salah satu 
 | `data_jawaban` | `id_soal + (id_pilihan) + (jawaban_teks) + benar + combo_setelah` |
 | `data_komposisi` | `id_stage + id_soal + urutan` |
 | `data_progres` | `id_pemain + id_stage + status + skor_terbaik + combo_tertinggi + percobaan + (lulus_pada)` |
-| `data_umpan` | `id_pemain + sisa + maks + interval_menit + (regen_at)` |
+| `data_umpan` | `id_pemain + sisa (setengah kail) + maks + interval_menit + (regen_at)` |
 | `data_ikan` | `id_ikan + nama + (nama_ilmiah) + tier + konsep_python + deskripsi + (id_stage_asal) + syarat_unlock + nilai_xp + bobot_kg + gambar + urutan` |
 | `data_koleksi` | `id_pemain + id_ikan + jumlah + bobot_terbesar + level + xp + kenyang + diperbarui_pada + pertama_didapat + (terakhir_makan)` |
 | `data_misi` | `id_misi + nomor + judul + deskripsi + tipe + target_ikan + (target_baris) + par_tick + xp_reward + urutan` |
@@ -704,11 +704,11 @@ Tabel inilah yang membuat **soal boss tidak diduplikasi**. Stage 10 memakai 5 ba
 |---|---|---|
 | `id` | INTEGER | PK |
 | `pemain_id` | INTEGER | NOT NULL, UNIQUE, FK `pemain.id` CASCADE |
-| `sisa` | INTEGER | NOT NULL, default 5, CHECK `sisa >= 0` |
-| `maks` | INTEGER | NOT NULL, default 5 |
-| `interval_menit` | INTEGER | NOT NULL, default 15 |
-| `regen_at` | INTEGER | epoch ms kapan +1 berikutnya; null bila penuh |
-| — | — | CHECK `(sisa <= maks)` |
+| `sisa` | INTEGER | NOT NULL, default 10, satuan setengah kail, CHECK `sisa >= 0` |
+| `maks` | INTEGER | NOT NULL, default 5 (kail penuh; nilai internal `maks * 2`) |
+| `interval_menit` | INTEGER | NOT NULL, default 15 (pemulihan ½ kail tiap setengah interval) |
+| `regen_at` | INTEGER | epoch ms kapan ½ kail berikutnya pulih; null bila penuh |
+| — | — | CHECK `(sisa <= maks * 2)` |
 
 #### 5.3.9 `ikan`
 
@@ -928,7 +928,7 @@ Aturan bernomor ini yang dipakai saat implementasi dan saat pengujian. Jika ada 
 |---|---|
 | Jumlah soal per stage | 5 (dari `komposisi_kuis`) |
 | Jawaban benar | EXP +25, combo +1 |
-| Jawaban salah | combo = 0; umpan tidak berubah |
+| Jawaban salah | combo = 0; kail −½ |
 | Skor stage | `benar / 5 × 100` |
 | Batas lulus | ≥ 70 (minimal 4 benar) |
 | Boss | 5 soal gabungan, lulus ≥ 4/5 |
@@ -968,13 +968,14 @@ Rank **tidak disimpan**; dihitung dari `level` melalui pemetaan konstan di aplik
 
 ### BR-04 — Umpan
 
-1. Maksimum 5, awal 5.
-2. Pemulihan **+1 setiap 15 menit**, bukan pengisian penuh.
+1. Tampilan maksimum 5 kail, tetapi nilai internal **10 setengah kail** (1 kail = 2 setengah kail), awal penuh.
+2. Pemulihan **+½ setengah kail setiap 7,5 menit** (1 kail penuh = 15 menit), bukan pengisian penuh.
 3. Pemulihan dihitung saat data dibaca (app boleh ditutup), memakai `regen_at`.
-4. Penalti umpan = −1 **sekali** saat stage selesai jika jumlah salah minimal 3. Jika sisa 0, layar **Umpan Habis** ditampilkan saat mencoba memulai stage berikutnya.
+4. Setiap jawaban salah yang dikunci memotong **½ kail**. Bila sisa kail menjadi 0 di tengah kuis: kuis berhenti, stage dicatat gagal (tanpa XP/ikan/bonus), sesi dihapus, dan overlay **Kail Habis** muncul. Stage baru tidak bisa dimulai sampai kail > 0. Kail habis di soal terakhir tetap gagal walau skor sudah cukup.
 5. Materi, peta, koleksi, akuarium, dan Sandbox **tidak** memakai umpan.
-6. Umpan Emas dapat ditukar **1:1** menjadi umpan reguler dari layar Umpan Habis *(asumsi desain, karena Figma hanya menampilkan reward tanpa aturan tukar)*.
-7. Menyelesaikan soal yang sudah dijawab tetap tersimpan walau umpan habis (sesuai teks Figma).
+6. Umpan Emas dapat ditukar menjadi **1 kail penuh (2 setengah kail)** dari layar Umpan Habis atau overlay Kail Habis.
+7. Menyelesaikan soal yang sudah dijawab tetap tersimpan walau umpan habis; yang dihapus hanya sesi agar stage diulang dari soal 1.
+8. Angka indikator memakai satuan kail (`3½/5`), bukan setengah (`7/10`). Mengetuk indikator menampilkan waktu ½ kail berikutnya, 1 kail penuh, dan waktu sampai semua penuh.
 
 ### BR-05 — Koleksi ikan
 
@@ -1069,7 +1070,7 @@ UPDATE pemain  SET xp = 0, level = 1, umpan_emas = 0,
 | Soal | 5 per stage; 45 soal unik + 5 soal dipakai ulang di boss |
 | Ikan | 48 spesies, 5 tier |
 | Misi | 6 + Bebas |
-| Umpan | maks 5, +1 / 15 menit |
+| Umpan | 5 kail = 10 setengah kail, −½ / salah, +½ / 7,5 menit |
 | Batas lulus | 70%; boss 4/5 |
 | Bintang | 0–3 |
 | Batas tick | 1.000 |
@@ -1131,20 +1132,21 @@ ORDER BY s.nomor;
 @Transaction
 fun muatUmpan(now: Long): Umpan {
     val u = umpanDao.get(pemainId) ?: return umpanDao.buatDefault(pemainId)
-    if (u.sisa >= u.maks || u.regenAt == null || now < u.regenAt) return u
+    val maksSetengah = u.maks * 2
+    if (u.sisa >= maksSetengah || u.regenAt == null || now < u.regenAt) return u
 
-    val interval = u.intervalMenit * 60_000L
-    val tambah = ((now - u.regenAt) / interval + 1).toInt()
-    val sisaBaru = minOf(u.maks, u.sisa + tambah)
-    val regenBaru = if (sisaBaru >= u.maks) null
-                    else u.regenAt + tambah * interval
+    val intervalSetengah = u.intervalMenit * 30_000L // ½ kail tiap 7,5 menit
+    val tambah = ((now - u.regenAt) / intervalSetengah + 1).toInt()
+    val sisaBaru = minOf(maksSetengah, u.sisa + tambah)
+    val regenBaru = if (sisaBaru >= maksSetengah) null
+                    else u.regenAt + tambah * intervalSetengah
 
     return u.copy(sisa = sisaBaru, regenAt = regenBaru)
         .also { umpanDao.update(it) }
 }
 ```
 
-Saat stage selesai dengan minimal 3 jawaban salah: `sisa = sisa - 1`; bila `sisa` menjadi 0 dan `regenAt` null, set `regenAt = now + interval`.
+Setiap jawaban salah: `sisa = max(0, sisa - 1)` dalam satuan setengah kail; bila `sisa` menjadi 0 dan `regenAt` null, set `regenAt = now + intervalSetengah`. Tukar umpan emas: `sisa = min(maksSetengah, sisa + 2)` (1 kail penuh).
 
 ### 7.4 Naik level
 
@@ -1362,7 +1364,7 @@ Tabel ini adalah uji kelengkapan: **setiap elemen yang tampil harus punya sumber
 | Jumlah ikan | 48 (Koleksi), 15 (mockup HTML), 39 aset (PPT) | **48** katalog, seed MVP 15–24 |
 | Tier | 4 filter, 5 badge, 1 mockup | **5** tier |
 | Penyimpanan | "JSON Database" dan "SQLite Local DB" | **SQLite + seed JSON** |
-| Umpan | reset penuh vs +1 per 15 menit | **+1 per 15 menit** |
+| Umpan | reset penuh vs +1 per 15 menit | **5 kail, −½ per salah, +½ per 7,5 menit** |
 | Cloud sync | ada di layar lama | **dihapus**, offline murni |
 | Koin, kapal, jual ikan | ada di board "Panduan UX statis" | **di luar MVP** |
 | Navigasi | drawer (PPT) vs bottom nav (Figma) | **keduanya**, bottom nav untuk 4 tujuan utama |
@@ -1378,7 +1380,7 @@ Tabel ini adalah uji kelengkapan: **setiap elemen yang tampil harus punya sumber
 | A1 | Nama stage 6–9: Fungsi, Kondisi, Dictionary, List Comprehension | judul materi/seed berubah; struktur tidak |
 | A2 | Dari 48 ikan, baru 21 yang punya nama; sisanya diisi saat Material Collecting | katalog dan filter tetap valid |
 | A3 | `par_tick` misi 1, 3–6 belum final; hanya misi 2 = 14 | perhitungan bintang berubah |
-| A4 | Umpan Emas ditukar 1:1 menjadi umpan reguler | bila tidak, `umpan_emas` hanya koleksi |
+| A4 | Umpan Emas ditukar menjadi 1 kail penuh (2 setengah kail) | bila tidak, `umpan_emas` hanya koleksi |
 | A5 | Kenyang turun 5 poin/jam, beri makan +25 | angka akuarium berubah |
 | A6 | Rank level 2, 4, 6: Nelayan Sintaks, Nakhoda Python, Legenda Samudra | hanya label |
 | A7 | Boss sempurna menaikkan tier satu tingkat (Legenda → Mitos) | reward boss berubah |

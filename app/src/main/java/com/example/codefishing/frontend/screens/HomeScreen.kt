@@ -38,6 +38,7 @@ import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.data.TantanganData
+import com.example.codefishing.core.data.formatKailSetengah
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.core.nav.Screen
@@ -67,9 +68,9 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
     val statistik by c.game.observeStatistik().collectAsState(null)
     var versiHarian by remember { mutableIntStateOf(0) }
     val harian by produceState<TantanganData?>(null, versiHarian) { value = c.game.pastikanHarian() }
-    var umpan by remember { mutableIntStateOf(5) }
+    var umpan by remember { mutableIntStateOf(10) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { umpan = c.game.muatUmpan().sisa }
+    LaunchedEffect(Unit) { umpan = c.game.muatUmpan().sisaSetengah }
 
     val stageAktif = ProgresPeta.stageAktif(stageList, { it.status }, { it.terbuka == 1 })
     val posisi = player?.stage_terakhir_id?.let { id -> stageList.firstOrNull { it.id == id } }
@@ -145,7 +146,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Gambar(Art.umpan_penuh, t("Umpan"), Modifier.size(22.dp))
-                            Text(t("{} umpan", umpan), style = MaterialTheme.typography.labelMedium)
+                            Text(t("{} umpan", formatKailSetengah(umpan)), style = MaterialTheme.typography.labelMedium)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Gambar(Art.lencana_plus_satu, t("Umpan emas"), Modifier.size(20.dp))
@@ -185,7 +186,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                                         if (c.game.klaimHarian()) {
                                             c.audio.play(Sfx.Benar)
                                             versiHarian++
-                                            umpan = c.game.muatUmpan().sisa
+                                            umpan = c.game.muatUmpan().sisaSetengah
                                         }
                                     }
                                     Unit

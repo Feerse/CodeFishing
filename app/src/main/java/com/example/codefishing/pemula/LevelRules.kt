@@ -47,7 +47,7 @@ object FishRules {
 
     /**
      * Ikan bonus dari jawaban benar beruntun.
-     * Karena satu stage hanya 5 soal, ambangnya 3/4/5 dan semua yang tercapai diberikan.
+     * Karena satu stage normal berisi 15 soal (boss 20), ambangnya tetap 3/4/5 dan semua yang tercapai diberikan.
      */
     fun bonusCombo(combo: Int): List<String> = buildList {
         if (combo >= 3) add("Kerapu")

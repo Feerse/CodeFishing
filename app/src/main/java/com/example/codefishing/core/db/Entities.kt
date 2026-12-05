@@ -187,8 +187,11 @@ data class ProgresStageEntity(
 data class UmpanEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val pemain_id: Int = 1,
-    val sisa: Int = 5,
+    /** Sisa umpan dalam satuan setengah kail (0..maks*2). */
+    val sisa: Int = 10,
+    /** Jumlah kail penuh yang ditampilkan; satu kail = dua setengah kail. */
     val maks: Int = 5,
+    /** Interval pemulihan satu kail penuh. Setengah kail pulih setiap setengah interval. */
     val interval_menit: Int = 15,
     val regen_at: Long? = null,
 )

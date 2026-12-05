@@ -93,8 +93,9 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
     val c = LocalContainer.current
     val warna = LocalWarna.current
     val stageId = stagePaksa ?: nav.current.stage.takeIf { it > 0 } ?: 1
-    val data by produceState<QuizData?>(null, stageId) { value = c.game.quiz(stageId) }
-    val umpanAwal by produceState<Int?>(null, stageId) { value = c.game.muatUmpan().sisa }
+    var sesiBaru by remember { mutableIntStateOf(0) }
+    val data by produceState<QuizData?>(null, stageId, sesiBaru) { value = c.game.quiz(stageId) }
+    val umpanAwal by produceState<Int?>(null, stageId, sesiBaru) { value = c.game.muatUmpan().sisaSetengah }
     val pengaturan by c.game.observeSettings().collectAsState(null)
     val haptik = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -106,13 +107,16 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
     }
 
     LaunchedEffect(umpanAwal) {
-        if (umpanAwal != null && umpanAwal!! <= 0) {
+        // Hanya layar kuis yang masih aktif yang boleh dialihkan. Saat kuis sedang keluar
+        // (transisi ke Peta/Materi), nav.current sudah menunjuk layar lain dan stageId sempat
+        // jatuh ke 1, jadi tanpa penjagaan ini overlay Kail Habis bisa membuka Umpan Habis stage 1.
+        if (umpanAwal != null && umpanAwal!! <= 0 && nav.current.screen == Screen.Kuis) {
             nav.replace(Screen.UmpanHabis, stageId)
         }
     }
 
     // Sesi yang belum selesai dipulihkan agar pemain kembali tepat di soal terakhir.
-    val sesiTersimpan = remember(d) {
+    val sesiTersimpan = remember(d, sesiBaru) {
         c.progress.sesiKuis?.takeIf { sesi ->
             sesi.stageId == d.stage.id &&
                 sesi.indeks in 0 until sesi.soalIds.size &&
@@ -121,21 +125,48 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
         }
     }
     // Urutan soal mengikuti sesi (bisa hasil acak) supaya nomor soal tidak bergeser.
-    val daftarSoal = remember(d, sesiTersimpan) {
-        val sesi = sesiTersimpan
-        if (sesi == null) d.soal
-        else sesi.soalIds.mapNotNull { id -> d.soal.firstOrNull { it.id == id } }
+    // Opsi juga diacak per sesi, lalu urutannya dipulihkan dari SesiKuis.pilihanIds.
+    val urutanSoalIds = remember(d, sesiTersimpan, sesiBaru) {
+        sesiTersimpan?.soalIds ?: d.soal.map { it.id }
+    }
+    val daftarSoal = remember(d, sesiTersimpan, sesiBaru) {
+        val acakOpsi = sesiTersimpan == null
+        urutanSoalIds.mapNotNull { id ->
+            val soal = d.soal.firstOrNull { it.id == id } ?: return@mapNotNull null
+            val tersimpan = if (sesiTersimpan != null) {
+                val posisi = urutanSoalIds.indexOf(id)
+                sesiTersimpan.pilihanIds.getOrNull(posisi)
+            } else {
+                null
+            }
+            val urutan = tersimpan?.takeIf { ids ->
+                ids.size == soal.pilihan.size &&
+                    ids.toSet() == soal.pilihan.map { it.id }.toSet()
+            }
+            val pilihan = when {
+                urutan != null -> {
+                    val peta = soal.pilihan.associateBy { it.id }
+                    urutan.mapNotNull { peta[it] }
+                }
+                acakOpsi -> soal.pilihan.shuffled()
+                else -> soal.pilihan
+            }
+            soal.copy(pilihan = pilihan)
+        }
+    }
+    val pilihanIds = remember(daftarSoal) {
+        daftarSoal.map { soal -> soal.pilihan.map { it.id } }
     }
 
-    var indeks by remember(d) { mutableIntStateOf(sesiTersimpan?.indeks ?: 0) }
-    var benar by remember(d) { mutableIntStateOf(sesiTersimpan?.benar ?: 0) }
-    var salah by remember(d) { mutableIntStateOf(sesiTersimpan?.salah ?: 0) }
-    var combo by remember(d) { mutableIntStateOf(sesiTersimpan?.combo ?: 0) }
-    var comboMaks by remember(d) { mutableIntStateOf(sesiTersimpan?.comboMaks ?: 0) }
-    var xp by remember(d) { mutableIntStateOf(sesiTersimpan?.xp ?: 0) }
-    var terpilih by remember(d) { mutableStateOf(sesiTersimpan?.terpilih?.takeIf { it >= 0 }) }
-    var kandidat by remember(d) { mutableStateOf<Int?>(null) }
-    var fase by remember(d) {
+    var indeks by remember(d, sesiBaru) { mutableIntStateOf(sesiTersimpan?.indeks ?: 0) }
+    var benar by remember(d, sesiBaru) { mutableIntStateOf(sesiTersimpan?.benar ?: 0) }
+    var salah by remember(d, sesiBaru) { mutableIntStateOf(sesiTersimpan?.salah ?: 0) }
+    var combo by remember(d, sesiBaru) { mutableIntStateOf(sesiTersimpan?.combo ?: 0) }
+    var comboMaks by remember(d, sesiBaru) { mutableIntStateOf(sesiTersimpan?.comboMaks ?: 0) }
+    var xp by remember(d, sesiBaru) { mutableIntStateOf(sesiTersimpan?.xp ?: 0) }
+    var terpilih by remember(d, sesiBaru) { mutableStateOf(sesiTersimpan?.terpilih?.takeIf { it >= 0 }) }
+    var kandidat by remember(d, sesiBaru) { mutableStateOf<Int?>(null) }
+    var fase by remember(d, sesiBaru) {
         mutableStateOf(
             when {
                 sesiTersimpan == null || sesiTersimpan.terpilih < 0 -> FasePancing.Diam
@@ -144,10 +175,12 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
             },
         )
     }
-    var jawabanBenar by remember(d) { mutableStateOf(sesiTersimpan?.jawabanBenar ?: false) }
-    var menyimpan by remember(d) { mutableStateOf(false) }
-    var menungguAksi by remember(d) { mutableStateOf(false) }
-    var menyelesaikan by remember(d) { mutableStateOf(false) }
+    var jawabanBenar by remember(d, sesiBaru) { mutableStateOf(sesiTersimpan?.jawabanBenar ?: false) }
+    var menyimpan by remember(d, sesiBaru) { mutableStateOf(false) }
+    var menungguAksi by remember(d, sesiBaru) { mutableStateOf(false) }
+    var menyelesaikan by remember(d, sesiBaru) { mutableStateOf(false) }
+    var kailHabis by remember(d, sesiBaru) { mutableStateOf(false) }
+    var tampilKailHabis by remember(d, sesiBaru) { mutableStateOf(false) }
 
     /** Menyimpan stage terakhir + seluruh isi sesi agar bisa dilanjutkan nanti. */
     fun simpanSesi() {
@@ -163,6 +196,7 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
             xp = xp,
             terpilih = terpilih ?: -1,
             jawabanBenar = jawabanBenar,
+            pilihanIds = pilihanIds,
         )
     }
 
@@ -183,7 +217,7 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
     }
 
     // Jangan biarkan Back sistem membatalkan penyimpanan jawaban/hasil ke Room.
-    BackHandler(enabled = menyimpan || menyelesaikan) { }
+    BackHandler(enabled = menyimpan || menyelesaikan || tampilKailHabis) { }
 
     val soal = daftarSoal[indeks]
     val terkunci = terpilih != null
@@ -195,7 +229,7 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
     // ke pembahasan. Menggulir terlalu cepat membuat hasil pancingan tidak sempat terlihat.
     val gulirHalaman = rememberScrollState()
     val pengungkapAdegan = remember { BringIntoViewRequester() }
-    var adeganSelesai by remember(d) { mutableStateOf(false) }
+    var adeganSelesai by remember(d, sesiBaru) { mutableStateOf(false) }
     var tampilBadgeBoss by remember(d.stage.id) {
         mutableStateOf(d.stage.tipe == "boss")
     }
@@ -249,6 +283,23 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
         }
     }
 
+    /** Kail habis: catat percobaan gagal, hapus sesi, lalu tampilkan overlay. */
+    fun gagalkan() {
+        if (menyelesaikan) return
+        menyelesaikan = true
+        scope.launch {
+            c.game.gagalkanStage(
+                stageId = d.stage.id,
+                benar = benar,
+                total = daftarSoal.size,
+                comboMaks = comboMaks,
+            )
+            c.progress.sesiKuis = null
+            tampilKailHabis = true
+            menyelesaikan = false
+        }
+    }
+
     /**
      * Mengunci jawaban SETELAH dikonfirmasi pemain. Hanya di sini skor, combo, XP,
      * umpan, dan riwayat Room berubah — menekan opsi saja tidak menyentuh apa pun.
@@ -285,11 +336,20 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
             combo = 0
             scope.launch {
                 c.game.catatJawaban(soal.id, pilihan.id, false, 0, soal.poin)
+                val sisa = c.game.pakaiSetengahUmpan().sisaSetengah
+                if (sisa <= 0) kailHabis = true
                 menyimpan = false
                 delay(durasiLemparAdegan(jenisAdegan).toLong())
                 c.audio.play(Sfx.Salah)
                 fase = faseHasil
-                menungguAksi = false
+                if (kailHabis) {
+                    // Pembahasan tetap sempat terlihat, baru stage dinyatakan gagal.
+                    menungguAksi = false
+                    delay(1800)
+                    gagalkan()
+                } else {
+                    menungguAksi = false
+                }
             }
         }
         // Simpan jawaban terkunci + skor berjalan agar sesi bisa dilanjutkan.
@@ -312,6 +372,7 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
                 total = daftarSoal.size,
                 comboMaks = comboMaks,
                 sempurna = salah == 0,
+                umpanTerpakaiSetengah = salah,
             )
             if (hasil != null) {
                 // Sesi selesai: kunjungan berikutnya memulai kuis baru (dan diacak bila mengulang).
@@ -372,7 +433,7 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
                         fase = fase,
                         varianBoss = d.stage.tipe == "boss",
                         modifier = Modifier.fillMaxWidth(),
-                        adegan = adeganStage(d.stage.nomor, d.stage.tipe == "boss"),
+                        adegan = adeganStage(d.stage.nomor, d.stage.tipe == "boss", pagi = !warna.gelap),
                         ikan = gambarIkanKecil(ikanTarget?.gambar ?: "ikan_teri"),
                         poin = soal.poin,
                         combo = combo,
@@ -427,6 +488,7 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
                     terkunci = terkunci,
                     menyimpan = menyimpan,
                     menungguAksi = menungguAksi,
+                    kailHabis = kailHabis,
                     terakhir = indeks == daftarSoal.size - 1,
                     onLanjut = {
                         c.audio.play(Sfx.Klik)
@@ -487,7 +549,7 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
                     Text(opsi.teks, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 }
                 Text(
-                    t("Jawaban yang sudah dikunci tidak dapat diubah. Umpan hanya berkurang 1 jika stage selesai dengan minimal 3 jawaban salah."),
+                    t("Jawaban yang sudah dikunci tidak dapat diubah. Setiap jawaban salah memotong ½ kail; kail habis berarti stage gagal dan diulang dari soal pertama."),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -502,6 +564,25 @@ fun KuisScreen(nav: AppNavigator, padding: PaddingValues, stagePaksa: Int? = nul
                 })
             }
         }
+    }
+
+    if (tampilKailHabis) {
+        KailHabisOverlay(
+            namaStage = d.stage.nama,
+            benar = benar,
+            total = daftarSoal.size,
+            onCobaLagi = {
+                c.progress.sesiKuis = null
+                tampilKailHabis = false
+                kailHabis = false
+                menyelesaikan = false
+                sesiBaru++
+            },
+            onKembali = {
+                c.progress.sesiKuis = null
+                nav.resetTo(Screen.Peta)
+            },
+        )
     }
 }
 
@@ -688,14 +769,16 @@ private fun AksiKuis(
     terkunci: Boolean,
     menyimpan: Boolean,
     menungguAksi: Boolean,
+    kailHabis: Boolean,
     terakhir: Boolean,
     onLanjut: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
         if (terkunci) {
-            val sibuk = menyimpan || menungguAksi
+            val sibuk = menyimpan || menungguAksi || kailHabis
             TombolUtama(
                 teks = when {
+                    kailHabis -> t("Kail habis…")
                     sibuk -> t("Menyimpan jawaban...")
                     terakhir -> t("Lihat Hasil")
                     else -> t("Soal Berikutnya")

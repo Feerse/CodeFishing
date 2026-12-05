@@ -31,7 +31,6 @@ import com.example.codefishing.pemula.PilihanKuis
 import com.example.codefishing.pemula.ProgresPeta
 import com.example.codefishing.pemula.SoalKuis
 import com.example.codefishing.pemula.TangkapanSampingan
-import com.example.codefishing.pemula.acakPilihan
 import com.example.codefishing.pemula.urutanSoal
 import com.example.codefishing.pemula.xpJawabanBenar
 import com.example.codefishing.expert.Scoring
@@ -42,7 +41,18 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlin.random.Random
 
-data class UmpanUi(val sisa: Int, val maks: Int, val intervalMenit: Int, val sisaMs: Long)
+data class UmpanUi(
+    /** Sisa umpan dalam satuan setengah kail (0..maks*2). */
+    val sisaSetengah: Int,
+    /** Jumlah kail penuh yang ditampilkan. */
+    val maks: Int,
+    /** Interval pemulihan satu kail penuh, dalam menit. */
+    val intervalMenit: Int,
+    /** Sisa waktu sampai setengah kail berikutnya pulih. */
+    val sisaMs: Long,
+    /** Sisa waktu sampai seluruh kail penuh. */
+    val sisaMsPenuh: Long,
+)
 
 data class QuizData(
     val stage: StageEntity,
@@ -76,7 +86,8 @@ data class HasilStageData(
     val stageBerikutBoss: Boolean,
     /** Data stage tujuan; dipakai animasi berlayar untuk nama dan nomor stage. */
     val stageBerikutData: StageEntity? = null,
-    val umpanBerkurang: Boolean,
+    /** Total setengah kail yang terpotong selama kuis (0 bila tidak ada jawaban salah). */
+    val umpanTerpakaiSetengah: Int = 0,
     /** Ikan tanpa stage yang ikut tertangkap pada stage ini (0 atau 1 ekor). */
     val sampingan: List<TangkapanData> = emptyList(),
 )
@@ -216,53 +227,70 @@ class GameRepository(
     suspend fun muatUmpan(now: Long = System.currentTimeMillis()): UmpanUi {
         var u = baitDao.get()
         if (u == null) {
-            u = UmpanEntity(pemain_id = 1, sisa = 5, maks = 5, interval_menit = 15)
+            u = UmpanEntity(pemain_id = 1, sisa = 10, maks = 5, interval_menit = 15)
             baitDao.simpan(u)
         }
-        val regenMs = u.interval_menit * 60_000L
+        val maxSetengah = u.maks * 2
+        val regenSetengahMs = u.interval_menit * 30_000L
         val state = BaitRules.pulihkan(
             BaitState(u.sisa, u.regen_at),
             now,
-            u.maks,
-            regenMs,
+            maxSetengah,
+            regenSetengahMs,
         )
         if (state.jumlah != u.sisa || state.sejakMs != u.regen_at) {
             baitDao.set(state.jumlah, state.sejakMs)
         }
-        return UmpanUi(
-            sisa = state.jumlah,
-            maks = u.maks,
-            intervalMenit = u.interval_menit,
-            sisaMs = BaitRules.sisaMs(BaitState(state.jumlah, state.sejakMs), now, u.maks, regenMs),
-        )
+        return umpanUi(u, state, now)
     }
 
-    suspend fun pakaiUmpan(now: Long = System.currentTimeMillis()): UmpanUi {
+    /** Potong setengah kail setelah jawaban salah dikunci. */
+    suspend fun pakaiSetengahUmpan(now: Long = System.currentTimeMillis()): UmpanUi {
         val ui = muatUmpan(now)
         val u = baitDao.get() ?: return ui
-        val regenMs = u.interval_menit * 60_000L
-        val state = BaitRules.pakai(BaitState(u.sisa, u.regen_at), now, u.maks, regenMs)
-        baitDao.set(state.jumlah, state.sejakMs)
-        return UmpanUi(
-            sisa = state.jumlah,
-            maks = u.maks,
-            intervalMenit = u.interval_menit,
-            sisaMs = BaitRules.sisaMs(state, now, u.maks, regenMs),
+        val maxSetengah = u.maks * 2
+        val regenSetengahMs = u.interval_menit * 30_000L
+        val state = BaitRules.pakaiSetengah(
+            BaitState(u.sisa, u.regen_at),
+            now,
+            maxSetengah,
+            regenSetengahMs,
         )
+        baitDao.set(state.jumlah, state.sejakMs)
+        return umpanUi(u, state, now)
     }
 
     suspend fun tukarUmpanEmas(now: Long = System.currentTimeMillis()): Boolean {
         val p = player()
         if (p.umpan_emas <= 0) return false
         val ui = muatUmpan(now)
-        if (ui.sisa >= ui.maks) return false
+        val maxSetengah = ui.maks * 2
+        if (ui.sisaSetengah >= maxSetengah) return false
         playerDao.pakaiUmpanEmas(1)
         val u = baitDao.get() ?: return false
-        val regenMs = u.interval_menit * 60_000L
-        val state = BaitRules.pulihkan(BaitState(u.sisa, u.regen_at), now, u.maks, regenMs)
-        val baru = BaitState(minOf(u.maks, state.jumlah + 1), state.sejakMs ?: now)
-        baitDao.set(baru.jumlah, baru.sejakMs)
+        val regenSetengahMs = u.interval_menit * 30_000L
+        val state = BaitRules.pulihkan(
+            BaitState(u.sisa, u.regen_at),
+            now,
+            maxSetengah,
+            regenSetengahMs,
+        )
+        val jumlahBaru = minOf(maxSetengah, state.jumlah + 2)
+        val sejakBaru = if (jumlahBaru >= maxSetengah) null else state.sejakMs ?: now
+        baitDao.set(jumlahBaru, sejakBaru)
         return true
+    }
+
+    private fun umpanUi(u: UmpanEntity, state: BaitState, now: Long): UmpanUi {
+        val maxSetengah = u.maks * 2
+        val regenSetengahMs = u.interval_menit * 30_000L
+        return UmpanUi(
+            sisaSetengah = state.jumlah,
+            maks = u.maks,
+            intervalMenit = u.interval_menit,
+            sisaMs = BaitRules.sisaMs(state, now, maxSetengah, regenSetengahMs),
+            sisaMsPenuh = BaitRules.sisaMsPenuh(state, now, maxSetengah, regenSetengahMs),
+        )
     }
 
     // ---------- Kuis ----------
@@ -275,8 +303,6 @@ class GameRepository(
         val stage = stageDao.berdasarkanId(stageId) ?: return null
         val rows = contentDao.soalStage(stageId)
         if (rows.isEmpty()) return null
-        val progres = stageDao.progres(stageId)
-        val ulangi = (progres?.percobaan ?: 0) > 0
         val boss = stage.tipe == "boss"
         val soal = urutanSoal(
             rows.map { s ->
@@ -286,16 +312,12 @@ class GameRepository(
                     kode = s.kode_template ?: "",
                     pembahasan = s.pembahasan,
                     poin = s.poin,
-                    pilihan = acakPilihan(
-                        contentDao.pilihan(s.id).map { p ->
-                            PilihanKuis(p.id, p.teks, p.benar == 1, p.penjelasan)
-                        },
-                        s.id,
-                    ),
+                    // Urutan opsi diacak per sesi di layar kuis lalu disimpan di SesiKuis.
+                    pilihan = contentDao.pilihan(s.id).map { p ->
+                        PilihanKuis(p.id, p.teks, p.benar == 1, p.penjelasan)
+                    },
                 )
             },
-            ulangi,
-            boss,
         )
         val lulus = if (boss) 80 else stage.skor_lulus
         return QuizData(stage, soal, lulus)
@@ -327,11 +349,11 @@ class GameRepository(
         total: Int,
         comboMaks: Int,
         sempurna: Boolean,
+        umpanTerpakaiSetengah: Int = 0,
         now: Long = System.currentTimeMillis(),
     ): HasilStageData? {
         val stage = stageDao.berdasarkanId(stageId) ?: return null
         val skor = if (total == 0) 0 else (benar * 100) / total
-        val salah = (total - benar).coerceAtLeast(0)
         val lulus = skor >= (if (stage.tipe == "boss") 80 else stage.skor_lulus)
         val lama = stageDao.progres(stageId)
         val rekorBaru = lulus && (lama == null || skor > lama.skor_terbaik)
@@ -413,9 +435,6 @@ class GameRepository(
         val stageBerikut = nomorBerikut?.let { stageDao.berdasarkanNomor(it) }
         val stageLanjut = stageBerikut?.id
         simpanPosisi(stageLanjut ?: stageId, MODE_BELAJAR)
-        // Penalti umpan baru berlaku sekali saat stage selesai, bukan per jawaban salah.
-        val umpanBerkurang = salah >= 3
-        if (umpanBerkurang) pakaiUmpan(now)
         val data = HasilStageData(
             stage = stage,
             benar = benar,
@@ -431,11 +450,36 @@ class GameRepository(
             stageBerikut = stageBerikut?.nomor,
             stageBerikutBoss = stageBerikut?.tipe == "boss",
             stageBerikutData = stageBerikut,
-            umpanBerkurang = umpanBerkurang,
+            umpanTerpakaiSetengah = umpanTerpakaiSetengah,
             sampingan = sampingan,
         )
         hasilStageTerakhir = data
         return data
+    }
+
+    /**
+     * Catat percobaan yang gagal karena kail habis. Tidak memberi XP, ikan, atau bonus, dan
+     * tidak membuka stage berikutnya. Status "selesai" yang sudah dimiliki tetap dipertahankan.
+     */
+    suspend fun gagalkanStage(
+        stageId: Int,
+        benar: Int,
+        total: Int,
+        comboMaks: Int,
+        now: Long = System.currentTimeMillis(),
+    ) {
+        stageDao.berdasarkanId(stageId) ?: return
+        val skor = if (total == 0) 0 else (benar * 100) / total
+        val lama = stageDao.progres(stageId)
+        stageDao.simpanProgres(
+            (lama ?: ProgresStageEntity(stage_id = stageId)).copy(
+                status = if (lama?.status == "selesai") "selesai" else "aktif",
+                skor_terbaik = maxOf(lama?.skor_terbaik ?: 0, skor),
+                combo_tertinggi = maxOf(lama?.combo_tertinggi ?: 0, comboMaks),
+                percobaan = (lama?.percobaan ?: 0) + 1,
+            ),
+        )
+        simpanPosisi(stageId, MODE_BELAJAR)
     }
 
     // ---------- Koleksi dan akuarium ----------

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.data.HasilStageData
+import com.example.codefishing.core.data.formatKailSetengah
 import com.example.codefishing.core.db.StageEntity
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
@@ -166,9 +167,13 @@ fun HasilStageScreen(
                     LabelNilai("XP", "+${hasil.xpDidapat}")
                 }
 
-                if (hasil.umpanBerkurang) {
+                if (hasil.umpanTerpakaiSetengah > 0) {
                     Text(
-                        t("Umpan −1 · stage selesai dengan 3+ jawaban salah"),
+                        t(
+                            "Umpan −{} · {} jawaban salah",
+                            formatKailSetengah(hasil.umpanTerpakaiSetengah),
+                            (hasil.total - hasil.benar).coerceAtLeast(0),
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         color = warna.bahayaTeks,
                         textAlign = TextAlign.Center,

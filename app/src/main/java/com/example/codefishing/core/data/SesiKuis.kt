@@ -16,6 +16,11 @@ data class SesiKuis(
     /** Indeks opsi yang sudah dikunci, -1 bila soal belum dijawab. */
     val terpilih: Int,
     val jawabanBenar: Boolean,
+    /**
+     * Urutan id opsi per soal, sejajar dengan [soalIds]. Disimpan supaya posisi jawaban yang
+     * diacak per sesi tetap sama saat pemain melanjutkan kuis.
+     */
+    val pilihanIds: List<List<Int>> = emptyList(),
 )
 
 /** Serialisasi sesi kuis ke SharedPreferences tanpa menambah tabel/versi Room. */
@@ -30,12 +35,24 @@ fun SesiKuis.keJson(): String = JSONObject().apply {
     put("xp", xp)
     put("terpilih", terpilih)
     put("jawaban_benar", jawabanBenar)
+    put("pilihan_ids", JSONArray().apply {
+        pilihanIds.forEach { urutan -> put(JSONArray(urutan)) }
+    })
 }.toString()
 
 /** Membaca sesi kuis; null bila belum ada atau data tersimpan rusak. */
 fun sesiKuisDariJson(teks: String): SesiKuis? = runCatching {
     val json = JSONObject(teks)
     val ids = json.getJSONArray("soal_ids")
+    val pilihanJson = json.optJSONArray("pilihan_ids")
+    val pilihanIds = if (pilihanJson == null) {
+        emptyList()
+    } else {
+        List(pilihanJson.length()) { i ->
+            val urutan = pilihanJson.optJSONArray(i) ?: JSONArray()
+            List(urutan.length()) { j -> urutan.getInt(j) }
+        }
+    }
     SesiKuis(
         stageId = json.getInt("stage_id"),
         soalIds = List(ids.length()) { i -> ids.getInt(i) },
@@ -47,5 +64,6 @@ fun sesiKuisDariJson(teks: String): SesiKuis? = runCatching {
         xp = json.getInt("xp"),
         terpilih = json.getInt("terpilih"),
         jawabanBenar = json.getBoolean("jawaban_benar"),
+        pilihanIds = pilihanIds,
     )
 }.getOrNull()

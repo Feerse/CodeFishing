@@ -125,30 +125,31 @@ PETA_EDITOR = {
 
 # ------------------------------------------------------------------- peta
 PETA_MAP = {
-    # Air: biru siang yang jenuh. Dulu hampir putih sehingga gunung es, pulau, dan siluet ikan
-    # menyatu dengan latar (pudar). Sekarang kontrasnya setara versi gelap.
-    "#123F55": "#C2E5F2",
-    "#0D3448": "#AAD6E9",
-    "#0B2F42": "#93C9DE",
-    "#0A2433": "#7EBAD4",
-    "#07171F": "#6AA9C7",
-    "#030E14": "#1B4B60",   # siluet ikan / bayangan gelap
-    "#000000": "#2F7EA0",   # vignette: tepi sedikit lebih dalam, bukan kabut putih
-    "#081B26": "#F6FBFD",
-    "#7FC9E0": "#2A86A5",   # garis ombak + cahaya lembut
-    "#8FD4E8": "#2B86A3",
-    "#BFE6F2": "#FFFFFF",   # pita cahaya lebar
+    # Peta tema terang = memancing pagi. Air tetap turquoise agar pulau, gunung es,
+    # dan siluet ikan punya kontras, lalu lapisan cahaya sunrise hangat ditambahkan
+    # di buat_peta() supaya bagian atas peta terasa pagi tanpa memudarkan detail.
+    "#123F55": "#C8E8DF",
+    "#0D3448": "#AEDCD3",
+    "#0B2F42": "#92CFC9",
+    "#0A2433": "#75BFC2",
+    "#07171F": "#57A7B4",
+    "#030E14": "#1C5464",   # siluet ikan / bayangan gelap
+    "#000000": "#3A7C86",   # vignette: tepi sedikit lebih dalam, bukan kabut putih
+    "#081B26": "#FFF6E6",
+    "#7FC9E0": "#2E7C88",   # garis ombak + cahaya lembut
+    "#8FD4E8": "#2F7F8B",
+    "#BFE6F2": "#FFF1DC",   # pita cahaya lebar
     "#8FB2B8": "#3E7482",
     "#8DB7CA": "#3F7A92",
-    "#DCEEF5": "#FFFFFF",   # sisi terang gunung es
-    "#B5D4E2": "#9CC6D8",
-    "#6E9BAF": "#4F8AA2",   # sisi gelap gunung es
-    "#E8F4F6": "#FFFFFF",
-    "#245A70": "#1E5568",
+    "#DCEEF5": "#FFF9EE",   # sisi terang gunung es
+    "#B5D4E2": "#CFE0DB",
+    "#6E9BAF": "#598A94",   # sisi gelap gunung es
+    "#E8F4F6": "#FFFAF2",
+    "#245A70": "#235862",
     "#F26A2E": "#D9531E",
-    "#FFD166": "#D99A00",
-    "#EAF7FB": "#FFFFFF",
-    "#A9CDDB": "#8EC0D3",
+    "#FFD166": "#E0A21A",
+    "#EAF7FB": "#FFFAF2",
+    "#A9CDDB": "#B7D4CD",
     # Perairan Segitiga Bermuda di ujung selatan peta Antartika: air hijau zamrud,
     # segitiga bercahaya, dan siluet alien. Dipetakan agar tetap hijau (bukan biru)
     # saat tema terang, dengan kontras siluet yang cukup di atas air terang.
@@ -166,6 +167,35 @@ PETA_MAP = {
     "#B4FFD8": "#0A6B43",
     "#176B42": "#62E0A0",
 }
+
+# Cahaya sunrise untuk peta tema terang. Disisipkan setelah gradasi air pertama
+# supaya pulau, kapal, dan gunung es tetap tajam di atasnya.
+PETA_SUNRISE_DEFS = """  <linearGradient id="pagiAtas" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FF9F5C" stop-opacity=".45"/>
+    <stop offset=".4" stop-color="#FFB878" stop-opacity=".18"/>
+    <stop offset="1" stop-color="#FFD9A8" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="pagiSinar">
+    <stop offset="0" stop-color="#FFF3C9" stop-opacity=".9"/>
+    <stop offset=".35" stop-color="#FFDFA2" stop-opacity=".5"/>
+    <stop offset="1" stop-color="#FFD39A" stop-opacity="0"/>
+  </radialGradient>
+"""
+PETA_SUNRISE = """<rect width="1000" height="1200" fill="url(#pagiAtas)"/>
+<circle cx="170" cy="190" r="170" fill="url(#pagiSinar)"/>
+<circle cx="170" cy="190" r="44" fill="#FFF6D2" opacity=".92"/>
+"""
+
+# Vignette malam menutup tepi peta dengan biru tua; di tema pagi itu membuat
+# sudut atas (langit sunrise) jadi kelabu. Ganti dengan tepi hangat yang ringan.
+PETA_TEPI_DEF = """  <radialGradient id="pagiTepi">
+    <stop offset=".62" stop-color="#E0965C" stop-opacity="0"/>
+    <stop offset="1" stop-color="#E0965C" stop-opacity=".22"/>
+  </radialGradient>
+"""
+PETA_TEPI_LAMA = '<rect width="1000" height="2800" fill="url(#vignette)"/>'
+PETA_TEPI_LAMA_ES = '<rect width="1000" height="2800" fill="url(#vignetteEs)"/>'
+PETA_TEPI_BARU = '<rect width="1000" height="2800" fill="url(#pagiTepi)"/>'
 
 THRESHOLD = 46
 
@@ -255,6 +285,15 @@ def buat_peta() -> None:
             lambda m: PETA_MAP.get(m.group(0).upper(), m.group(0)),
             svg,
         )
+        hasil = hasil.replace("</defs>", PETA_SUNRISE_DEFS + PETA_TEPI_DEF + "</defs>", 1)
+        hasil = re.sub(
+            r'<rect width="1000" height="2800" fill="url\(#laut[^"]*\)"/>',
+            lambda m: m.group(0) + PETA_SUNRISE,
+            hasil,
+            count=1,
+        )
+        hasil = hasil.replace(PETA_TEPI_LAMA, PETA_TEPI_BARU, 1)
+        hasil = hasil.replace(PETA_TEPI_LAMA_ES, PETA_TEPI_BARU, 1)
         open(tujuan, "w", encoding="utf-8").write(hasil)
         print(f"peta  {os.path.relpath(tujuan, ROOT)}")
 

@@ -341,7 +341,16 @@ fun App() {
                 if (saatIni.screen in layarSesi && item.target != Screen.Peta) nav.go(item.target)
                 else nav.resetTo(item.target)
             },
-            kanan = { if (saatIni.screen in layarUmpan) IndikatorUmpan(umpan?.sisa ?: 0) },
+            kanan = {
+                if (saatIni.screen in layarUmpan) {
+                    IndikatorUmpan(
+                        sisaSetengah = umpan?.sisa ?: 0,
+                        maks = umpan?.maks ?: 5,
+                        intervalMenit = umpan?.interval_menit ?: 15,
+                        onMuat = { c.game.muatUmpan() },
+                    )
+                }
+            },
             bottomBar = {
                 if (saatIni.screen in layarBottom && !petaBerlayar) {
                     NavigasiBawah(

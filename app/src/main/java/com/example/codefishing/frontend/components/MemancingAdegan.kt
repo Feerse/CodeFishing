@@ -44,21 +44,65 @@ fun adeganBersalju(nomor: Int): Boolean = ProgresPeta.diAntartika(nomor)
  * Ilustrasi latar stage. Peta Antartika memakai varian `*_antartika` dari adegan yang sama:
  * aktor, alat, dan titik jangkar identik, hanya ditambah bongkahan es, gunung es di cakrawala,
  * salju di dermaga/atap kapal, dan aurora.
+ *
+ * Tema terang memakai suasana memancing pagi (`*_pagi`), tema gelap tetap malam. Kedua varian
+ * berasal dari ilustrasi yang sama sehingga titik jangkar di [titikAdegan] tetap berlaku.
+ *
+ * @param pagi true untuk tema terang (ilustrasi sunrise), false untuk tema gelap (malam).
  */
 @DrawableRes
-fun adeganStage(nomor: Int, boss: Boolean): Int {
+fun adeganStage(nomor: Int, boss: Boolean, pagi: Boolean = false): Int {
     val dingin = adeganBersalju(nomor)
     return when (jenisAdeganStage(nomor, boss)) {
-        JenisAdegan.Kapal -> if (dingin) Art.adegan_kapal_antartika else Art.adegan_kapal
-        JenisAdegan.Dermaga -> if (dingin) Art.adegan_dermaga_antartika else Art.adegan_dermaga
-        JenisAdegan.PerahuCadik -> if (dingin) Art.adegan_perahu_cadik_antartika else Art.adegan_perahu_cadik
-        JenisAdegan.Selam -> if (dingin) Art.adegan_penyelam_antartika else Art.adegan_penyelam
+        JenisAdegan.Kapal -> pilihAdegan(
+            pagi, dingin,
+            Art.adegan_kapal, Art.adegan_kapal_antartika,
+            Art.adegan_kapal_pagi, Art.adegan_kapal_antartika_pagi,
+        )
+        JenisAdegan.Dermaga -> pilihAdegan(
+            pagi, dingin,
+            Art.adegan_dermaga, Art.adegan_dermaga_antartika,
+            Art.adegan_dermaga_pagi, Art.adegan_dermaga_antartika_pagi,
+        )
+        JenisAdegan.PerahuCadik -> pilihAdegan(
+            pagi, dingin,
+            Art.adegan_perahu_cadik, Art.adegan_perahu_cadik_antartika,
+            Art.adegan_perahu_cadik_pagi, Art.adegan_perahu_cadik_antartika_pagi,
+        )
+        JenisAdegan.Selam -> pilihAdegan(
+            pagi, dingin,
+            Art.adegan_penyelam, Art.adegan_penyelam_antartika,
+            Art.adegan_penyelam_pagi, Art.adegan_penyelam_antartika_pagi,
+        )
         // Lubang es hanya ada di Antartika.
-        JenisAdegan.LubangEs -> Art.adegan_lubang_es_antartika
-        JenisAdegan.Bubu -> if (dingin) Art.adegan_bubu_antartika else Art.adegan_bubu
-        JenisAdegan.Badai ->
-            if (dingin) Art.adegan_kapal_pukat_badai_antartika else Art.adegan_kapal_pukat_badai
+        JenisAdegan.LubangEs ->
+            if (pagi) Art.adegan_lubang_es_antartika_pagi else Art.adegan_lubang_es_antartika
+        JenisAdegan.Bubu -> pilihAdegan(
+            pagi, dingin,
+            Art.adegan_bubu, Art.adegan_bubu_antartika,
+            Art.adegan_bubu_pagi, Art.adegan_bubu_antartika_pagi,
+        )
+        JenisAdegan.Badai -> pilihAdegan(
+            pagi, dingin,
+            Art.adegan_kapal_pukat_badai, Art.adegan_kapal_pukat_badai_antartika,
+            Art.adegan_kapal_pukat_badai_pagi, Art.adegan_kapal_pukat_badai_antartika_pagi,
+        )
     }
+}
+
+/** Pilih varian malam/pagi, lalu varian Pasifik/Antartika. */
+private fun pilihAdegan(
+    pagi: Boolean,
+    dingin: Boolean,
+    malam: Int,
+    malamDingin: Int,
+    siang: Int,
+    siangDingin: Int,
+): Int = when {
+    pagi && dingin -> siangDingin
+    pagi -> siang
+    dingin -> malamDingin
+    else -> malam
 }
 
 /**

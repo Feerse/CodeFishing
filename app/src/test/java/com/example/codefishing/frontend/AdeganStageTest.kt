@@ -65,6 +65,29 @@ class AdeganStageTest {
     }
 
     @Test
+    fun temaTerangMemakaiVarianPagi() {
+        // Setiap stage punya ilustrasi pagi yang berbeda dari versi malamnya.
+        for (n in 1..20) {
+            val boss = n == 10 || n == 20
+            assertNotEquals(
+                "stage $n",
+                adeganStage(n, boss),
+                adeganStage(n, boss, pagi = true),
+            )
+        }
+        // Varian pagi tetap membedakan Pasifik dan Antartika.
+        assertNotEquals(
+            adeganStage(1, false, pagi = true),
+            adeganStage(11, false, pagi = true),
+        )
+        // Lubang es (khas Antartika) juga punya versi pagi.
+        assertNotEquals(
+            adeganStage(12, false),
+            adeganStage(12, false, pagi = true),
+        )
+    }
+
+    @Test
     fun adeganPenyelamTidakMemakaiAsetKapal() {
         assertNotEquals(adeganStage(1, false), adeganStage(4, false))
         assertNotEquals(adeganStage(1, false), adeganStage(9, false))

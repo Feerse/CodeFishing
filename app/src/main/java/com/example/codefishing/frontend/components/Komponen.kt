@@ -7,41 +7,58 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import com.example.codefishing.core.art.Art
+import com.example.codefishing.core.data.UmpanUi
+import com.example.codefishing.core.data.formatDurasi
+import com.example.codefishing.core.data.formatHitungMundur
+import com.example.codefishing.core.data.formatKailSetengah
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.ui.theme.LocalWarna
 import com.example.codefishing.ui.theme.skalaTekan
@@ -127,27 +144,148 @@ fun GambarKontras(
     }
 }
 
-/** Indikator umpan di toolbar layar Mode Belajar: lima cacing, terisi sebanyak sisa umpan. */
+/**
+ * Indikator umpan di toolbar layar Mode Belajar.
+ *
+ * [sisaSetengah] memakai satuan setengah kail. Setiap ikon menampung dua setengah kail, jadi
+ * kail penuh tampil utuh, sisa setengah tampil dengan separuh visual menghitam, dan kail habis
+ * tampil kosong. Mengetuk indikator membuka ringkasan waktu pemulihan.
+ */
 @Composable
-fun IndikatorUmpan(jumlah: Int, maks: Int = 5) {
+fun IndikatorUmpan(
+    sisaSetengah: Int,
+    maks: Int = 5,
+    intervalMenit: Int = 15,
+    onMuat: (suspend () -> UmpanUi)? = null,
+) {
     val gelap = LocalWarna.current.gelap
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        repeat(maks) { i ->
-            Gambar(
-                if (i < jumlah) {
-                    if (gelap) Art.umpan_penuh else Art.umpan_penuh_terang
-                } else {
-                    if (gelap) Art.umpan_kosong else Art.umpan_kosong_terang
+    var terbuka by remember { mutableStateOf(false) }
+    var ui by remember { mutableStateOf<UmpanUi?>(null) }
+    LaunchedEffect(terbuka, onMuat) {
+        if (terbuka && onMuat != null) {
+            while (true) {
+                ui = onMuat()
+                delay(1000)
+            }
+        }
+    }
+    val sisa = if (terbuka) ui?.sisaSetengah ?: sisaSetengah else sisaSetengah
+    val maksTampil = if (terbuka) ui?.maks ?: maks else maks
+    val interval = if (terbuka) ui?.intervalMenit ?: intervalMenit else intervalMenit
+    val deskripsiKail = t("Kail {} dari {}", formatKailSetengah(sisa), maksTampil)
+    Box {
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .clickable { terbuka = true }
+                .padding(horizontal = 6.dp, vertical = 6.dp)
+                .semantics {
+                    contentDescription = deskripsiKail
                 },
-                t(if (i < jumlah) "Umpan terisi" else "Umpan kosong"),
-                Modifier.size(18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            repeat(maksTampil) { i ->
+                val isi = sisa - i * 2
+                when {
+                    isi >= 2 -> Gambar(
+                        if (gelap) Art.umpan_penuh else Art.umpan_penuh_terang,
+                        t("Umpan terisi"),
+                        Modifier.size(18.dp),
+                    )
+                    isi == 1 -> IkonUmpanSetengah(gelap)
+                    else -> Gambar(
+                        if (gelap) Art.umpan_kosong else Art.umpan_kosong_terang,
+                        t("Umpan kosong"),
+                        Modifier.size(18.dp),
+                    )
+                }
+            }
+            Text(
+                "${formatKailSetengah(sisa)}/$maksTampil",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(start = 4.dp),
             )
         }
+        DropdownMenu(expanded = terbuka, onDismissRequest = { terbuka = false }) {
+            Column(
+                Modifier
+                    .widthIn(min = 230.dp)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    t("Kail {} dari {}", formatKailSetengah(sisa), maksTampil),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                if (sisa >= maksTampil * 2) {
+                    Text(
+                        t("Kail penuh"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    BarisUmpan(
+                        t("½ kail berikutnya"),
+                        ui?.let { formatHitungMundur(it.sisaMs) } ?: "—",
+                    )
+                    BarisUmpan(t("1 kail penuh"), formatDurasi(interval * 60_000L))
+                    BarisUmpan(
+                        t("Semua penuh"),
+                        ui?.let { formatDurasi(it.sisaMsPenuh) } ?: "—",
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IkonUmpanSetengah(gelap: Boolean) {
+    Box(Modifier.size(18.dp)) {
+        Gambar(
+            if (gelap) Art.umpan_kosong else Art.umpan_kosong_terang,
+            null,
+            Modifier.size(18.dp),
+        )
+        Gambar(
+            if (gelap) Art.umpan_penuh else Art.umpan_penuh_terang,
+            null,
+            Modifier
+                .size(18.dp)
+                .drawWithContent {
+                    clipRect(right = size.width * 0.5f) {
+                        this@drawWithContent.drawContent()
+                    }
+                },
+        )
+        Box(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .fillMaxHeight()
+                .fillMaxWidth(0.5f)
+                .background(Color.Black.copy(alpha = 0.38f)),
+        )
+    }
+}
+
+@Composable
+private fun BarisUmpan(label: String, nilai: String) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
-            "$jumlah/$maks",
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            nilai,
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = 4.dp),
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }

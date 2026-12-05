@@ -7,7 +7,7 @@
   "kode_template": "___(\"Hello\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: print. Hasilnya: Hello.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -48,7 +48,7 @@
   "kode_template": "print(___)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: \"Halo\". Hasilnya: Halo.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -89,7 +89,7 @@
   "kode_template": "print(___)",
   "jawaban_benar": null,
   "pembahasan": "Teks harus diapit tanda kutip dan dicetak dengan print().",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -130,7 +130,7 @@
   "kode_template": "print(\"Laut\")\n___(\"Tenang\")",
   "jawaban_benar": null,
   "pembahasan": "print() dapat dipanggil berulang untuk mencetak baris baru.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -171,7 +171,7 @@
   "kode_template": "print(\"Selamat Datang\")",
   "jawaban_benar": null,
   "pembahasan": "Tanda kutip hanya penanda teks; yang dicetak isi teksnya saja.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -212,7 +212,7 @@
   "kode_template": "ikan ___ 5",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: =. Hasilnya: 5.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -253,7 +253,7 @@
   "kode_template": "ikan = 3\nikan = 7\nprint(___)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: ikan. Hasilnya: 7.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -294,7 +294,7 @@
   "kode_template": "umpan ___ 10",
   "jawaban_benar": null,
   "pembahasan": "Tanda = memasukkan nilai ke variabel; == membandingkan.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -335,7 +335,7 @@
   "kode_template": "nama = \"teri\"\nnama = \"gurame\"\nprint(___)",
   "jawaban_benar": null,
   "pembahasan": "print(nama) membaca nilai terbaru yang disimpan di variabel.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -376,7 +376,7 @@
   "kode_template": "umpan = 10\numpan = umpan - 3\nprint(umpan)",
   "jawaban_benar": null,
   "pembahasan": "Baris kedua menyimpan hasil 10 - 3 = 7 ke variabel yang sama.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -417,7 +417,7 @@
   "kode_template": "___ = 4",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: jumlah_ikan. Hasilnya: Valid.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -458,7 +458,7 @@
   "kode_template": "___ = 10",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: kedalaman_bubu. Hasilnya: Gaya Python.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -499,7 +499,7 @@
   "kode_template": "___ = 2.5",
   "jawaban_benar": null,
   "pembahasan": "Nama variabel memakai huruf kecil dan garis bawah, tidak diawali angka.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -540,7 +540,7 @@
   "kode_template": "___ = 12",
   "jawaban_benar": null,
   "pembahasan": "Garis bawah boleh di awal nama variabel.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -581,7 +581,7 @@
   "kode_template": "lama = 5\nbaru = 7\nhasil = ___\nprint(hasil)",
   "jawaban_benar": null,
   "pembahasan": "Operator + menjumlahkan nilai kedua variabel.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -622,7 +622,7 @@
   "kode_template": "print(type(___))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: \"20\". Hasilnya: <class 'str'>.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -663,7 +663,7 @@
   "kode_template": "print(type(___))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 20. Hasilnya: <class 'int'>.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -704,7 +704,7 @@
   "kode_template": "print(type(___))",
   "jawaban_benar": null,
   "pembahasan": "Nilai dalam tanda kutip bertipe str.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -745,7 +745,7 @@
   "kode_template": "print(___)",
   "jawaban_benar": null,
   "pembahasan": "int + int menghasilkan int 7.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -786,7 +786,7 @@
   "kode_template": "print(type(___))",
   "jawaban_benar": null,
   "pembahasan": "25 adalah bilangan bulat, jadi bertipe int.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -827,7 +827,7 @@
   "kode_template": "print(type(___))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 2.5. Hasilnya: <class 'float'>.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -868,7 +868,7 @@
   "kode_template": "ikan_besar = ___",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: True. Hasilnya: bool.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -909,7 +909,7 @@
   "kode_template": "print(type(___))",
   "jawaban_benar": null,
   "pembahasan": "float memakai titik desimal.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -950,7 +950,7 @@
   "kode_template": "print(type(___))",
   "jawaban_benar": null,
   "pembahasan": "Perbandingan menghasilkan True atau False bertipe bool.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -991,7 +991,7 @@
   "kode_template": "print(type(True))",
   "jawaban_benar": null,
   "pembahasan": "True dan False bertipe bool, bukan int atau str.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -1032,7 +1032,7 @@
   "kode_template": "print(5 ___ 5)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: ==. Hasilnya: True.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -1073,7 +1073,7 @@
   "kode_template": "print(3 ___ 2)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: *. Hasilnya: 6.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -1114,7 +1114,7 @@
   "kode_template": "print(2 ___ 4)",
   "jawaban_benar": null,
   "pembahasan": "2 * 4 = 8.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -1155,7 +1155,7 @@
   "kode_template": "print(10 ___ 12)",
   "jawaban_benar": null,
   "pembahasan": "== memeriksa kesamaan dan menghasilkan False.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -1196,7 +1196,7 @@
   "kode_template": "print(20 ___ 4)",
   "jawaban_benar": null,
   "pembahasan": "Operator / menghasilkan pembagian, yaitu 20 / 4 = 5.0.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -1237,7 +1237,7 @@
   "kode_template": "n = 4\n___ n > 5:\n    print(\"A\")\nelse:\n    print(\"B\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: if. Hasilnya: B.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -1278,7 +1278,7 @@
   "kode_template": "if n > 5:\n    print(\"A\")\n___:\n    print(\"B\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: else. Hasilnya: B.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -1319,7 +1319,7 @@
   "kode_template": "berat = 2.5\nif berat ___ 2:\n    print(\"Lulus\")",
   "jawaban_benar": null,
   "pembahasan": "Minimal berarti lebih besar atau sama dengan (>=).",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -1360,7 +1360,7 @@
   "kode_template": "if n > 5:\n    print(\"A\")\n___:\n    print(\"B\")",
   "jawaban_benar": null,
   "pembahasan": "else menangani kondisi yang tidak masuk if.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -1401,7 +1401,7 @@
   "kode_template": "nilai = 75\nif nilai >= 80:\n    print(\"A\")\nelif nilai >= 70:\n    print(___)",
   "jawaban_benar": null,
   "pembahasan": "75 tidak memenuhi if, tetapi memenuhi elif >= 70.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -1442,7 +1442,7 @@
   "kode_template": "n = 0\n___ n < 3:\n    n = n + 1",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: while. Hasilnya: 3x.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -1483,7 +1483,7 @@
   "kode_template": "n = 0\nwhile n < 3:\n    n = ___",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: n + 1. Hasilnya: 3x.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -1524,7 +1524,7 @@
   "kode_template": "n = 0\nwhile n < 3:\n    print(n)",
   "jawaban_benar": null,
   "pembahasan": "n tidak pernah berubah, jadi kondisi n < 3 selalu benar dan loop tidak berhenti.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -1565,7 +1565,7 @@
   "kode_template": "n = 0\nwhile n < 5:\n    n = n + 1\nprint(___)",
   "jawaban_benar": null,
   "pembahasan": "Loop menambah n sampai 5, lalu print(n) menampilkan 5.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -1606,7 +1606,7 @@
   "kode_template": "n = 3\nwhile n > 0:\n    print(n)\n    n = n - 1",
   "jawaban_benar": null,
   "pembahasan": "Loop berhenti saat n > 0 salah (n = 0); angka terakhir yang tercetak adalah 1.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -1647,7 +1647,7 @@
   "kode_template": "n = 4\nprint(n ___ 2 == 0)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: %. Hasilnya: True.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -1688,7 +1688,7 @@
   "kode_template": "n = 0\ntotal = 0\nwhile n < 5:\n    n = n + 1\n    if n % 2 == 0:\n        total = ___",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: total + n. Hasilnya: 6.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -1729,7 +1729,7 @@
   "kode_template": "total = 0\nfor i in range(1, 4):\n    total = total + i\nprint(total)",
   "jawaban_benar": null,
   "pembahasan": "1 + 2 + 3 = 6.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -1770,7 +1770,7 @@
   "kode_template": "n = 0\nwhile n < 3:\n    n = n + 1\nprint(n)",
   "jawaban_benar": null,
   "pembahasan": "Loop berhenti ketika n < 3 bernilai salah, yaitu n = 3.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -1811,7 +1811,7 @@
   "kode_template": "jumlah = 0\nfor i in range(1, 7):\n    if i % 2 == 0:\n        jumlah = jumlah + 1\nprint(jumlah)",
   "jawaban_benar": null,
   "pembahasan": "Bilangan genap 1-6 adalah 2, 4, dan 6, jadi jumlahnya 3.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -1852,7 +1852,7 @@
   "kode_template": "___(\"Halo\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: print. Hasilnya: Halo.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -1893,7 +1893,7 @@
   "kode_template": "x = 5\nx = ___\nprint(x)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: x + 2. Hasilnya: 7.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -1934,7 +1934,7 @@
   "kode_template": "print(type(___))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: True. Hasilnya: <class 'bool'>.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -1975,7 +1975,7 @@
   "kode_template": "n = 0\nwhile ___:\n    n = n + 1",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: n < 3. Hasilnya: 3x.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -2016,7 +2016,7 @@
   "kode_template": "n = 0\ntotal = 0\nwhile n < 4:\n    n = n + 1\n    if ___:\n        total = total + n",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: n > 2. Hasilnya: 7.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -2057,7 +2057,7 @@
   "kode_template": "x = 2\nx = x * 3\nx = x + 3\nprint(x)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 9. Hasilnya: 9.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 6,
   "pilihan": [
    {
@@ -2098,7 +2098,7 @@
   "kode_template": "a = \"Ikan\"\nb = \"Hiu\"\nprint(a ___ b)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: +. Hasilnya: IkanHiu.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 7,
   "pilihan": [
    {
@@ -2139,7 +2139,7 @@
   "kode_template": "n = 1\nwhile n < 5:\n    n = n + 1",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 4. Hasilnya: 4x.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 8,
   "pilihan": [
    {
@@ -2180,7 +2180,7 @@
   "kode_template": "n = 0\ntotal = 0\nwhile n < 5:\n    n = n + 1\n    if n % 2 == 1:\n        total = total + n\nprint(total)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 9. Hasilnya: 9.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 9,
   "pilihan": [
    {
@@ -2221,7 +2221,7 @@
   "kode_template": "suhu = 8\nprint(suhu ___ 10)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: <. Hasilnya: True.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 10,
   "pilihan": [
    {
@@ -2262,7 +2262,7 @@
   "kode_template": "for i in range(5):\n    print(i)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 5. Hasilnya: 5x.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -2303,7 +2303,7 @@
   "kode_template": "for i in range(2, 7):\n    print(i)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 6. Hasilnya: 6.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -2344,7 +2344,7 @@
   "kode_template": "for i in range(10, ___, -1):\n    print(i)",
   "jawaban_benar": null,
   "pembahasan": "range(10, 5, -1) berhenti sebelum 5, jadi hasilnya 10 9 8 7 6.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -2385,7 +2385,7 @@
   "kode_template": "total = 0\nfor i in range(4):\n    total = total + 3\nprint(total)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 12. Hasilnya: 12.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -2426,7 +2426,7 @@
   "kode_template": "for i in range(0, 10, ___):\n    print(i)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 2. Hasilnya: 0 2 4 6 8.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -2467,7 +2467,7 @@
   "kode_template": "ikan = [\"kakap\", \"tongkol\", \"kerapu\"]\nprint(ikan[___])",
   "jawaban_benar": null,
   "pembahasan": "Indeks dimulai dari 0, jadi elemen pertama ada di indeks 0 dan hasilnya kakap.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -2508,7 +2508,7 @@
   "kode_template": "daftar = [5, 10, 15, 20]\nprint(daftar[___])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: -1. Hasilnya: 20.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -2549,7 +2549,7 @@
   "kode_template": "tangkapan = [\"teri\"]\ntangkapan.___(\"bandeng\")\nprint(len(tangkapan))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: append. Hasilnya: 2.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -2590,7 +2590,7 @@
   "kode_template": "buah = [\"apel\", \"jeruk\", \"mangga\"]\nprint(len(buah))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 3. Hasilnya: 3.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -2631,7 +2631,7 @@
   "kode_template": "angka = [10, 20, 30]\nangka[1] = 99\nprint(angka[1])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 99. Hasilnya: 99.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -2672,7 +2672,7 @@
   "kode_template": "tangkapan = [\"kakap\", \"bandeng\"]\nfor ikan in ___:\n    print(ikan)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: tangkapan. Hasilnya: kakap bandeng.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -2713,7 +2713,7 @@
   "kode_template": "berat = [3, 7, 4, 9, 6]\nhitung = 0\nfor b in berat:\n    if b > 5:\n        hitung = hitung + 1\nprint(hitung)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 3. Hasilnya: 3.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -2754,7 +2754,7 @@
   "kode_template": "angka = [2, 3, 4]\nfor i in range(len(angka)):\n    angka[i] = angka[i] * 2\nprint(angka[0])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 4. Hasilnya: 4.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -2795,7 +2795,7 @@
   "kode_template": "hasil = [10, 15, 20]\ntotal = 0\nfor h in hasil:\n    total = total + h\nprint(total)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 45. Hasilnya: 45.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -2836,7 +2836,7 @@
   "kode_template": "nama = [\"Ali\", \"Budi\", \"Siti\", \"Joko\", \"Ahmad\"]\nhitung = 0\nfor n in nama:\n    if len(n) > 5:\n        hitung = hitung + 1\nprint(hitung)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 0. Hasilnya: 0.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -2877,7 +2877,7 @@
   "kode_template": "info = {\"nama\": \"Bintang\", \"kapasitas\": 50}\nprint(info[___])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: \"kapasitas\". Hasilnya: 50.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -2918,7 +2918,7 @@
   "kode_template": "ikan = {\"jenis\": \"tuna\"}\nikan[\"berat\"] = 12\nprint(ikan[\"berat\"])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 12. Hasilnya: 12.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -2959,7 +2959,7 @@
   "kode_template": "data = {\"a\": 1, \"b\": 2, \"c\": 3}\nprint(len(data))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 3. Hasilnya: 3.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -3000,7 +3000,7 @@
   "kode_template": "kapal = {\"warna\": \"biru\", \"tipe\": \"motor\"}\nprint(\"warna\" in kapal)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: True. Hasilnya: True.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -3041,7 +3041,7 @@
   "kode_template": "nelayan = {\"nama\": \"Pak Budi\", \"umur\": 40}\nnelayan[\"umur\"] = 41\nprint(nelayan[\"umur\"])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 41. Hasilnya: 41.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -3082,7 +3082,7 @@
   "kode_template": "teks = \"hello\"\nprint(teks.___())",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: upper. Hasilnya: HELLO.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -3123,7 +3123,7 @@
   "kode_template": "kalimat = \"ikan laut dalam\"\nhasil = kalimat.split()\nprint(len(hasil))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 3. Hasilnya: 3.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -3164,7 +3164,7 @@
   "kode_template": "nama = \"Budi\"\numur = 25\nprint(___\"Nama: {nama}, Umur: {umur}\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: f. Hasilnya: Nama: Budi, Umur: 25.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -3205,7 +3205,7 @@
   "kode_template": "teks = \"laut biru\"\nbaru = teks.replace(\"biru\", \"hijau\")\nprint(baru)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: laut hijau. Hasilnya: laut hijau.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -3246,7 +3246,7 @@
   "kode_template": "teks = \"  kapal  \"\nprint(teks.___())",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: strip. Hasilnya: kapal.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -3287,7 +3287,7 @@
   "kode_template": "___ sapa():\n    print(\"Halo\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: def. Hasilnya: valid.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -3328,7 +3328,7 @@
   "kode_template": "def kali_dua(x):\n    return x * 2\nprint(kali_dua(7))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 14. Hasilnya: 14.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -3369,7 +3369,7 @@
   "kode_template": "def cetak():\n    print(\"tes\")\nhasil = cetak()\nprint(hasil)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: None. Hasilnya: None.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -3410,7 +3410,7 @@
   "kode_template": "def tambah(a, b):\n    return a + b\nprint(tambah(10, 5))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 15. Hasilnya: 15.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -3451,7 +3451,7 @@
   "kode_template": "def tes():\n    x = 10\n    return x\nprint(tes())",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 10. Hasilnya: 10.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -3492,7 +3492,7 @@
   "kode_template": "def hitung(a, b=5):\n    return a + b\nprint(hitung(3))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 8. Hasilnya: 8.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -3533,7 +3533,7 @@
   "kode_template": "def kali(x, y=2):\n    return x * y\nprint(kali(4, 3))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 12. Hasilnya: 12.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -3574,7 +3574,7 @@
   "kode_template": "def info(nama, umur):\n    return f\"{nama} {umur}\"\nprint(info(umur=25, nama=\"Ali\"))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: Ali 25. Hasilnya: Ali 25.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -3615,7 +3615,7 @@
   "kode_template": "# Pilih definisi yang benar",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: def f(a, b=1):. Hasilnya: valid.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -3656,7 +3656,7 @@
   "kode_template": "def hitung(a, b=2, c=3):\n    return a + b + c\nprint(hitung(1))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 6. Hasilnya: 6.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -3697,7 +3697,7 @@
   "kode_template": "try:\n    hasil = 5 / 0\nexcept ZeroDivisionError:\n    print(\"Error\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: except. Hasilnya: Error.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -3738,7 +3738,7 @@
   "kode_template": "try:\n    data = [1, 2]\n    print(data[5])\nexcept ___:\n    print(\"Error\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: IndexError. Hasilnya: Error.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -3779,7 +3779,7 @@
   "kode_template": "try:\n    angka = int(\"abc\")\nexcept ___:\n    print(\"Gagal\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: ValueError. Hasilnya: Gagal.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -3820,7 +3820,7 @@
   "kode_template": "try:\n    x = 10\nexcept:\n    print(\"Error\")\nelse:\n    print(\"Sukses\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: Sukses. Hasilnya: Sukses.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -3861,7 +3861,7 @@
   "kode_template": "try:\n    print(\"A\")\nexcept:\n    print(\"B\")\nfinally:\n    print(\"C\")",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 2. Hasilnya: 2.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -3902,7 +3902,7 @@
   "kode_template": "def filter_genap(nums):\n    hasil = []\n    for n in nums:\n        if n % 2 == 0:\n            hasil.append(n)\n    return hasil\nprint(len(filter_genap([1,2,3,4,5,6])))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 3. Hasilnya: 3.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -3943,7 +3943,7 @@
   "kode_template": "angka = [1, 2, 3]\nkuadrat = [x**2 for x in angka]\nprint(kuadrat[0])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 1. Hasilnya: 1.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -3984,7 +3984,7 @@
   "kode_template": "def total(nums):\n    t = 0\n    for n in nums:\n        t = t + n\n    return t\nprint(total([5, 10, 15]))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 30. Hasilnya: 30.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -4025,7 +4025,7 @@
   "kode_template": "def balik(lst):\n    return lst[::-1]\nhasil = balik([10, 20, 30])\nprint(hasil[-1])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 10. Hasilnya: 10.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -4066,7 +4066,7 @@
   "kode_template": "nums = [1, 2, 3, 4, 5, 6, 7, 8]\nhasil = [x for x in nums if x > 5]\nprint(len(hasil))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 3. Hasilnya: 3.",
-  "poin": 20,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -4107,7 +4107,7 @@
   "kode_template": "for i in range(2):\n    for j in range(3):\n        print(i, j)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 6. Hasilnya: 6x.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 1,
   "pilihan": [
    {
@@ -4148,7 +4148,7 @@
   "kode_template": "def hitung(data):\n    total = 0\n    for item in data:\n        total = total + item[\"nilai\"]\n    return total\nhasil = hitung([{\"nilai\": 10}, {\"nilai\": 20}])\nprint(hasil)",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 30. Hasilnya: 30.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 2,
   "pilihan": [
    {
@@ -4189,7 +4189,7 @@
   "kode_template": "def tambah_10(x):\n    return x + 10\nhasil = [tambah_10(n) for n in [1, 2, 3]]\nprint(hasil[1])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 12. Hasilnya: 12.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 3,
   "pilihan": [
    {
@@ -4230,7 +4230,7 @@
   "kode_template": "teks = \"a b c d\"\nkata = teks.split()\nresult = {k: len(k) for k in kata}\nprint(len(result))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 4. Hasilnya: 4.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 4,
   "pilihan": [
    {
@@ -4271,7 +4271,7 @@
   "kode_template": "def bagi(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"Error\"\nprint(bagi(10, 0))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: Error. Hasilnya: Error.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 5,
   "pilihan": [
    {
@@ -4312,7 +4312,7 @@
   "kode_template": "data = {\"x\": 5, \"y\": 10}\nfor k in data:\n    data[k] = data[k] * 2\nprint(data[\"x\"])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 10. Hasilnya: 10.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 6,
   "pilihan": [
    {
@@ -4353,7 +4353,7 @@
   "kode_template": "def buat_list(n=3):\n    return [i for i in range(n)]\nprint(len(buat_list()))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 3. Hasilnya: 3.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 7,
   "pilihan": [
    {
@@ -4394,7 +4394,7 @@
   "kode_template": "def lebih_dari_5(nums):\n    return [x for x in nums if x > 5]\nhasil = lebih_dari_5([3, 7, 4, 9, 2])\nprint(hasil[0])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 7. Hasilnya: 7.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 8,
   "pilihan": [
    {
@@ -4435,7 +4435,7 @@
   "kode_template": "data = {\"items\": [10, 20, 30]}\nprint(data[\"items\"][1])",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 20. Hasilnya: 20.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 9,
   "pilihan": [
    {
@@ -4476,7 +4476,7 @@
   "kode_template": "def hitung_ganjil(nums):\n    total = 0\n    for n in nums:\n        if n % 2 == 1:\n            total = total + 1\n    return total\nprint(hitung_ganjil([1,2,3,4,5,6,7]))",
   "jawaban_benar": null,
   "pembahasan": "Jawaban benar: 4. Hasilnya: 4.",
-  "poin": 25,
+  "poin": 10,
   "urutan": 10,
   "pilihan": [
    {
@@ -4504,6 +4504,5787 @@
     "id": 1113,
     "soal_id": 110,
     "teks": "10",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 111,
+  "stage_asal_id": 1,
+  "tipe": "token",
+  "teks": "Kapten ingin menampilkan kata Pagi di layar.\nPerintah yang benar?",
+  "kode_template": "___(\"Pagi\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: print. print(\"Pagi\") menampilkan Pagi.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1114,
+    "soal_id": 111,
+    "teks": "print",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1115,
+    "soal_id": 111,
+    "teks": "echo",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1116,
+    "soal_id": 111,
+    "teks": "show",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1117,
+    "soal_id": 111,
+    "teks": "write",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 112,
+  "stage_asal_id": 1,
+  "tipe": "token",
+  "teks": "Papan pelabuhan harus menampilkan angka 10.\nKode mana yang benar?",
+  "kode_template": "# pilih kode",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: print(10). print(10) adalah pemanggilan fungsi yang valid.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1118,
+    "soal_id": 112,
+    "teks": "print(10)",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1119,
+    "soal_id": 112,
+    "teks": "print 10",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1120,
+    "soal_id": 112,
+    "teks": "print(10",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1121,
+    "soal_id": 112,
+    "teks": "echo(10)",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 113,
+  "stage_asal_id": 1,
+  "tipe": "token",
+  "teks": "Dua baris harus tampil berurutan: Ikan lalu Laut.\nKode mana yang benar?",
+  "kode_template": "# pilih kode",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: print(\"Ikan\")\nprint(\"Laut\"). Dua print terpisah menghasilkan dua baris.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1122,
+    "soal_id": 113,
+    "teks": "print(\"Ikan\")\nprint(\"Laut\")",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1123,
+    "soal_id": 113,
+    "teks": "print(\"Ikan\" \"Laut\")",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1124,
+    "soal_id": 113,
+    "teks": "print(\"Ikan\", \"Laut\")",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1125,
+    "soal_id": 113,
+    "teks": "print(\"Ikan\"); print",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 114,
+  "stage_asal_id": 1,
+  "tipe": "token",
+  "teks": "Apa output dari print(\"Laut tenang\")?",
+  "kode_template": "print(\"Laut tenang\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Laut tenang. Tanda kutip hanya penanda teks, tidak ikut tercetak.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1126,
+    "soal_id": 114,
+    "teks": "Laut tenang",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1127,
+    "soal_id": 114,
+    "teks": "\"Laut tenang\"",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1128,
+    "soal_id": 114,
+    "teks": "Lauttenang",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1129,
+    "soal_id": 114,
+    "teks": "print",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 115,
+  "stage_asal_id": 1,
+  "tipe": "token",
+  "teks": "Teks harus diapit tanda kutip.\nMana yang valid?",
+  "kode_template": "# pilih kode",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: print(\"Halo\"). print(\"Halo\") membuka dan menutup tanda kutip dengan benar.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1130,
+    "soal_id": 115,
+    "teks": "print(\"Halo\")",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1131,
+    "soal_id": 115,
+    "teks": "print(Halo)",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1132,
+    "soal_id": 115,
+    "teks": "print(\"Halo)",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1133,
+    "soal_id": 115,
+    "teks": "print(Halo\")",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 116,
+  "stage_asal_id": 1,
+  "tipe": "token",
+  "teks": "Apa output dari print(7)?",
+  "kode_template": "print(7)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 7. Angka 7 dicetak apa adanya.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1134,
+    "soal_id": 116,
+    "teks": "7",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1135,
+    "soal_id": 116,
+    "teks": "\"7\"",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1136,
+    "soal_id": 116,
+    "teks": "tujuh",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1137,
+    "soal_id": 116,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 117,
+  "stage_asal_id": 1,
+  "tipe": "token",
+  "teks": "Tampilkan dua kata dengan satu print.\nApa output print(\"Ikan\", \"segar\")?",
+  "kode_template": "print(\"Ikan\", \"segar\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Ikan segar. Koma pada print menambahkan satu spasi di antara argumen.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1138,
+    "soal_id": 117,
+    "teks": "Ikan segar",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1139,
+    "soal_id": 117,
+    "teks": "Ikansegar",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1140,
+    "soal_id": 117,
+    "teks": "Ikan,segar",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1141,
+    "soal_id": 117,
+    "teks": "Ikan\nsegar",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 118,
+  "stage_asal_id": 1,
+  "tipe": "token",
+  "teks": "Apa output dari print(\"2 + 3\")?",
+  "kode_template": "print(\"2 + 3\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2 + 3. Karena berada di dalam tanda kutip, 2 + 3 dicetak sebagai teks.",
+  "poin": 10,
+  "urutan": 13,
+  "pilihan": [
+   {
+    "id": 1142,
+    "soal_id": 118,
+    "teks": "2 + 3",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1143,
+    "soal_id": 118,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1144,
+    "soal_id": 118,
+    "teks": "23",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1145,
+    "soal_id": 118,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 119,
+  "stage_asal_id": 1,
+  "tipe": "token",
+  "teks": "Perintah untuk menampilkan teks Selamat?",
+  "kode_template": "___(\"Selamat\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: print. print adalah perintah untuk menampilkan ke layar.",
+  "poin": 10,
+  "urutan": 14,
+  "pilihan": [
+   {
+    "id": 1146,
+    "soal_id": 119,
+    "teks": "print",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1147,
+    "soal_id": 119,
+    "teks": "teks",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1148,
+    "soal_id": 119,
+    "teks": "string",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1149,
+    "soal_id": 119,
+    "teks": "tulis",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 120,
+  "stage_asal_id": 1,
+  "tipe": "token",
+  "teks": "Apa output dari dua print ini?",
+  "kode_template": "print(\"A\")\nprint(\"B\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: A\nB. Setiap print menulis satu baris, jadi A lalu B.",
+  "poin": 10,
+  "urutan": 15,
+  "pilihan": [
+   {
+    "id": 1150,
+    "soal_id": 120,
+    "teks": "A\nB",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1151,
+    "soal_id": 120,
+    "teks": "AB",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1152,
+    "soal_id": 120,
+    "teks": "A B",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1153,
+    "soal_id": 120,
+    "teks": "B\nA",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 121,
+  "stage_asal_id": 2,
+  "tipe": "token",
+  "teks": "Variabel ikan diisi 8.\nApa output?",
+  "kode_template": "ikan = 8\nprint(ikan)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 8. print(ikan) menampilkan isi variabel, yaitu 8.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1154,
+    "soal_id": 121,
+    "teks": "8",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1155,
+    "soal_id": 121,
+    "teks": "ikan",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1156,
+    "soal_id": 121,
+    "teks": "\"8\"",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1157,
+    "soal_id": 121,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 122,
+  "stage_asal_id": 2,
+  "tipe": "token",
+  "teks": "Nilai lama ditimpa nilai baru.\nApa output?",
+  "kode_template": "umpan = 12\numpan = 5\nprint(umpan)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 5. Penugasan kedua mengganti isi umpan menjadi 5.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1158,
+    "soal_id": 122,
+    "teks": "5",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1159,
+    "soal_id": 122,
+    "teks": "12",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1160,
+    "soal_id": 122,
+    "teks": "17",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1161,
+    "soal_id": 122,
+    "teks": "umpan",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 123,
+  "stage_asal_id": 2,
+  "tipe": "token",
+  "teks": "Tambahkan 3 ke isi variabel.\nApa output?",
+  "kode_template": "berat = 4\nberat = berat + 3\nprint(berat)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 7. berat + 3 menghasilkan 7, lalu disimpan kembali ke berat.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1162,
+    "soal_id": 123,
+    "teks": "7",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1163,
+    "soal_id": 123,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1164,
+    "soal_id": 123,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1165,
+    "soal_id": 123,
+    "teks": "43",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 124,
+  "stage_asal_id": 2,
+  "tipe": "token",
+  "teks": "Salin nilai ke variabel lain.\nApa output?",
+  "kode_template": "a = 9\nb = a\nprint(b)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 9. b menerima nilai a, jadi b berisi 9.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1166,
+    "soal_id": 124,
+    "teks": "9",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1167,
+    "soal_id": 124,
+    "teks": "a",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1168,
+    "soal_id": 124,
+    "teks": "b",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1169,
+    "soal_id": 124,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 125,
+  "stage_asal_id": 2,
+  "tipe": "token",
+  "teks": "Nilai x diganti dengan nilai y.\nApa output?",
+  "kode_template": "x = 3\ny = 7\nx = y\nprint(x)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 7. x = y menyalin nilai y ke x.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1170,
+    "soal_id": 125,
+    "teks": "7",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1171,
+    "soal_id": 125,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1172,
+    "soal_id": 125,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1173,
+    "soal_id": 125,
+    "teks": "y",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 126,
+  "stage_asal_id": 2,
+  "tipe": "token",
+  "teks": "Simpan nama ikan ke variabel.\nApa output?",
+  "kode_template": "nama = \"tuna\"\nprint(nama)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: tuna. print(nama) menampilkan isi teks tuna.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1174,
+    "soal_id": 126,
+    "teks": "tuna",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1175,
+    "soal_id": 126,
+    "teks": "nama",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1176,
+    "soal_id": 126,
+    "teks": "\"tuna\"",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1177,
+    "soal_id": 126,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 127,
+  "stage_asal_id": 2,
+  "tipe": "token",
+  "teks": "Kalikan isi variabel dengan 2.\nApa output?",
+  "kode_template": "x = 6\nx = x * 2\nprint(x)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 12. 6 dikali 2 sama dengan 12.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1178,
+    "soal_id": 127,
+    "teks": "12",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1179,
+    "soal_id": 127,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1180,
+    "soal_id": 127,
+    "teks": "8",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1181,
+    "soal_id": 127,
+    "teks": "62",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 128,
+  "stage_asal_id": 3,
+  "tipe": "token",
+  "teks": "Nelayan mencatat jumlah tangkapan.\nPilih nama variabel yang valid!",
+  "kode_template": "___ = 10",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: total_ikan. Nama variabel boleh memakai huruf, angka, dan garis bawah, tetapi tidak boleh diawali angka atau spasi.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1182,
+    "soal_id": 128,
+    "teks": "total_ikan",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1183,
+    "soal_id": 128,
+    "teks": "total ikan",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1184,
+    "soal_id": 128,
+    "teks": "total-ikan",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1185,
+    "soal_id": 128,
+    "teks": "2total",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 129,
+  "stage_asal_id": 3,
+  "tipe": "token",
+  "teks": "Dua ikan dicatat di ember.\nPilih nama variabel yang TIDAK valid!",
+  "kode_template": "# perhatikan aturan nama",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2ikan. Nama variabel tidak boleh diawali angka.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1186,
+    "soal_id": 129,
+    "teks": "2ikan",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1187,
+    "soal_id": 129,
+    "teks": "ikan2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1188,
+    "soal_id": 129,
+    "teks": "_ikan",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1189,
+    "soal_id": 129,
+    "teks": "ikan_2",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 130,
+  "stage_asal_id": 3,
+  "tipe": "token",
+  "teks": "Nama ikan diawali tanda minus.\nPilih nama variabel yang TIDAK valid!",
+  "kode_template": "# perhatikan aturan nama",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: ikan-awal. Tanda minus tidak boleh dipakai dalam nama variabel.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1190,
+    "soal_id": 130,
+    "teks": "ikan-awal",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1191,
+    "soal_id": 130,
+    "teks": "ikan_awal",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1192,
+    "soal_id": 130,
+    "teks": "ikanAwal",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1193,
+    "soal_id": 130,
+    "teks": "_ikan",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 131,
+  "stage_asal_id": 3,
+  "tipe": "token",
+  "teks": "Nama variabel boleh diawali garis bawah.\nMana yang valid?",
+  "kode_template": "# perhatikan aturan nama",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: _berat. Garis bawah boleh berada di awal nama, tetapi minus tidak.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1194,
+    "soal_id": 131,
+    "teks": "_berat",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1195,
+    "soal_id": 131,
+    "teks": "berat_",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1196,
+    "soal_id": 131,
+    "teks": "-berat",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1197,
+    "soal_id": 131,
+    "teks": "berat-",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 132,
+  "stage_asal_id": 3,
+  "tipe": "token",
+  "teks": "Kata kunci Python tidak boleh jadi nama variabel.\nMana yang TIDAK boleh?",
+  "kode_template": "# perhatikan aturan nama",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: class. class adalah kata kunci Python, jadi tidak boleh dipakai sebagai nama variabel.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1198,
+    "soal_id": 132,
+    "teks": "class",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1199,
+    "soal_id": 132,
+    "teks": "kelas",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1200,
+    "soal_id": 132,
+    "teks": "ikan",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1201,
+    "soal_id": 132,
+    "teks": "_class",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 133,
+  "stage_asal_id": 3,
+  "tipe": "token",
+  "teks": "Python membedakan huruf besar dan kecil.\nApa output?",
+  "kode_template": "ikan = 5\nIkan = 9\nprint(ikan)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 5. ikan dan Ikan adalah dua variabel berbeda; print(ikan) memakai yang huruf kecil.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1202,
+    "soal_id": 133,
+    "teks": "5",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1203,
+    "soal_id": 133,
+    "teks": "9",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1204,
+    "soal_id": 133,
+    "teks": "14",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1205,
+    "soal_id": 133,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 134,
+  "stage_asal_id": 3,
+  "tipe": "token",
+  "teks": "Pilih nama variabel gaya camelCase yang valid!",
+  "kode_template": "# perhatikan aturan nama",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: beratIkan. camelCase menulis kata pertama kecil lalu kata berikutnya dengan huruf besar, tanpa spasi.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1206,
+    "soal_id": 134,
+    "teks": "beratIkan",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1207,
+    "soal_id": 134,
+    "teks": "Berat Ikan",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1208,
+    "soal_id": 134,
+    "teks": "berat-ikan",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1209,
+    "soal_id": 134,
+    "teks": "berat ikan",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 135,
+  "stage_asal_id": 4,
+  "tipe": "token",
+  "teks": "Penyelam mencatat kode \"25\" sebagai teks.\nTipe data apa?",
+  "kode_template": "print(type(\"25\"))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: str. Nilai di dalam tanda kutip bertipe str.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1210,
+    "soal_id": 135,
+    "teks": "str",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1211,
+    "soal_id": 135,
+    "teks": "int",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1212,
+    "soal_id": 135,
+    "teks": "float",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1213,
+    "soal_id": 135,
+    "teks": "bool",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 136,
+  "stage_asal_id": 4,
+  "tipe": "token",
+  "teks": "Kode ikan 25 disimpan sebagai angka.\nTipe data apa?",
+  "kode_template": "print(type(25))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: int. Bilangan bulat tanpa titik desimal bertipe int.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1214,
+    "soal_id": 136,
+    "teks": "int",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1215,
+    "soal_id": 136,
+    "teks": "str",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1216,
+    "soal_id": 136,
+    "teks": "float",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1217,
+    "soal_id": 136,
+    "teks": "bool",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 137,
+  "stage_asal_id": 4,
+  "tipe": "token",
+  "teks": "Ubah teks \"12\" menjadi angka.\nApa hasil int(\"12\")?",
+  "kode_template": "print(int(\"12\"))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 12. int() mengubah teks angka menjadi bilangan bulat.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1218,
+    "soal_id": 137,
+    "teks": "12",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1219,
+    "soal_id": 137,
+    "teks": "\"12\"",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1220,
+    "soal_id": 137,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1221,
+    "soal_id": 137,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 138,
+  "stage_asal_id": 4,
+  "tipe": "token",
+  "teks": "Tipe data hasil str(12)?",
+  "kode_template": "print(type(str(12)))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: str. str() mengubah angka menjadi teks.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1222,
+    "soal_id": 138,
+    "teks": "str",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1223,
+    "soal_id": 138,
+    "teks": "int",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1224,
+    "soal_id": 138,
+    "teks": "float",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1225,
+    "soal_id": 138,
+    "teks": "bool",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 139,
+  "stage_asal_id": 4,
+  "tipe": "token",
+  "teks": "Dua teks angka digabung.\nApa output?",
+  "kode_template": "print(\"3\" + \"4\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 34. Tanda + pada dua teks menyambungnya menjadi 34.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1226,
+    "soal_id": 139,
+    "teks": "34",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1227,
+    "soal_id": 139,
+    "teks": "7",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1228,
+    "soal_id": 139,
+    "teks": "\"7\"",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1229,
+    "soal_id": 139,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 140,
+  "stage_asal_id": 4,
+  "tipe": "token",
+  "teks": "Dua angka dijumlahkan.\nApa output?",
+  "kode_template": "print(3 + 4)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 7. Tanda + pada dua angka melakukan penjumlahan.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1230,
+    "soal_id": 140,
+    "teks": "7",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1231,
+    "soal_id": 140,
+    "teks": "34",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1232,
+    "soal_id": 140,
+    "teks": "\"7\"",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1233,
+    "soal_id": 140,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 141,
+  "stage_asal_id": 4,
+  "tipe": "token",
+  "teks": "Gabungkan teks dan angka yang sudah dikonversi.",
+  "kode_template": "print(\"Umur: \" + str(25))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Umur: 25. str(25) membuat angka bisa disambung dengan teks.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1234,
+    "soal_id": 141,
+    "teks": "Umur: 25",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1235,
+    "soal_id": 141,
+    "teks": "Umur: \"25\"",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1236,
+    "soal_id": 141,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1237,
+    "soal_id": 141,
+    "teks": "25",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 142,
+  "stage_asal_id": 5,
+  "tipe": "token",
+  "teks": "Berat ikan 2.5 kg dicatat sebagai angka desimal.\nTipe data apa?",
+  "kode_template": "print(type(2.5))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: float. Angka dengan titik desimal bertipe float.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1238,
+    "soal_id": 142,
+    "teks": "float",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1239,
+    "soal_id": 142,
+    "teks": "int",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1240,
+    "soal_id": 142,
+    "teks": "str",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1241,
+    "soal_id": 142,
+    "teks": "bool",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 143,
+  "stage_asal_id": 5,
+  "tipe": "token",
+  "teks": "Status ikan besar disimpan False.\nTipe data apa?",
+  "kode_template": "print(type(False))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: bool. True dan False bertipe bool.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1242,
+    "soal_id": 143,
+    "teks": "bool",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1243,
+    "soal_id": 143,
+    "teks": "int",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1244,
+    "soal_id": 143,
+    "teks": "str",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1245,
+    "soal_id": 143,
+    "teks": "float",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 144,
+  "stage_asal_id": 5,
+  "tipe": "token",
+  "teks": "Apa hasil bool(0)?",
+  "kode_template": "print(bool(0))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: False. Angka 0 dianggap salah oleh bool().",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1246,
+    "soal_id": 144,
+    "teks": "False",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1247,
+    "soal_id": 144,
+    "teks": "True",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1248,
+    "soal_id": 144,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1249,
+    "soal_id": 144,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 145,
+  "stage_asal_id": 5,
+  "tipe": "token",
+  "teks": "Apa hasil bool(1)?",
+  "kode_template": "print(bool(1))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: True. Angka selain 0 dianggap benar oleh bool().",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1250,
+    "soal_id": 145,
+    "teks": "True",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1251,
+    "soal_id": 145,
+    "teks": "False",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1252,
+    "soal_id": 145,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1253,
+    "soal_id": 145,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 146,
+  "stage_asal_id": 5,
+  "tipe": "token",
+  "teks": "Ubah teks \"3.5\" menjadi float.",
+  "kode_template": "print(float(\"3.5\"))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 3.5. float() mengubah teks desimal menjadi bilangan float.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1254,
+    "soal_id": 146,
+    "teks": "3.5",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1255,
+    "soal_id": 146,
+    "teks": "\"3.5\"",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1256,
+    "soal_id": 146,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1257,
+    "soal_id": 146,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 147,
+  "stage_asal_id": 5,
+  "tipe": "token",
+  "teks": "Apa hasil int(2.9)?",
+  "kode_template": "print(int(2.9))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2. int() membuang bagian desimal, bukan membulatkan.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1258,
+    "soal_id": 147,
+    "teks": "2",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1259,
+    "soal_id": 147,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1260,
+    "soal_id": 147,
+    "teks": "2.9",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1261,
+    "soal_id": 147,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 148,
+  "stage_asal_id": 5,
+  "tipe": "token",
+  "teks": "Pembagian selalu menghasilkan float.\nTipe data 10 / 2?",
+  "kode_template": "print(type(10 / 2))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: float. Operator / menghasilkan float walaupun hasilnya bilangan bulat.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1262,
+    "soal_id": 148,
+    "teks": "float",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1263,
+    "soal_id": 148,
+    "teks": "int",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1264,
+    "soal_id": 148,
+    "teks": "str",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1265,
+    "soal_id": 148,
+    "teks": "bool",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 149,
+  "stage_asal_id": 6,
+  "tipe": "token",
+  "teks": "Sisa bagi 7 dibagi 3.",
+  "kode_template": "print(7 % 3)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 1. 7 = 3 x 2 + 1, jadi sisanya 1.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1266,
+    "soal_id": 149,
+    "teks": "1",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1267,
+    "soal_id": 149,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1268,
+    "soal_id": 149,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1269,
+    "soal_id": 149,
+    "teks": "7",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 150,
+  "stage_asal_id": 6,
+  "tipe": "token",
+  "teks": "Bagi bulat 7 dengan 2.",
+  "kode_template": "print(7 // 2)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 3. // membuang bagian desimal, jadi hasilnya 3.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1270,
+    "soal_id": 150,
+    "teks": "3",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1271,
+    "soal_id": 150,
+    "teks": "3.5",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1272,
+    "soal_id": 150,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1273,
+    "soal_id": 150,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 151,
+  "stage_asal_id": 6,
+  "tipe": "token",
+  "teks": "Pangkat 2 pangkat 3.",
+  "kode_template": "print(2 ** 3)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 8. 2 x 2 x 2 = 8.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1274,
+    "soal_id": 151,
+    "teks": "8",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1275,
+    "soal_id": 151,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1276,
+    "soal_id": 151,
+    "teks": "9",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1277,
+    "soal_id": 151,
+    "teks": "23",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 152,
+  "stage_asal_id": 6,
+  "tipe": "token",
+  "teks": "Periksa 5 tidak sama dengan 4.",
+  "kode_template": "print(5 != 4)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: True. != bernilai True karena 5 memang tidak sama dengan 4.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1278,
+    "soal_id": 152,
+    "teks": "True",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1279,
+    "soal_id": 152,
+    "teks": "False",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1280,
+    "soal_id": 152,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1281,
+    "soal_id": 152,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 153,
+  "stage_asal_id": 6,
+  "tipe": "token",
+  "teks": "Urutan operasi: kali sebelum tambah.",
+  "kode_template": "print(2 + 3 * 4)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 14. 3 * 4 dihitung dulu menjadi 12, lalu ditambah 2.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1282,
+    "soal_id": 153,
+    "teks": "14",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1283,
+    "soal_id": 153,
+    "teks": "20",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1284,
+    "soal_id": 153,
+    "teks": "24",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1285,
+    "soal_id": 153,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 154,
+  "stage_asal_id": 6,
+  "tipe": "token",
+  "teks": "Kurangi 4 dari 10.",
+  "kode_template": "print(10 - 4)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 6. 10 dikurangi 4 sama dengan 6.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1286,
+    "soal_id": 154,
+    "teks": "6",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1287,
+    "soal_id": 154,
+    "teks": "14",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1288,
+    "soal_id": 154,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1289,
+    "soal_id": 154,
+    "teks": "40",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 155,
+  "stage_asal_id": 6,
+  "tipe": "token",
+  "teks": "Dua kondisi harus benar sekaligus.",
+  "kode_template": "print(10 > 5 and 3 < 2)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: False. 3 < 2 salah, jadi hasil and adalah False.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1290,
+    "soal_id": 155,
+    "teks": "False",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1291,
+    "soal_id": 155,
+    "teks": "True",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1292,
+    "soal_id": 155,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1293,
+    "soal_id": 155,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 156,
+  "stage_asal_id": 7,
+  "tipe": "token",
+  "teks": "If dengan kondisi benar.",
+  "kode_template": "if 5 > 3:\n    print(\"Ya\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Ya. 5 > 3 benar, jadi blok print dijalankan.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1294,
+    "soal_id": 156,
+    "teks": "Ya",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1295,
+    "soal_id": 156,
+    "teks": "Tidak",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1296,
+    "soal_id": 156,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1297,
+    "soal_id": 156,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 157,
+  "stage_asal_id": 7,
+  "tipe": "token",
+  "teks": "If salah, jalankan else.",
+  "kode_template": "if 2 > 5:\n    print(\"A\")\nelse:\n    print(\"B\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: B. 2 > 5 salah, sehingga blok else yang dijalankan.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1298,
+    "soal_id": 157,
+    "teks": "B",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1299,
+    "soal_id": 157,
+    "teks": "A",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1300,
+    "soal_id": 157,
+    "teks": "AB",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1301,
+    "soal_id": 157,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 158,
+  "stage_asal_id": 7,
+  "tipe": "token",
+  "teks": "Elif memilih batas kedua.",
+  "kode_template": "nilai = 85\nif nilai >= 90:\n    print(\"A\")\nelif nilai >= 80:\n    print(\"B\")\nelse:\n    print(\"C\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: B. 85 tidak mencapai 90, tetapi mencapai 80, jadi elif kedua berjalan.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1302,
+    "soal_id": 158,
+    "teks": "B",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1303,
+    "soal_id": 158,
+    "teks": "A",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1304,
+    "soal_id": 158,
+    "teks": "C",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1305,
+    "soal_id": 158,
+    "teks": "85",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 159,
+  "stage_asal_id": 7,
+  "tipe": "token",
+  "teks": "Blok if harus menjorok.\nMana yang benar?",
+  "kode_template": "# pilih kode",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: if True:\n    print(\"A\"). Baris di dalam if harus menjorok dan diakhiri titik dua.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1306,
+    "soal_id": 159,
+    "teks": "if True:\n    print(\"A\")",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1307,
+    "soal_id": 159,
+    "teks": "if True:\nprint(\"A\")",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1308,
+    "soal_id": 159,
+    "teks": "if True\n    print(\"A\")",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1309,
+    "soal_id": 159,
+    "teks": "if (True) print(\"A\")",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 160,
+  "stage_asal_id": 7,
+  "tipe": "token",
+  "teks": "Periksa bilangan genap.",
+  "kode_template": "n = 4\nif n % 2 == 0:\n    print(\"Genap\")\nelse:\n    print(\"Ganjil\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Genap. 4 habis dibagi 2, jadi kondisi genap benar.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1310,
+    "soal_id": 160,
+    "teks": "Genap",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1311,
+    "soal_id": 160,
+    "teks": "Ganjil",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1312,
+    "soal_id": 160,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1313,
+    "soal_id": 160,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 161,
+  "stage_asal_id": 7,
+  "tipe": "token",
+  "teks": "If bersarang.",
+  "kode_template": "x = 10\nif x > 5:\n    if x > 8:\n        print(\"Besar\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Besar. Kedua kondisi benar, jadi print di blok terdalam berjalan.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1314,
+    "soal_id": 161,
+    "teks": "Besar",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1315,
+    "soal_id": 161,
+    "teks": "Kecil",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1316,
+    "soal_id": 161,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1317,
+    "soal_id": 161,
+    "teks": "tidak ada output",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 162,
+  "stage_asal_id": 7,
+  "tipe": "token",
+  "teks": "Angka 0 dianggap salah.",
+  "kode_template": "if 0:\n    print(\"A\")\nelse:\n    print(\"B\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: B. 0 bernilai salah, jadi blok else dijalankan.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1318,
+    "soal_id": 162,
+    "teks": "B",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1319,
+    "soal_id": 162,
+    "teks": "A",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1320,
+    "soal_id": 162,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1321,
+    "soal_id": 162,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 163,
+  "stage_asal_id": 8,
+  "tipe": "token",
+  "teks": "While berjalan sampai n mencapai 5.\nBerapa kali loop berjalan?",
+  "kode_template": "n = 0\nwhile n < 5:\n    n = n + 1",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 5. n berubah 0,1,2,3,4 lalu berhenti; total 5 putaran.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1322,
+    "soal_id": 163,
+    "teks": "5",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1323,
+    "soal_id": 163,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1324,
+    "soal_id": 163,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1325,
+    "soal_id": 163,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 164,
+  "stage_asal_id": 8,
+  "tipe": "token",
+  "teks": "While menghitung mundur.\nBerapa kali loop berjalan?",
+  "kode_template": "n = 4\nwhile n > 0:\n    n = n - 1",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 4. n bernilai 4,3,2,1; total 4 putaran.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1326,
+    "soal_id": 164,
+    "teks": "4",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1327,
+    "soal_id": 164,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1328,
+    "soal_id": 164,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1329,
+    "soal_id": 164,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 165,
+  "stage_asal_id": 8,
+  "tipe": "token",
+  "teks": "Loop tanpa mengubah n.\nApa yang terjadi?",
+  "kode_template": "n = 0\nwhile n < 3:\n    print(n)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Loop berjalan tanpa henti. n tidak pernah berubah, jadi kondisi n < 3 selalu benar.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1330,
+    "soal_id": 165,
+    "teks": "Loop berjalan tanpa henti",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1331,
+    "soal_id": 165,
+    "teks": "Loop berhenti setelah 3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1332,
+    "soal_id": 165,
+    "teks": "Hanya mencetak 0",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1333,
+    "soal_id": 165,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 166,
+  "stage_asal_id": 8,
+  "tipe": "token",
+  "teks": "Jumlahkan 1 sampai 3 dengan while.",
+  "kode_template": "n = 0\ntotal = 0\nwhile n < 3:\n    n = n + 1\n    total = total + n\nprint(total)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 6. Totalnya 1 + 2 + 3 = 6.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1334,
+    "soal_id": 166,
+    "teks": "6",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1335,
+    "soal_id": 166,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1336,
+    "soal_id": 166,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1337,
+    "soal_id": 166,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 167,
+  "stage_asal_id": 8,
+  "tipe": "token",
+  "teks": "Kondisi while sudah salah sejak awal.",
+  "kode_template": "n = 5\nwhile n < 3:\n    n = n + 1\nprint(n)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 5. Karena 5 < 3 salah, isi loop tidak dijalankan dan n tetap 5.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1338,
+    "soal_id": 167,
+    "teks": "5",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1339,
+    "soal_id": 167,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1340,
+    "soal_id": 167,
+    "teks": "8",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1341,
+    "soal_id": 167,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 168,
+  "stage_asal_id": 8,
+  "tipe": "token",
+  "teks": "Hitung sampai n sama dengan 3.",
+  "kode_template": "n = 0\nwhile n <= 3:\n    n = n + 1\nprint(n)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 4. Loop berjalan untuk 0,1,2,3, lalu n menjadi 4.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1342,
+    "soal_id": 168,
+    "teks": "4",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1343,
+    "soal_id": 168,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1344,
+    "soal_id": 168,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1345,
+    "soal_id": 168,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 169,
+  "stage_asal_id": 8,
+  "tipe": "token",
+  "teks": "Hentikan loop dengan break saat n bernilai 2.",
+  "kode_template": "n = 0\nwhile n < 5:\n    n = n + 1\n    if n == 2:\n        break\nprint(n)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2. break menghentikan loop tepat saat n bernilai 2.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1346,
+    "soal_id": 169,
+    "teks": "2",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1347,
+    "soal_id": 169,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1348,
+    "soal_id": 169,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1349,
+    "soal_id": 169,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 170,
+  "stage_asal_id": 9,
+  "tipe": "token",
+  "teks": "Cek bilangan genap di dalam loop.",
+  "kode_template": "n = 4\nprint(n % 2 == 0)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: True. 4 % 2 = 0, jadi hasil perbandingannya True.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1350,
+    "soal_id": 170,
+    "teks": "True",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1351,
+    "soal_id": 170,
+    "teks": "False",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1352,
+    "soal_id": 170,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1353,
+    "soal_id": 170,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 171,
+  "stage_asal_id": 9,
+  "tipe": "token",
+  "teks": "Hitung bilangan genap dari 1 sampai 6 dengan while.",
+  "kode_template": "n = 0\nhitung = 0\nwhile n < 6:\n    n = n + 1\n    if n % 2 == 0:\n        hitung = hitung + 1\nprint(hitung)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 3. Bilangan genapnya 2, 4, dan 6, jadi ada 3.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1354,
+    "soal_id": 171,
+    "teks": "3",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1355,
+    "soal_id": 171,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1356,
+    "soal_id": 171,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1357,
+    "soal_id": 171,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 172,
+  "stage_asal_id": 9,
+  "tipe": "token",
+  "teks": "Jumlahkan bilangan ganjil 1 sampai 5.",
+  "kode_template": "n = 0\ntotal = 0\nwhile n < 5:\n    n = n + 1\n    if n % 2 == 1:\n        total = total + n\nprint(total)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 9. Bilangan ganjilnya 1, 3, 5; totalnya 9.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1358,
+    "soal_id": 172,
+    "teks": "9",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1359,
+    "soal_id": 172,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1360,
+    "soal_id": 172,
+    "teks": "15",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1361,
+    "soal_id": 172,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 173,
+  "stage_asal_id": 9,
+  "tipe": "token",
+  "teks": "Loop for dengan filter genap.\nBerapa angka yang dicetak?",
+  "kode_template": "for i in range(1, 6):\n    if i % 2 == 0:\n        print(i)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2. Yang dicetak hanya 2 dan 4, jadi ada 2 angka.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1362,
+    "soal_id": 173,
+    "teks": "2",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1363,
+    "soal_id": 173,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1364,
+    "soal_id": 173,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1365,
+    "soal_id": 173,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 174,
+  "stage_asal_id": 9,
+  "tipe": "token",
+  "teks": "Jumlahkan angka yang lebih dari 3.",
+  "kode_template": "total = 0\nfor i in range(1, 6):\n    if i > 3:\n        total = total + i\nprint(total)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 9. Yang dijumlahkan 4 dan 5, hasilnya 9.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1366,
+    "soal_id": 174,
+    "teks": "9",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1367,
+    "soal_id": 174,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1368,
+    "soal_id": 174,
+    "teks": "15",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1369,
+    "soal_id": 174,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 175,
+  "stage_asal_id": 9,
+  "tipe": "token",
+  "teks": "Hanya cetak angka yang tidak sama dengan 3.",
+  "kode_template": "for i in range(1, 5):\n    if i != 3:\n        print(i)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 1, 2, 4. Angka 3 dilewati karena kondisinya != 3.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1370,
+    "soal_id": 175,
+    "teks": "1, 2, 4",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1371,
+    "soal_id": 175,
+    "teks": "1, 2, 3, 4",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1372,
+    "soal_id": 175,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1373,
+    "soal_id": 175,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 176,
+  "stage_asal_id": 9,
+  "tipe": "token",
+  "teks": "Kondisi if di dalam while mengubah total.",
+  "kode_template": "n = 0\ntotal = 0\nwhile n < 4:\n    n = n + 1\n    if n >= 2:\n        total = total + n\nprint(total)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 9. Yang dijumlahkan 2, 3, dan 4; totalnya 9.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1374,
+    "soal_id": 176,
+    "teks": "9",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1375,
+    "soal_id": 176,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1376,
+    "soal_id": 176,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1377,
+    "soal_id": 176,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 177,
+  "stage_asal_id": 10,
+  "tipe": "token",
+  "teks": "Hitung nilai akhir x.",
+  "kode_template": "x = 4\nx = x * 2\nprint(x + 1)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 9. x menjadi 8, lalu ditambah 1 menjadi 9.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1378,
+    "soal_id": 177,
+    "teks": "9",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1379,
+    "soal_id": 177,
+    "teks": "8",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1380,
+    "soal_id": 177,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1381,
+    "soal_id": 177,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 178,
+  "stage_asal_id": 10,
+  "tipe": "token",
+  "teks": "Tipe data teks angka.",
+  "kode_template": "print(type(\"8\"))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: str. Angka di dalam tanda kutip tetap bertipe str.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1382,
+    "soal_id": 178,
+    "teks": "str",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1383,
+    "soal_id": 178,
+    "teks": "int",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1384,
+    "soal_id": 178,
+    "teks": "float",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1385,
+    "soal_id": 178,
+    "teks": "bool",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 179,
+  "stage_asal_id": 10,
+  "tipe": "token",
+  "teks": "Sisa bagi 9 dengan 4.",
+  "kode_template": "print(9 % 4)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 1. 9 = 4 x 2 + 1, jadi sisanya 1.",
+  "poin": 10,
+  "urutan": 13,
+  "pilihan": [
+   {
+    "id": 1386,
+    "soal_id": 179,
+    "teks": "1",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1387,
+    "soal_id": 179,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1388,
+    "soal_id": 179,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1389,
+    "soal_id": 179,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 180,
+  "stage_asal_id": 10,
+  "tipe": "token",
+  "teks": "If/elif dengan nilai 70.",
+  "kode_template": "nilai = 70\nif nilai >= 80:\n    print(\"A\")\nelif nilai >= 60:\n    print(\"B\")\nelse:\n    print(\"C\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: B. 70 tidak mencapai 80, tetapi mencapai 60, jadi B dicetak.",
+  "poin": 10,
+  "urutan": 14,
+  "pilihan": [
+   {
+    "id": 1390,
+    "soal_id": 180,
+    "teks": "B",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1391,
+    "soal_id": 180,
+    "teks": "A",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1392,
+    "soal_id": 180,
+    "teks": "C",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1393,
+    "soal_id": 180,
+    "teks": "70",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 181,
+  "stage_asal_id": 10,
+  "tipe": "token",
+  "teks": "While dengan batas inklusif.",
+  "kode_template": "n = 0\nwhile n <= 4:\n    n = n + 1\nprint(n)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 5. n melewati 0,1,2,3,4 lalu berhenti di 5.",
+  "poin": 10,
+  "urutan": 15,
+  "pilihan": [
+   {
+    "id": 1394,
+    "soal_id": 181,
+    "teks": "5",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1395,
+    "soal_id": 181,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1396,
+    "soal_id": 181,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1397,
+    "soal_id": 181,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 182,
+  "stage_asal_id": 10,
+  "tipe": "token",
+  "teks": "Jumlahkan bilangan genap 1 sampai 7.",
+  "kode_template": "total = 0\nfor i in range(1, 8):\n    if i % 2 == 0:\n        total = total + i\nprint(total)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 12. Bilangan genapnya 2, 4, 6; totalnya 12.",
+  "poin": 10,
+  "urutan": 16,
+  "pilihan": [
+   {
+    "id": 1398,
+    "soal_id": 182,
+    "teks": "12",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1399,
+    "soal_id": 182,
+    "teks": "16",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1400,
+    "soal_id": 182,
+    "teks": "9",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1401,
+    "soal_id": 182,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 183,
+  "stage_asal_id": 11,
+  "tipe": "token",
+  "teks": "Nilai range(4) adalah ...",
+  "kode_template": "print(list(range(4)))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: [0, 1, 2, 3]. range(4) mulai dari 0 dan berhenti sebelum 4.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1402,
+    "soal_id": 183,
+    "teks": "[0, 1, 2, 3]",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1403,
+    "soal_id": 183,
+    "teks": "[1, 2, 3, 4]",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1404,
+    "soal_id": 183,
+    "teks": "[0, 1, 2, 3, 4]",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1405,
+    "soal_id": 183,
+    "teks": "[4]",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 184,
+  "stage_asal_id": 11,
+  "tipe": "token",
+  "teks": "range(2, 6) menghasilkan berapa angka?",
+  "kode_template": "print(len(range(2, 6)))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 4. Angkanya 2, 3, 4, 5; jumlahnya 4.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1406,
+    "soal_id": 184,
+    "teks": "4",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1407,
+    "soal_id": 184,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1408,
+    "soal_id": 184,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1409,
+    "soal_id": 184,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 185,
+  "stage_asal_id": 11,
+  "tipe": "token",
+  "teks": "range(1, 10, 3) berhenti di angka?",
+  "kode_template": "for i in range(1, 10, 3):\n    print(i)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 7. Urutannya 1, 4, 7; angka berikutnya 10 sudah melewati batas.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1410,
+    "soal_id": 185,
+    "teks": "7",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1411,
+    "soal_id": 185,
+    "teks": "9",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1412,
+    "soal_id": 185,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1413,
+    "soal_id": 185,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 186,
+  "stage_asal_id": 11,
+  "tipe": "token",
+  "teks": "range(5, 0, -1) dimulai dari angka?",
+  "kode_template": "print(list(range(5, 0, -1)))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 5. range dengan step -1 mulai dari angka pertama, yaitu 5.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1414,
+    "soal_id": 186,
+    "teks": "5",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1415,
+    "soal_id": 186,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1416,
+    "soal_id": 186,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1417,
+    "soal_id": 186,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 187,
+  "stage_asal_id": 11,
+  "tipe": "token",
+  "teks": "Jumlahkan range(1, 5).",
+  "kode_template": "total = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 10. Yang dijumlahkan 1, 2, 3, 4; totalnya 10.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1418,
+    "soal_id": 187,
+    "teks": "10",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1419,
+    "soal_id": 187,
+    "teks": "15",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1420,
+    "soal_id": 187,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1421,
+    "soal_id": 187,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 188,
+  "stage_asal_id": 11,
+  "tipe": "token",
+  "teks": "Apa output loop ini?",
+  "kode_template": "for i in range(3):\n    print(i)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 0, 1, 2. range(3) menghasilkan 0, 1, dan 2.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1422,
+    "soal_id": 188,
+    "teks": "0, 1, 2",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1423,
+    "soal_id": 188,
+    "teks": "1, 2, 3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1424,
+    "soal_id": 188,
+    "teks": "0, 1, 2, 3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1425,
+    "soal_id": 188,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 189,
+  "stage_asal_id": 11,
+  "tipe": "token",
+  "teks": "Range kosong saat batas awal sama dengan batas akhir.",
+  "kode_template": "print(list(range(3, 3)))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: []. range(3, 3) tidak memiliki angka karena langsung berhenti.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1426,
+    "soal_id": 189,
+    "teks": "[]",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1427,
+    "soal_id": 189,
+    "teks": "[3]",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1428,
+    "soal_id": 189,
+    "teks": "[0, 1, 2]",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1429,
+    "soal_id": 189,
+    "teks": "[3, 3]",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 190,
+  "stage_asal_id": 12,
+  "tipe": "token",
+  "teks": "Akses elemen indeks 1.",
+  "kode_template": "ikan = [\"kakap\", \"tongkol\", \"kerapu\"]\nprint(ikan[1])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: tongkol. Indeks dimulai dari 0, jadi indeks 1 adalah elemen kedua.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1430,
+    "soal_id": 190,
+    "teks": "tongkol",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1431,
+    "soal_id": 190,
+    "teks": "kakap",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1432,
+    "soal_id": 190,
+    "teks": "kerapu",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1433,
+    "soal_id": 190,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 191,
+  "stage_asal_id": 12,
+  "tipe": "token",
+  "teks": "Indeks negatif -2.",
+  "kode_template": "data = [10, 20, 30, 40]\nprint(data[-2])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 30. Indeks -1 adalah elemen terakhir, -2 adalah elemen sebelumnya.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1434,
+    "soal_id": 191,
+    "teks": "30",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1435,
+    "soal_id": 191,
+    "teks": "20",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1436,
+    "soal_id": 191,
+    "teks": "40",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1437,
+    "soal_id": 191,
+    "teks": "-2",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 192,
+  "stage_asal_id": 12,
+  "tipe": "token",
+  "teks": "Tambah elemen lalu hitung panjang.",
+  "kode_template": "lst = [\"a\"]\nlst.append(\"b\")\nprint(len(lst))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2. append menambah satu elemen, jadi panjangnya 2.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1438,
+    "soal_id": 192,
+    "teks": "2",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1439,
+    "soal_id": 192,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1440,
+    "soal_id": 192,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1441,
+    "soal_id": 192,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 193,
+  "stage_asal_id": 12,
+  "tipe": "token",
+  "teks": "Ubah elemen indeks 0.",
+  "kode_template": "lst = [5, 6, 7]\nlst[0] = 9\nprint(lst[0])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 9. Elemen pertama diganti dari 5 menjadi 9.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1442,
+    "soal_id": 193,
+    "teks": "9",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1443,
+    "soal_id": 193,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1444,
+    "soal_id": 193,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1445,
+    "soal_id": 193,
+    "teks": "7",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 194,
+  "stage_asal_id": 12,
+  "tipe": "token",
+  "teks": "Panjang list.",
+  "kode_template": "print(len([2, 4, 6, 8]))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 4. Ada empat elemen di dalam list.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1446,
+    "soal_id": 194,
+    "teks": "4",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1447,
+    "soal_id": 194,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1448,
+    "soal_id": 194,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1449,
+    "soal_id": 194,
+    "teks": "8",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 195,
+  "stage_asal_id": 12,
+  "tipe": "token",
+  "teks": "Slicing lst[1:3].",
+  "kode_template": "lst = [\"a\", \"b\", \"c\", \"d\"]\nprint(lst[1:3])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: ['b', 'c']. Slicing 1:3 mengambil indeks 1 dan 2, yaitu b dan c.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1450,
+    "soal_id": 195,
+    "teks": "['b', 'c']",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1451,
+    "soal_id": 195,
+    "teks": "['a', 'b']",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1452,
+    "soal_id": 195,
+    "teks": "['b', 'c', 'd']",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1453,
+    "soal_id": 195,
+    "teks": "['c', 'd']",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 196,
+  "stage_asal_id": 12,
+  "tipe": "token",
+  "teks": "Cek keanggotaan list.",
+  "kode_template": "lst = [\"a\", \"b\", \"c\"]\nprint(\"b\" in lst)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: True. Kata b ada di dalam list, jadi hasilnya True.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1454,
+    "soal_id": 196,
+    "teks": "True",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1455,
+    "soal_id": 196,
+    "teks": "False",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1456,
+    "soal_id": 196,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1457,
+    "soal_id": 196,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 197,
+  "stage_asal_id": 13,
+  "tipe": "token",
+  "teks": "Jumlahkan semua isi list.",
+  "kode_template": "angka = [4, 6, 8]\ntotal = 0\nfor n in angka:\n    total = total + n\nprint(total)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 18. 4 + 6 + 8 = 18.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1458,
+    "soal_id": 197,
+    "teks": "18",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1459,
+    "soal_id": 197,
+    "teks": "12",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1460,
+    "soal_id": 197,
+    "teks": "24",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1461,
+    "soal_id": 197,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 198,
+  "stage_asal_id": 13,
+  "tipe": "token",
+  "teks": "Hitung elemen lebih dari 5.",
+  "kode_template": "angka = [3, 7, 9, 2]\nhitung = 0\nfor n in angka:\n    if n > 5:\n        hitung = hitung + 1\nprint(hitung)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2. Yang lebih dari 5 adalah 7 dan 9, jadi ada 2.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1462,
+    "soal_id": 198,
+    "teks": "2",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1463,
+    "soal_id": 198,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1464,
+    "soal_id": 198,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1465,
+    "soal_id": 198,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 199,
+  "stage_asal_id": 13,
+  "tipe": "token",
+  "teks": "Gandakan setiap elemen.",
+  "kode_template": "angka = [5, 6]\nfor i in range(len(angka)):\n    angka[i] = angka[i] * 2\nprint(angka[0])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 10. Elemen pertama 5 dikali 2 menjadi 10.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1466,
+    "soal_id": 199,
+    "teks": "10",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1467,
+    "soal_id": 199,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1468,
+    "soal_id": 199,
+    "teks": "12",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1469,
+    "soal_id": 199,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 200,
+  "stage_asal_id": 13,
+  "tipe": "token",
+  "teks": "Rata-rata list.",
+  "kode_template": "angka = [2, 4, 6]\ntotal = 0\nfor n in angka:\n    total = total + n\nprint(total / len(angka))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 4.0. Totalnya 12 dan panjangnya 3, jadi rata-ratanya 4.0.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1470,
+    "soal_id": 200,
+    "teks": "4.0",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1471,
+    "soal_id": 200,
+    "teks": "12",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1472,
+    "soal_id": 200,
+    "teks": "3.0",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1473,
+    "soal_id": 200,
+    "teks": "6.0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 201,
+  "stage_asal_id": 13,
+  "tipe": "token",
+  "teks": "Cetak semua elemen.\nBerapa baris yang tercetak?",
+  "kode_template": "for n in [1, 2, 3]:\n    print(n)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 3. Ada tiga elemen, jadi print berjalan tiga kali.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1474,
+    "soal_id": 201,
+    "teks": "3",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1475,
+    "soal_id": 201,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1476,
+    "soal_id": 201,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1477,
+    "soal_id": 201,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 202,
+  "stage_asal_id": 13,
+  "tipe": "token",
+  "teks": "Nilai terbesar list.",
+  "kode_template": "print(max([3, 9, 4]))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 9. max() mengambil nilai terbesar, yaitu 9.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1478,
+    "soal_id": 202,
+    "teks": "9",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1479,
+    "soal_id": 202,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1480,
+    "soal_id": 202,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1481,
+    "soal_id": 202,
+    "teks": "16",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 203,
+  "stage_asal_id": 13,
+  "tipe": "token",
+  "teks": "Hitung nama lebih dari 4 huruf.",
+  "kode_template": "nama = [\"Ali\", \"Budi\", \"Sinta\"]\nhitung = 0\nfor n in nama:\n    if len(n) > 4:\n        hitung = hitung + 1\nprint(hitung)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 1. Hanya Sinta yang panjangnya lebih dari 4 huruf.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1482,
+    "soal_id": 203,
+    "teks": "1",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1483,
+    "soal_id": 203,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1484,
+    "soal_id": 203,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1485,
+    "soal_id": 203,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 204,
+  "stage_asal_id": 14,
+  "tipe": "token",
+  "teks": "Akses nilai dictionary.",
+  "kode_template": "data = {\"ikan\": \"tuna\", \"berat\": 12}\nprint(data[\"ikan\"])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: tuna. Key ikan menyimpan nilai tuna.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1486,
+    "soal_id": 204,
+    "teks": "tuna",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1487,
+    "soal_id": 204,
+    "teks": "ikan",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1488,
+    "soal_id": 204,
+    "teks": "12",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1489,
+    "soal_id": 204,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 205,
+  "stage_asal_id": 14,
+  "tipe": "token",
+  "teks": "Tambah key baru.",
+  "kode_template": "data = {\"x\": 1}\ndata[\"y\"] = 5\nprint(data[\"y\"])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 5. Baris data[\"y\"] = 5 menambah key y dengan nilai 5.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1490,
+    "soal_id": 205,
+    "teks": "5",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1491,
+    "soal_id": 205,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1492,
+    "soal_id": 205,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1493,
+    "soal_id": 205,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 206,
+  "stage_asal_id": 14,
+  "tipe": "token",
+  "teks": "Update key yang sudah ada.",
+  "kode_template": "data = {\"x\": 3}\ndata[\"x\"] = 8\nprint(data[\"x\"])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 8. Nilai key x diganti dari 3 menjadi 8.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1494,
+    "soal_id": 206,
+    "teks": "8",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1495,
+    "soal_id": 206,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1496,
+    "soal_id": 206,
+    "teks": "11",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1497,
+    "soal_id": 206,
+    "teks": "x",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 207,
+  "stage_asal_id": 14,
+  "tipe": "token",
+  "teks": "Jumlah key dictionary.",
+  "kode_template": "data = {\"a\": 1, \"b\": 2, \"c\": 3}\nprint(len(data))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 3. len() pada dictionary menghitung jumlah key, yaitu 3.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1498,
+    "soal_id": 207,
+    "teks": "3",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1499,
+    "soal_id": 207,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1500,
+    "soal_id": 207,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1501,
+    "soal_id": 207,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 208,
+  "stage_asal_id": 14,
+  "tipe": "token",
+  "teks": "Cek key dengan in.",
+  "kode_template": "data = {\"warna\": \"biru\"}\nprint(\"warna\" in data)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: True. Key warna ada di dictionary, jadi hasilnya True.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1502,
+    "soal_id": 208,
+    "teks": "True",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1503,
+    "soal_id": 208,
+    "teks": "False",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1504,
+    "soal_id": 208,
+    "teks": "\"biru\"",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1505,
+    "soal_id": 208,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 209,
+  "stage_asal_id": 14,
+  "tipe": "token",
+  "teks": "Nilai default dengan get.",
+  "kode_template": "data = {\"x\": 1}\nprint(data.get(\"y\", 0))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 0. Key y tidak ada, jadi get() memakai nilai default 0.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1506,
+    "soal_id": 209,
+    "teks": "0",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1507,
+    "soal_id": 209,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1508,
+    "soal_id": 209,
+    "teks": "None",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1509,
+    "soal_id": 209,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 210,
+  "stage_asal_id": 14,
+  "tipe": "token",
+  "teks": "Hitung key setelah menambah.",
+  "kode_template": "data = {\"a\": 1}\ndata[\"b\"] = 2\ndata[\"c\"] = 3\nprint(len(data))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 3. Setelah dua key ditambahkan, totalnya ada tiga key.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1510,
+    "soal_id": 210,
+    "teks": "3",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1511,
+    "soal_id": 210,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1512,
+    "soal_id": 210,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1513,
+    "soal_id": 210,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 211,
+  "stage_asal_id": 15,
+  "tipe": "token",
+  "teks": "Ubah ke huruf besar.",
+  "kode_template": "print(\"laut\".upper())",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: LAUT. upper() mengubah semua huruf menjadi besar.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1514,
+    "soal_id": 211,
+    "teks": "LAUT",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1515,
+    "soal_id": 211,
+    "teks": "laut",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1516,
+    "soal_id": 211,
+    "teks": "Laut",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1517,
+    "soal_id": 211,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 212,
+  "stage_asal_id": 15,
+  "tipe": "token",
+  "teks": "Ubah ke huruf kecil.",
+  "kode_template": "print(\"LAUT\".lower())",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: laut. lower() mengubah semua huruf menjadi kecil.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1518,
+    "soal_id": 212,
+    "teks": "laut",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1519,
+    "soal_id": 212,
+    "teks": "LAUT",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1520,
+    "soal_id": 212,
+    "teks": "Laut",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1521,
+    "soal_id": 212,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 213,
+  "stage_asal_id": 15,
+  "tipe": "token",
+  "teks": "Ganti kata.",
+  "kode_template": "print(\"laut biru\".replace(\"biru\", \"hijau\"))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: laut hijau. replace() mengganti semua kata biru dengan hijau.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1522,
+    "soal_id": 213,
+    "teks": "laut hijau",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1523,
+    "soal_id": 213,
+    "teks": "laut biru",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1524,
+    "soal_id": 213,
+    "teks": "hijau biru",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1525,
+    "soal_id": 213,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 214,
+  "stage_asal_id": 15,
+  "tipe": "token",
+  "teks": "Split dan hitung kata.",
+  "kode_template": "print(len(\"ikan laut dalam\".split()))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 3. split() memecah teks menjadi tiga kata.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1526,
+    "soal_id": 214,
+    "teks": "3",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1527,
+    "soal_id": 214,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1528,
+    "soal_id": 214,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1529,
+    "soal_id": 214,
+    "teks": "15",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 215,
+  "stage_asal_id": 15,
+  "tipe": "token",
+  "teks": "Hapus spasi tepi.",
+  "kode_template": "print(\"  kapal  \".strip())",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: kapal. strip() menghapus spasi di awal dan akhir teks.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1530,
+    "soal_id": 215,
+    "teks": "kapal",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1531,
+    "soal_id": 215,
+    "teks": "\"  kapal  \"",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1532,
+    "soal_id": 215,
+    "teks": "kapal  ",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1533,
+    "soal_id": 215,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 216,
+  "stage_asal_id": 15,
+  "tipe": "token",
+  "teks": "Output f-string.",
+  "kode_template": "nama = \"Budi\"\numur = 25\nprint(f\"Nama: {nama}, Umur: {umur}\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Nama: Budi, Umur: 25. f-string mengisi nama dan umur dengan nilai variabelnya.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1534,
+    "soal_id": 216,
+    "teks": "Nama: Budi, Umur: 25",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1535,
+    "soal_id": 216,
+    "teks": "Nama: {nama}, Umur: {umur}",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1536,
+    "soal_id": 216,
+    "teks": "Nama: Budi, Umur: {umur}",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1537,
+    "soal_id": 216,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 217,
+  "stage_asal_id": 15,
+  "tipe": "token",
+  "teks": "Cek awalan teks.",
+  "kode_template": "print(\"kapal\".startswith(\"ka\"))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: True. kapal diawali ka, jadi startswith() bernilai True.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1538,
+    "soal_id": 217,
+    "teks": "True",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1539,
+    "soal_id": 217,
+    "teks": "False",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1540,
+    "soal_id": 217,
+    "teks": "\"ka\"",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1541,
+    "soal_id": 217,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 218,
+  "stage_asal_id": 16,
+  "tipe": "token",
+  "teks": "Kata kunci definisi fungsi.",
+  "kode_template": "___ sapa():\n    print(\"Halo\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: def. Fungsi di Python didefinisikan dengan def.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1542,
+    "soal_id": 218,
+    "teks": "def",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1543,
+    "soal_id": 218,
+    "teks": "func",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1544,
+    "soal_id": 218,
+    "teks": "function",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1545,
+    "soal_id": 218,
+    "teks": "lambda",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 219,
+  "stage_asal_id": 16,
+  "tipe": "token",
+  "teks": "Fungsi mengembalikan hasil.",
+  "kode_template": "def tambah(a, b):\n    return a + b\nprint(tambah(2, 3))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 5. 2 + 3 dikembalikan oleh return, lalu dicetak sebagai 5.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1546,
+    "soal_id": 219,
+    "teks": "5",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1547,
+    "soal_id": 219,
+    "teks": "23",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1548,
+    "soal_id": 219,
+    "teks": "a + b",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1549,
+    "soal_id": 219,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 220,
+  "stage_asal_id": 16,
+  "tipe": "token",
+  "teks": "Fungsi dengan satu parameter.",
+  "kode_template": "def kuadrat(x):\n    return x * x\nprint(kuadrat(4))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 16. 4 x 4 = 16.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1550,
+    "soal_id": 220,
+    "teks": "16",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1551,
+    "soal_id": 220,
+    "teks": "8",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1552,
+    "soal_id": 220,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1553,
+    "soal_id": 220,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 221,
+  "stage_asal_id": 16,
+  "tipe": "token",
+  "teks": "Panggil fungsi tanpa argumen.",
+  "kode_template": "def halo():\n    return \"Halo\"\nprint(halo())",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Halo. Fungsi halo() mengembalikan teks Halo.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1554,
+    "soal_id": 221,
+    "teks": "Halo",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1555,
+    "soal_id": 221,
+    "teks": "halo",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1556,
+    "soal_id": 221,
+    "teks": "()",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1557,
+    "soal_id": 221,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 222,
+  "stage_asal_id": 16,
+  "tipe": "token",
+  "teks": "Fungsi tanpa return.",
+  "kode_template": "def diam():\n    pass\nprint(diam())",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: None. Fungsi tanpa return mengembalikan None.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1558,
+    "soal_id": 222,
+    "teks": "None",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1559,
+    "soal_id": 222,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1560,
+    "soal_id": 222,
+    "teks": "\"\"",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1561,
+    "soal_id": 222,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 223,
+  "stage_asal_id": 16,
+  "tipe": "token",
+  "teks": "Fungsi dua parameter.",
+  "kode_template": "def kali(a, b):\n    return a * b\nprint(kali(3, 4))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 12. 3 x 4 = 12.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1562,
+    "soal_id": 223,
+    "teks": "12",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1563,
+    "soal_id": 223,
+    "teks": "7",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1564,
+    "soal_id": 223,
+    "teks": "34",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1565,
+    "soal_id": 223,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 224,
+  "stage_asal_id": 16,
+  "tipe": "token",
+  "teks": "Variabel di dalam fungsi.",
+  "kode_template": "def nilai():\n    x = 7\n    return x\nprint(nilai())",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 7. Fungsi mengembalikan nilai variabel lokal x, yaitu 7.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1566,
+    "soal_id": 224,
+    "teks": "7",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1567,
+    "soal_id": 224,
+    "teks": "x",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1568,
+    "soal_id": 224,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1569,
+    "soal_id": 224,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 225,
+  "stage_asal_id": 17,
+  "tipe": "token",
+  "teks": "Default parameter dipakai.",
+  "kode_template": "def hitung(a, b=4):\n    return a + b\nprint(hitung(3))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 7. Karena b tidak diberikan, nilainya memakai default 4; 3 + 4 = 7.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1570,
+    "soal_id": 225,
+    "teks": "7",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1571,
+    "soal_id": 225,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1572,
+    "soal_id": 225,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1573,
+    "soal_id": 225,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 226,
+  "stage_asal_id": 17,
+  "tipe": "token",
+  "teks": "Default ditimpa argumen.",
+  "kode_template": "def hitung(a, b=4):\n    return a + b\nprint(hitung(3, 6))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 9. b diisi 6, jadi 3 + 6 = 9.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1574,
+    "soal_id": 226,
+    "teks": "9",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1575,
+    "soal_id": 226,
+    "teks": "7",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1576,
+    "soal_id": 226,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1577,
+    "soal_id": 226,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 227,
+  "stage_asal_id": 17,
+  "tipe": "token",
+  "teks": "Keyword argument.",
+  "kode_template": "def info(nama, umur):\n    return f\"{nama} {umur}\"\nprint(info(umur=20, nama=\"Ali\"))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Ali 20. Keyword argument dipasangkan sesuai nama parameter.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1578,
+    "soal_id": 227,
+    "teks": "Ali 20",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1579,
+    "soal_id": 227,
+    "teks": "20 Ali",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1580,
+    "soal_id": 227,
+    "teks": "Ali umur",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1581,
+    "soal_id": 227,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 228,
+  "stage_asal_id": 17,
+  "tipe": "token",
+  "teks": "Default harus di belakang.\nMana yang valid?",
+  "kode_template": "# pilih definisi",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: def f(a, b=1):. Parameter tanpa default harus ditulis sebelum parameter yang punya default.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1582,
+    "soal_id": 228,
+    "teks": "def f(a, b=1):",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1583,
+    "soal_id": 228,
+    "teks": "def f(a=1, b):",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1584,
+    "soal_id": 228,
+    "teks": "def f(a=1, b=2, c):",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1585,
+    "soal_id": 228,
+    "teks": "def f(=a, b):",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 229,
+  "stage_asal_id": 17,
+  "tipe": "token",
+  "teks": "Beberapa default.",
+  "kode_template": "def hitung(a, b=2, c=3):\n    return a + b + c\nprint(hitung(1))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 6. b dan c memakai default, jadi 1 + 2 + 3 = 6.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1586,
+    "soal_id": 229,
+    "teks": "6",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1587,
+    "soal_id": 229,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1588,
+    "soal_id": 229,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1589,
+    "soal_id": 229,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 230,
+  "stage_asal_id": 17,
+  "tipe": "token",
+  "teks": "Argumen posisi.",
+  "kode_template": "def kurang(a, b):\n    return a - b\nprint(kurang(10, 3))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 7. Argumen pertama 10, kedua 3; 10 - 3 = 7.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1590,
+    "soal_id": 230,
+    "teks": "7",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1591,
+    "soal_id": 230,
+    "teks": "-7",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1592,
+    "soal_id": 230,
+    "teks": "13",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1593,
+    "soal_id": 230,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 231,
+  "stage_asal_id": 17,
+  "tipe": "token",
+  "teks": "Default string.",
+  "kode_template": "def sapa(nama=\"Nelayan\"):\n    return \"Halo \" + nama\nprint(sapa())",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Halo Nelayan. Tanpa argumen, nama memakai default Nelayan.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1594,
+    "soal_id": 231,
+    "teks": "Halo Nelayan",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1595,
+    "soal_id": 231,
+    "teks": "Halo",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1596,
+    "soal_id": 231,
+    "teks": "Nelayan",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1597,
+    "soal_id": 231,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 232,
+  "stage_asal_id": 18,
+  "tipe": "token",
+  "teks": "Pembagian nol.",
+  "kode_template": "try:\n    print(5 / 0)\nexcept ZeroDivisionError:\n    print(\"Error\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Error. Pembagian dengan nol memicu ZeroDivisionError dan masuk ke except.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1598,
+    "soal_id": 232,
+    "teks": "Error",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1599,
+    "soal_id": 232,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1600,
+    "soal_id": 232,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1601,
+    "soal_id": 232,
+    "teks": "tidak ada output",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 233,
+  "stage_asal_id": 18,
+  "tipe": "token",
+  "teks": "Indeks di luar batas.",
+  "kode_template": "try:\n    data = [1, 2]\n    print(data[5])\nexcept IndexError:\n    print(\"Error\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Error. Indeks 5 tidak ada, sehingga memicu IndexError.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1602,
+    "soal_id": 233,
+    "teks": "Error",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1603,
+    "soal_id": 233,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1604,
+    "soal_id": 233,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1605,
+    "soal_id": 233,
+    "teks": "None",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 234,
+  "stage_asal_id": 18,
+  "tipe": "token",
+  "teks": "Konversi teks gagal.",
+  "kode_template": "try:\n    int(\"abc\")\nexcept ValueError:\n    print(\"Gagal\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Gagal. int(\"abc\") tidak valid dan memicu ValueError.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1606,
+    "soal_id": 234,
+    "teks": "Gagal",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1607,
+    "soal_id": 234,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1608,
+    "soal_id": 234,
+    "teks": "abc",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1609,
+    "soal_id": 234,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 235,
+  "stage_asal_id": 18,
+  "tipe": "token",
+  "teks": "Else berjalan jika tidak ada error.",
+  "kode_template": "try:\n    x = 10\nexcept:\n    print(\"Error\")\nelse:\n    print(\"Sukses\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Sukses. Tidak ada error, jadi blok else dijalankan.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1610,
+    "soal_id": 235,
+    "teks": "Sukses",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1611,
+    "soal_id": 235,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1612,
+    "soal_id": 235,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1613,
+    "soal_id": 235,
+    "teks": "tidak ada output",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 236,
+  "stage_asal_id": 18,
+  "tipe": "token",
+  "teks": "Finally selalu berjalan.\nBerapa print?",
+  "kode_template": "try:\n    print(\"A\")\nexcept:\n    print(\"B\")\nfinally:\n    print(\"C\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2. Print A berjalan, lalu finally mencetak C; total dua print.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1614,
+    "soal_id": 236,
+    "teks": "2",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1615,
+    "soal_id": 236,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1616,
+    "soal_id": 236,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1617,
+    "soal_id": 236,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 237,
+  "stage_asal_id": 18,
+  "tipe": "token",
+  "teks": "Except menangkap error.",
+  "kode_template": "try:\n    print(1 / 0)\nexcept:\n    print(\"Tertangkap\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Tertangkap. Semua error ditangkap oleh except tanpa tipe.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1618,
+    "soal_id": 237,
+    "teks": "Tertangkap",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1619,
+    "soal_id": 237,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1620,
+    "soal_id": 237,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1621,
+    "soal_id": 237,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 238,
+  "stage_asal_id": 18,
+  "tipe": "token",
+  "teks": "Try tanpa error.",
+  "kode_template": "try:\n    print(\"Aman\")\nexcept:\n    print(\"Error\")",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Aman. Karena tidak ada error, blok try selesai normal.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1622,
+    "soal_id": 238,
+    "teks": "Aman",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1623,
+    "soal_id": 238,
+    "teks": "Error",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1624,
+    "soal_id": 238,
+    "teks": "Aman\nError",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1625,
+    "soal_id": 238,
+    "teks": "tidak ada output",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 239,
+  "stage_asal_id": 19,
+  "tipe": "token",
+  "teks": "Fungsi filter genap.",
+  "kode_template": "def genap(nums):\n    hasil = []\n    for n in nums:\n        if n % 2 == 0:\n            hasil.append(n)\n    return hasil\nprint(len(genap([1,2,3,4])))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2. Bilangan genapnya 2 dan 4, jadi panjang hasilnya 2.",
+  "poin": 10,
+  "urutan": 6,
+  "pilihan": [
+   {
+    "id": 1626,
+    "soal_id": 239,
+    "teks": "2",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1627,
+    "soal_id": 239,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1628,
+    "soal_id": 239,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1629,
+    "soal_id": 239,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 240,
+  "stage_asal_id": 19,
+  "tipe": "token",
+  "teks": "Fungsi menjumlahkan isi list.",
+  "kode_template": "def total(nums):\n    t = 0\n    for n in nums:\n        t = t + n\n    return t\nprint(total([2, 3, 5]))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 10. 2 + 3 + 5 = 10.",
+  "poin": 10,
+  "urutan": 7,
+  "pilihan": [
+   {
+    "id": 1630,
+    "soal_id": 240,
+    "teks": "10",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1631,
+    "soal_id": 240,
+    "teks": "8",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1632,
+    "soal_id": 240,
+    "teks": "30",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1633,
+    "soal_id": 240,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 241,
+  "stage_asal_id": 19,
+  "tipe": "token",
+  "teks": "Fungsi balik list.",
+  "kode_template": "def balik(lst):\n    return lst[::-1]\nprint(balik([1, 2, 3])[-1])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 1. Hasil baliknya [3, 2, 1]; elemen terakhirnya 1.",
+  "poin": 10,
+  "urutan": 8,
+  "pilihan": [
+   {
+    "id": 1634,
+    "soal_id": 241,
+    "teks": "1",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1635,
+    "soal_id": 241,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1636,
+    "soal_id": 241,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1637,
+    "soal_id": 241,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 242,
+  "stage_asal_id": 19,
+  "tipe": "token",
+  "teks": "List comprehension kuadrat.",
+  "kode_template": "angka = [2, 3, 4]\nhasil = [x * x for x in angka]\nprint(hasil[0])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 4. Elemen pertama 2 dikuadratkan menjadi 4.",
+  "poin": 10,
+  "urutan": 9,
+  "pilihan": [
+   {
+    "id": 1638,
+    "soal_id": 242,
+    "teks": "4",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1639,
+    "soal_id": 242,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1640,
+    "soal_id": 242,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1641,
+    "soal_id": 242,
+    "teks": "8",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 243,
+  "stage_asal_id": 19,
+  "tipe": "token",
+  "teks": "List comprehension filter.",
+  "kode_template": "nums = [1, 2, 3, 4, 5]\nhasil = [x for x in nums if x > 3]\nprint(len(hasil))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2. Yang lebih dari 3 adalah 4 dan 5, jadi ada 2.",
+  "poin": 10,
+  "urutan": 10,
+  "pilihan": [
+   {
+    "id": 1642,
+    "soal_id": 243,
+    "teks": "2",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1643,
+    "soal_id": 243,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1644,
+    "soal_id": 243,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1645,
+    "soal_id": 243,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 244,
+  "stage_asal_id": 19,
+  "tipe": "token",
+  "teks": "Fungsi menghitung elemen besar.",
+  "kode_template": "def hitung(nums):\n    c = 0\n    for n in nums:\n        if n > 5:\n            c = c + 1\n    return c\nprint(hitung([4, 6, 8, 2]))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 2. Yang lebih dari 5 adalah 6 dan 8, jadi ada 2.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1646,
+    "soal_id": 244,
+    "teks": "2",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1647,
+    "soal_id": 244,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1648,
+    "soal_id": 244,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1649,
+    "soal_id": 244,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 245,
+  "stage_asal_id": 19,
+  "tipe": "token",
+  "teks": "Fungsi mengembalikan list baru.",
+  "kode_template": "def kali(nums, k):\n    return [n * k for n in nums]\nprint(kali([1, 2], 3)[1])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 6. List hasilnya [3, 6]; elemen indeks 1 adalah 6.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1650,
+    "soal_id": 245,
+    "teks": "6",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1651,
+    "soal_id": 245,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1652,
+    "soal_id": 245,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1653,
+    "soal_id": 245,
+    "teks": "9",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 246,
+  "stage_asal_id": 20,
+  "tipe": "token",
+  "teks": "Nested loop 3 x 2.\nBerapa total print?",
+  "kode_template": "for i in range(3):\n    for j in range(2):\n        print(i, j)",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 6. Loop luar 3 kali dan loop dalam 2 kali, jadi 3 x 2 = 6.",
+  "poin": 10,
+  "urutan": 11,
+  "pilihan": [
+   {
+    "id": 1654,
+    "soal_id": 246,
+    "teks": "6",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1655,
+    "soal_id": 246,
+    "teks": "5",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1656,
+    "soal_id": 246,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1657,
+    "soal_id": 246,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 247,
+  "stage_asal_id": 20,
+  "tipe": "token",
+  "teks": "Akses list di dalam dictionary.",
+  "kode_template": "data = {\"items\": [10, 20, 30]}\nprint(data[\"items\"][1])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 20. Indeks 1 dari list [10, 20, 30] adalah 20.",
+  "poin": 10,
+  "urutan": 12,
+  "pilihan": [
+   {
+    "id": 1658,
+    "soal_id": 247,
+    "teks": "20",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1659,
+    "soal_id": 247,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1660,
+    "soal_id": 247,
+    "teks": "30",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1661,
+    "soal_id": 247,
+    "teks": "1",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 248,
+  "stage_asal_id": 20,
+  "tipe": "token",
+  "teks": "Fungsi total data tangkapan.",
+  "kode_template": "def total(data):\n    t = 0\n    for n in data:\n        t = t + n\n    return t\nprint(total([4, 5, 6]))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 15. 4 + 5 + 6 = 15.",
+  "poin": 10,
+  "urutan": 13,
+  "pilihan": [
+   {
+    "id": 1662,
+    "soal_id": 248,
+    "teks": "15",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1663,
+    "soal_id": 248,
+    "teks": "456",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1664,
+    "soal_id": 248,
+    "teks": "10",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1665,
+    "soal_id": 248,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 249,
+  "stage_asal_id": 20,
+  "tipe": "token",
+  "teks": "Try/except output.",
+  "kode_template": "def bagi(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"Error\"\nprint(bagi(8, 0))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: Error. Pembagian dengan nol ditangkap dan mengembalikan teks Error.",
+  "poin": 10,
+  "urutan": 14,
+  "pilihan": [
+   {
+    "id": 1666,
+    "soal_id": 249,
+    "teks": "Error",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1667,
+    "soal_id": 249,
+    "teks": "0",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1668,
+    "soal_id": 249,
+    "teks": "8",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1669,
+    "soal_id": 249,
+    "teks": "None",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 250,
+  "stage_asal_id": 20,
+  "tipe": "token",
+  "teks": "Comprehension output.",
+  "kode_template": "hasil = [x * 2 for x in [1, 2, 3]]\nprint(hasil[1])",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 4. List hasilnya [2, 4, 6]; elemen indeks 1 adalah 4.",
+  "poin": 10,
+  "urutan": 15,
+  "pilihan": [
+   {
+    "id": 1670,
+    "soal_id": 250,
+    "teks": "4",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1671,
+    "soal_id": 250,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1672,
+    "soal_id": 250,
+    "teks": "6",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1673,
+    "soal_id": 250,
+    "teks": "3",
+    "benar": 0,
+    "urutan": 4
+   }
+  ]
+ },
+ {
+  "id": 251,
+  "stage_asal_id": 20,
+  "tipe": "token",
+  "teks": "Split + dictionary.",
+  "kode_template": "teks = \"a b c\"\ndata = {k: len(k) for k in teks.split()}\nprint(len(data))",
+  "jawaban_benar": null,
+  "pembahasan": "Jawaban benar: 3. Teks dipecah menjadi tiga kata, jadi dictionary punya tiga key.",
+  "poin": 10,
+  "urutan": 16,
+  "pilihan": [
+   {
+    "id": 1674,
+    "soal_id": 251,
+    "teks": "3",
+    "benar": 1,
+    "urutan": 1
+   },
+   {
+    "id": 1675,
+    "soal_id": 251,
+    "teks": "2",
+    "benar": 0,
+    "urutan": 2
+   },
+   {
+    "id": 1676,
+    "soal_id": 251,
+    "teks": "4",
+    "benar": 0,
+    "urutan": 3
+   },
+   {
+    "id": 1677,
+    "soal_id": 251,
+    "teks": "1",
     "benar": 0,
     "urutan": 4
    }

@@ -6,21 +6,22 @@ Semua permainan berjalan **offline** di perangkat; aplikasi tidak meminta izin i
 ## Mode Belajar (tim Logika Mode Pemula)
 
 - 20 stage dalam dua peta: **Samudra Pasifik** (stage 1-10, stage 10 = Boss) dan **Antartika** (stage 11-20, stage 20 = Boss). Antartika terbuka setelah seluruh stage 1-10 selesai; belum ada perairan lain.
-- Tiap stage: Materi (satu kalimat, contoh kode, keluaran) lalu Kuis 5 soal pilihan ganda.
+- Tiap stage: Materi (satu kalimat, contoh kode, keluaran) lalu Kuis **15 soal** pilihan ganda (**20 soal** untuk Boss).
 - **Konfirmasi jawaban**: mengetuk opsi hanya menandai pilihan (kail dilempar), jawaban belum tersubmit. Pemain harus menekan **Ya, kunci jawaban** pada lembar konfirmasi; **Periksa lagi** membatalkan tanpa mengunci jawaban atau mengubah umpan.
 - **Animasi memancing**: di atas soal ada adegan vektor yang mengikuti studi kasus stage. Kapal/dermaga memakai joran lentur dengan tali, pelampung, dan kail berumpan cacing yang digambar kode (ilustrasi tidak lagi memuat alat), perahu cadik melempar jala, penyelam membidik lalu menembak tombak setelah ikan berenang masuk, lubang es memakai tali vertikal, bubu memakai tali pengangkat, dan boss trawler memakai pukat. Animasi aksi baru berjalan saat jawaban dikunci (bukan saat memilih opsi). Ikan tidak tampil saat adegan tenang dan menghilang setelah ditarik.
-- **Studi kasus per peta**: setiap peta memakai studi kasus yang sama (kapal, dermaga, cadik, penyelam, bubu, boss) tetapi ilustrasinya menyesuaikan lokasi. Peta Antartika memakai varian `*_antartika` (bongkahan es, gunung es di cakrawala, salju, aurora) dengan titik jangkar dan animasi yang sama. Memancing di lubang es adalah ciri khas Antartika (stage 12, 15, 19); Pasifik stage 5 memakai kapal. Pemetaan ada di `MemancingAdegan.kt`.
+- **Studi kasus per peta**: setiap peta memakai studi kasus yang sama (kapal, dermaga, cadik, penyelam, bubu, boss) tetapi ilustrasinya menyesuaikan lokasi. Peta Antartika memakai varian `*_antartika` (bongkahan es, gunung es di cakrawala, salju, aurora) dengan titik jangkar dan animasi yang sama. Memancing di lubang es adalah ciri khas Antartika (stage 12, 15, 19); Pasifik stage 5 memakai kapal. Pemetaan ada di `MemancingAdegan.kt`. **Tema terang memakai suasana memancing pagi** (`adegan_*_pagi` + peta `_terang`), tema gelap tetap memancing malam; aktor, alat, dan titik jangkar sama di kedua varian.
 - **Ikan dan kelangkaan**: bingkai kartu, aura, dan lambang tier berbeda bentuknya (bukan hanya warna). Lihat `Kelangkaan.kt`: Biasa polos, Langka siku kristal + permata, Epik cincin ganda + bintang mengorbit, Legenda bingkai emas + mahkota + sinar, Mitos bingkai pelangi berputar + api + pusaran.
-- **Umpan (nyawa)**: maksimum 5 dan pulih 1 umpan tiap 15 menit. Jawaban salah tidak langsung mengurangi umpan; umpan berkurang **1 sekali** saat stage selesai jika terdapat **minimal 3 jawaban salah**. Umpan 0 membuka layar 11 (hitung mundur) saat mencoba memulai stage berikutnya.
-- **Lulus stage**: skor benar/5 × 100 ≥ 70 untuk stage biasa. **Boss Stage 10 dan Stage 20 lulus di 4 dari 5 (80%)**.
+- **Umpan (kail/nyawa)**: tampil sebagai **5 kail**, tetapi setiap kail punya dua tingkat (setengah kail), jadi totalnya **10 setengah kail**. Setiap jawaban salah yang dikunci memotong **½ kail**; jawaban benar tidak memotong. Kail pulih **½ setiap 7,5 menit** (1 kail penuh = 15 menit, dari kosong sampai penuh = 75 menit). Angka di indikator memakai satuan kail (`3½/5`), dan ikon setengah tampil dengan separuh gambar menghitam. Mengetuk indikator membuka ringkasan waktu: ½ kail berikutnya, 1 kail penuh, dan total sampai semua penuh.
+- **Kail habis**: bila sisa kail mencapai 0 di tengah kuis, pembahasan jawaban terakhir tetap tampil sebentar, lalu overlay **Kail habis** muncul. Stage dicatat sebagai percobaan gagal (tanpa XP/ikan/bonus), sesi dihapus, dan kuis harus diulang dari soal 1. Stage baru tidak bisa dimulai selama kail masih 0. Kail habis tepat di soal terakhir tetap membuat stage gagal walau skor sudah mencukupi.
+- **Lulus stage**: stage biasa lulus bila benar **≥ 12 dari 15 soal (75% → skor 80)**. **Boss Stage 10 dan Stage 20 lulus di 16 dari 20 (80% → skor 80)**. Skor stage = benar/jumlah soal × 100.
 - Lulus membuka stage berikutnya. Skor terbaik, combo tertinggi, dan percobaan disimpan di `progres_stage`.
 - **Transisi berlayar antar-stage**: menekan **Stage Berikutnya** / **Menuju Boss** menutup seluruh layar dengan animasi kapal berlayar (`TransisiStage`, ±2,2 dtk) sebelum layar Materi/Boss baru dipasang. Pasifik memakai laut tropis, Antartika laut es; reduce motion hanya memudar singkat. Animasi tidak dipicu tombol lain (Coba Lagi, Kembali ke Peta, pindah tab).
 - **Layar Kuis dan Sandbox memakai satu kolom maks. 480 dp yang dipusatkan** (layar umum lain 560 dp) supaya tablet tidak melar. **Kuis** menggulir sebagai satu halaman: kepala ringkas dua baris (nama stage + XP, lalu progres + nomor soal), adegan memancing, kartu soal + kode, empat pilihan **A–D bertumpuk selebar layar**, lalu pembahasan. Setelah jawaban dikunci, adegan pancingan ditonton sampai ikan tertangkap atau kail putus, baru halaman bergeser otomatis ke kartu pembahasan; tiap pilihan ikut menampilkan penjelasan singkat (benar/salah) dari data kuis. Lencana peringatan boss hanya muncul ±2,2 dtk lalu memudar. **Sandbox** menyembunyikan papan misi saat keyboard terbuka (bukan mengecilkannya) dan menggantinya dengan baris `Misi X · judul` + tombol **Peta** yang membuka papan layar penuh; menekan **Jalankan** menutup mode mengetik supaya papan inline dan animasi kapal kembali terlihat, sedangkan menutup peta mengembalikan fokus dan keyboard sehingga mode mengetik tetap berjalan (`TataLetakResponsif`).
 - **Dua peta**: gerbang di ujung Samudra Pasifik membuka peta Antartika setelah stage 1-10 selesai. Chip kiri atas di peta Antartika kembali ke Pasifik, dan progres dihitung per peta (`x/10`).
-- **Sesi kuis tersimpan otomatis**: posisi soal, urutan soal, jumlah benar/salah, combo, dan XP sesi disimpan sementara. Ikon kompas di Peta menggeser peta ke stage yang terakhir dikerjakan; membuka stage tersebut lewat node/Berlayar melanjutkan tepat di soal terakhir. Sesi dihapus setelah kuis selesai, sehingga mengulang stage dimulai dari soal 1.
+- **Sesi kuis tersimpan otomatis**: posisi soal, urutan soal, urutan opsi, jumlah benar/salah, combo, dan XP sesi disimpan sementara. Ikon kompas di Peta menggeser peta ke stage yang terakhir dikerjakan; membuka stage tersebut lewat node/Berlayar melanjutkan tepat di soal terakhir. Sesi dihapus setelah kuis selesai atau gagal karena kail habis, sehingga mengulang stage dimulai dari soal 1.
 - **Mengetuk node di Peta** memindahkan kapal ke node itu dan membuka lembar info. Stage yang sudah selesai menampilkan tombol **Coba Tantang Ulang** untuk mengulang kuisnya.
-- **Pengacakan soal**: percobaan pertama memakai urutan kurikulum; saat stage diulang (sudah pernah diselesaikan), urutan soal diacak agar tidak dihafal. Urutan pilihan jawaban tetap.
-- Jawaban benar memberi **+25 XP** dan menaikkan combo; jawaban salah mereset combo ke 0.
+- **Pengacakan soal**: urutan soal **selalu diacak**, termasuk pada percobaan pertama. Urutan opsi jawaban juga diacak per sesi dan disimpan di sesi, sehingga posisi jawaban tidak berpindah saat kuis dilanjutkan.
+- Jawaban benar memberi **+10 XP** dan menaikkan combo; jawaban salah mereset combo ke 0. Satu stage normal maksimal 150 XP, boss 200 XP.
 - Setiap stage memakai studi kasus (kapal, dermaga, selam, jala, es, bubu, trawler/boss).
 
 ### Ikan dan kelangkaan
@@ -39,7 +40,7 @@ Katalog berisi **58 ikan** dan seluruhnya sudah berilustrasi penuh (versi berwar
 
 Urutan 25 ikan inti (target stage dan hadiah khusus): Teri, Bandeng, Bawal, Mujair, Nila, Lele, Patin, Gurame, Sepat, Krill, Penguin, Seal, Orca, Albatros, Hiu Paus, Lumba-lumba, Gurita, Naga Laut, Paus Biru, Gabus, Kerapu, Barakuda, Tenggiri, Arwana, Hiu Merah.
 33 ikan tangkapan sampingan (Kakap Merah sampai Hiu Putih Raksasa) tidak menjadi target stage; kartunya menampilkan petunjuk cara mendapatkannya (perairan Pasifik atau laut dalam).
-Karena satu stage hanya 5 soal, ambang combo bonus adalah 3/4/5 dan semua bonus yang tercapai diberikan pada hasil stage.
+Karena satu stage normal berisi 15 soal (boss 20), ambang combo bonus tetap 3/4/5 dan semua bonus yang tercapai diberikan pada hasil stage.
 
 Ikan yang sama boleh ditangkap berulang; jumlah, bobot terbesar, tier terbaik, dan level/kenyang disimpan di `koleksi_ikan`.
 
@@ -52,7 +53,7 @@ Ikan yang sama boleh ditangkap berulang; jumlah, bobot terbesar, tier terbaik, d
 - Satu target ikan per tanggal, dipilih dari ikan yang stage-nya sudah selesai (fallback Stage 1).
 - Target dianggap selesai saat ikan tersebut **ditambahkan ke koleksi pada hari itu** (lewat stage atau Sandbox).
 - Hadiah **1 umpan emas** harus diklaim manual dari Beranda.
-- Umpan emas juga bisa ditukar menjadi 1 umpan biasa saat umpan belum penuh.
+- Umpan emas juga bisa ditukar menjadi **1 kail penuh** (2 setengah kail) saat kail belum penuh.
 
 ## Mode Expert / Sandbox (tim Logika Mode Expert)
 

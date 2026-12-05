@@ -88,8 +88,11 @@ fun MateriScreen(nav: AppNavigator, padding: PaddingValues) {
     // Kuis berikutnya memakai ilustrasi adegan ±4 MB; dimuat di thread latar selagi pemain membaca
     // materi agar layar kuis tidak mendekodenya di thread utama.
     val konteks = LocalContext.current
-    LaunchedEffect(d.stage.id) {
-        CacheGambar.hangatkan(konteks, listOf(adeganStage(d.stage.nomor, d.stage.tipe == "boss")))
+    LaunchedEffect(d.stage.id, warna.gelap) {
+        CacheGambar.hangatkan(
+            konteks,
+            listOf(adeganStage(d.stage.nomor, d.stage.tipe == "boss", pagi = !warna.gelap)),
+        )
     }
 
     // Sesi kuis yang belum selesai untuk stage ini, bila pemain sempat keluar di tengah kuis.

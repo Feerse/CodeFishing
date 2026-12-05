@@ -83,18 +83,23 @@ private fun durasiAksi(fase: FasePancing, jenis: JenisAdegan): Int = when (fase)
  */
 fun durasiFaseAdegan(fase: FasePancing, jenis: JenisAdegan): Int = durasiAksi(fase, jenis)
 
-// Ilustrasi adegan selalu bertema malam/dalam laut (gelap) di tema gelap MAUPUN terang, jadi semua
-// elemen yang digambar di atasnya memakai warna terang tetap. Dulu tali, ombak, salju, dan hujan
-// memakai warna tema (teksDiAdegan) yang di tema terang berupa navy gelap dan nyaris tak terlihat.
+// Ilustrasi adegan mengikuti tema: malam/dalam laut saat tema gelap, suasana memancing pagi
+// saat tema terang. Garis putih yang bagus di malam nyaris hilang di langit pagi, jadi warna
+// alat, ombak, salju, dan tombak dipilih per tema. Aura tier juga memakai palet terang.
 private val TALI_ADEGAN = Color(0xFFEAF2F4)
+private val TALI_ADEGAN_PAGI = Color(0xFF5B4632)
 private val OMBAK_ADEGAN = Color(0xFF7FC9E0)
+private val OMBAK_ADEGAN_PAGI = Color(0xFF3F8C99)
 private val SALJU_ADEGAN = Color(0xFFF4FAFC)
+private val SALJU_ADEGAN_PAGI = Color(0xFFDDF2F7)
 private val BAHAYA_ADEGAN = Color(0xFFFF6B81)
+private val BAHAYA_ADEGAN_PAGI = Color(0xFFC22F45)
 private val PELAMPUNG_ADEGAN = Color(0xFFE5384F)
 private val KILAU_ADEGAN = Color(0xFF6EE7B7)
 private val WARNA_BATANG = Color(0xFF7A4B26)
 private val WARNA_GAGANG = Color(0xFF3E2A18)
 private val WARNA_TOMBAK = Color(0xFFDDE6E9)
+private val WARNA_TOMBAK_PAGI = Color(0xFF6C828C)
 
 /**
  * Adegan kuis di atas soal. Latar memakai ilustrasi `adegan_*` yang SUDAH BERSIH dari alat
@@ -132,6 +137,12 @@ fun MemancingScene(
     val hemat = LocalEfekVisual.current.hemat
     val jenis = remember(nomorStage, varianBoss) { jenisAdeganStage(nomorStage, varianBoss) }
     val bersalju = adeganBersalju(nomorStage)
+    val pagi = !warna.gelap
+    val warnaTaliAdegan = if (pagi) TALI_ADEGAN_PAGI else TALI_ADEGAN
+    val warnaOmbakAdegan = if (pagi) OMBAK_ADEGAN_PAGI else OMBAK_ADEGAN
+    val warnaSaljuAdegan = if (pagi) SALJU_ADEGAN_PAGI else SALJU_ADEGAN
+    val warnaBahayaAdegan = if (pagi) BAHAYA_ADEGAN_PAGI else BAHAYA_ADEGAN
+    val warnaTombakAdegan = if (pagi) WARNA_TOMBAK_PAGI else WARNA_TOMBAK
 
     val transisi = rememberInfiniteTransition(label = "memancing-ambient")
     val ombakMentah = transisi.animateFloat(
@@ -244,21 +255,21 @@ fun MemancingScene(
                 // --- Lapisan 1: ambient air, tali, joran, tombak, efek permukaan ------------
                 Canvas(Modifier.fillMaxSize()) {
                     if (jenis == JenisAdegan.LubangEs) {
-                        gambarOmbak(SALJU_ADEGAN, ombak, h * 0.70f, h * 0.008f, if (hemat) 1 else 2)
-                        gambarSalju(SALJU_ADEGAN, ombak, jumlah = if (hemat) 10 else 22)
+                        gambarOmbak(warnaSaljuAdegan, ombak, h * 0.70f, h * 0.008f, if (hemat) 1 else 2)
+                        gambarSalju(warnaSaljuAdegan, ombak, jumlah = if (hemat) 10 else 22)
                     } else if (diBawahAir(jenis)) {
-                        gambarGelembung(OMBAK_ADEGAN, ombak, dasar = h * 0.96f, jumlah = if (hemat) 6 else 12)
-                        if (bersalju) gambarSalju(SALJU_ADEGAN.copy(alpha = 0.55f), ombak, jumlah = if (hemat) 8 else 22)
+                        gambarGelembung(warnaOmbakAdegan, ombak, dasar = h * 0.96f, jumlah = if (hemat) 6 else 12)
+                        if (bersalju) gambarSalju(warnaSaljuAdegan.copy(alpha = 0.55f), ombak, jumlah = if (hemat) 8 else 22)
                     } else {
-                        if (bersalju) gambarSalju(SALJU_ADEGAN, ombak, jumlah = if (hemat) 10 else 22)
+                        if (bersalju) gambarSalju(warnaSaljuAdegan, ombak, jumlah = if (hemat) 10 else 22)
                         gambarOmbak(
-                            warna = OMBAK_ADEGAN,
+                            warna = warnaOmbakAdegan,
                             fase = ombak,
                             dasar = dasarAir,
                             amplitudo = h * 0.018f,
                             jumlahGaris = if (hemat) 2 else if (jenis == JenisAdegan.Badai) 4 else 3,
                         )
-                        gambarKilauAir(OMBAK_ADEGAN, ombak, dasarAir + 8.dp.toPx())
+                        gambarKilauAir(warnaOmbakAdegan, ombak, dasarAir + 8.dp.toPx())
                     }
 
                     // Aura kelangkaan di belakang ikan target (biasa tidak punya aura).
@@ -270,13 +281,13 @@ fun MemancingScene(
                             pusat = posisiAura,
                             jari = ukuranIkanPx * 0.85f,
                             waktu = ombak,
-                            gelap = true,
+                            gelap = warna.gelap,
                             utama = warnaTierAdegan(tier),
                             alpha = st.ikanAlpha,
                         )
                     }
 
-                    val warnaTali = TALI_ADEGAN
+                    val warnaTali = warnaTaliAdegan
                     gambarSegTali(st.tali3, warnaTali)
                     gambarSegTali(st.tali2, warnaTali)
                     gambarSegTali(st.tali, warnaTali)
@@ -290,17 +301,17 @@ fun MemancingScene(
                     val bidikDari = st.garisBidikDari
                     val bidikKe = st.garisBidikKe
                     if (bidikDari != null && bidikKe != null) {
-                        gambarGarisBidik(bidikDari, bidikKe, st.garisBidikAlpha, OMBAK_ADEGAN)
+                        gambarGarisBidik(bidikDari, bidikKe, st.garisBidikAlpha, warnaOmbakAdegan)
                     }
                     val ekor = st.tombakMulai
                     val kepala = st.tombakUjung
                     if (ekor != null && kepala != null) {
-                        gambarTombak(ekor, kepala, 1f, WARNA_TOMBAK)
+                        gambarTombak(ekor, kepala, 1f, warnaTombakAdegan)
                     }
                     val jejakA = st.jejakMulai
                     val jejakB = st.jejakSelesai
                     if (jejakA != null && jejakB != null && st.jejakT > 0f) {
-                        gambarGelembungJejak(jejakA, jejakB, st.jejakT, OMBAK_ADEGAN)
+                        gambarGelembungJejak(jejakA, jejakB, st.jejakT, warnaOmbakAdegan)
                     }
 
                     val riak = st.riak
@@ -308,7 +319,7 @@ fun MemancingScene(
                         gambarRiak(
                             pusat = riak,
                             progres = st.riakT,
-                            warna = if (st.riakBahaya) BAHAYA_ADEGAN else OMBAK_ADEGAN,
+                            warna = if (st.riakBahaya) warnaBahayaAdegan else warnaOmbakAdegan,
                         )
                     }
                     val serpihan = st.serpihan
@@ -320,7 +331,7 @@ fun MemancingScene(
                         gambarPercikan(splash, st.splashT, Color.White, jumlah = if (hemat) 8 else 16)
                     }
                     if (varianBoss) {
-                        gambarHujan(TALI_ADEGAN, ombak, jumlah = if (hemat) 12 else 26)
+                        gambarHujan(warnaTaliAdegan, ombak, jumlah = if (hemat) 12 else 26)
                     }
                     if (varianBoss && !kurangiGerak && !hemat && kilatState.value > 0.92f) {
                         drawRect(Color.White.copy(alpha = 0.16f))
@@ -384,7 +395,7 @@ fun MemancingScene(
                         if (pelampung != null && kail != null && st.pelampungAlpha > 0.01f) {
                             // Tali pendek di bawah pelampung menuju kail.
                             drawLine(
-                                color = TALI_ADEGAN.copy(alpha = 0.55f * st.pelampungAlpha),
+                                color = warnaTaliAdegan.copy(alpha = 0.55f * st.pelampungAlpha),
                                 start = pelampung,
                                 end = kail,
                                 strokeWidth = 1.dp.toPx(),
@@ -478,15 +489,18 @@ fun MemancingScene(
             }
 
             // Scrim tipis supaya chip dan efek tetap terbaca di atas adegan yang ramai.
+            // Pemandangan pagi sudah terang, jadi scrim dibuat lebih ringan agar tidak terlihat mendung.
+            val scrimAtas = if (pagi) 0.10f else 0.22f
+            val scrimBawah = if (pagi) 0.14f else 0.30f
             Box(
                 Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.22f),
+                            0f to Color.Black.copy(alpha = scrimAtas),
                             0.28f to Color.Transparent,
                             0.74f to Color.Transparent,
-                            1f to Color.Black.copy(alpha = 0.30f),
+                            1f to Color.Black.copy(alpha = scrimBawah),
                         ),
                     ),
             )

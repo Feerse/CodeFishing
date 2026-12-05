@@ -84,7 +84,7 @@ class SeedLoader(
                     kode_template = o.optStringOrNull("kode_template"),
                     jawaban_benar = o.optStringOrNull("jawaban_benar"),
                     pembahasan = o.getString("pembahasan"),
-                    poin = o.optInt("poin", 25),
+                    poin = o.optInt("poin", 10),
                     urutan = o.getInt("urutan"),
                 )
             })
@@ -102,6 +102,9 @@ class SeedLoader(
                     )
                 }
             })
+            // Komposisi adalah pemetaan tetap; bersihkan dulu agar perubahan urutan
+            // dan jumlah soal tidak bentrok dengan unique index (stage_id, urutan).
+            db.contentDao().hapusSemuaKomposisi()
             db.contentDao().insertKomposisi(bacaArray("komposisi_kuis.json").map { o ->
                 KomposisiKuisEntity(
                     id = o.getInt("id"),
@@ -142,7 +145,7 @@ class SeedLoader(
                 )
             }
             if (db.baitDao().get() == null) {
-                db.baitDao().simpan(UmpanEntity(pemain_id = 1, sisa = 5, maks = 5, interval_menit = 15))
+                db.baitDao().simpan(UmpanEntity(pemain_id = 1, sisa = 10, maks = 5, interval_menit = 15))
             }
             if (db.settingsDao().get() == null) {
                 db.settingsDao().simpan(PengaturanEntity(pemain_id = 1))
@@ -175,7 +178,7 @@ class SeedLoader(
         if (isNull(key) || !has(key)) null else optInt(key)
 
     companion object {
-        private const val SEED_VERSION = 12
+        private const val SEED_VERSION = 13
         private const val KEY_SEED_VERSION = "seed_version"
     }
 }

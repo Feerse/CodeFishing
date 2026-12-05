@@ -75,4 +75,16 @@ class AsetPerformaTest {
         for (f in adegan) assertEquals(f.name, 1200, ImageIO.read(f).width)
         assertFalse(png("latar_").isEmpty())
     }
+
+    @Test
+    fun setiapAdeganPunyaVarianPagi() {
+        // Tema terang memakai ilustrasi memancing pagi; setiap adegan malam harus punya pasangannya.
+        val malam = png("adegan_").filter { !it.name.endsWith("_pagi.png") }
+        assertTrue(malam.size >= 14)
+        for (f in malam) {
+            val pagi = File(res, f.name.removeSuffix(".png") + "_pagi.png")
+            assertTrue("${pagi.name} hilang", pagi.exists())
+            assertEquals(pagi.name, 1200, ImageIO.read(pagi).width)
+        }
+    }
 }

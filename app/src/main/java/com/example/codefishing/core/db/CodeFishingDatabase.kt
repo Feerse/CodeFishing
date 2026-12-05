@@ -28,7 +28,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TantanganHarianEntity::class,
     ],
     views = [KoleksiLengkapView::class, StatistikPemainView::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class CodeFishingDatabase : RoomDatabase() {
@@ -80,6 +80,16 @@ abstract class CodeFishingDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Versi 4: sisa umpan disimpan dalam satuan setengah kail. Nilai lama (kail penuh)
+         * dikali dua agar pemain tidak kehilangan umpan saat memperbarui aplikasi.
+         */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("UPDATE `umpan` SET `sisa` = MIN(`maks` * 2, `sisa` * 2)")
+            }
+        }
+
         fun get(context: Context): CodeFishingDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -87,7 +97,7 @@ abstract class CodeFishingDatabase : RoomDatabase() {
                     CodeFishingDatabase::class.java,
                     "codefishing.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { INSTANCE = it }
             }

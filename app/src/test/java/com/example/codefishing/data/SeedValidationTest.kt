@@ -29,7 +29,8 @@ class SeedValidationTest {
     fun jumlahKontenSesuaiDfd() {
         assertEquals(20, baca("stage.json").length())
         assertEquals(18, baca("materi.json").length())
-        assertEquals(110, baca("soal.json").length())
+        assertEquals(251, baca("soal.json").length())
+        assertEquals(310, baca("komposisi_kuis.json").length())
         assertEquals(58, baca("ikan.json").length())
         assertEquals(11, baca("misi.json").length())
     }
@@ -40,26 +41,24 @@ class SeedValidationTest {
         assertTrue(soal.ids().size == soal.size)
         val komposisi = baca("komposisi_kuis.json").objects()
         val perStage = komposisi.groupBy { it.getInt("stage_id") }
-        // Stage 1-9: 5 soal (Pasifik)
-        (1..9).forEach { stage ->
-            assertEquals("Stage $stage harus 5 soal", 5, perStage[stage]?.size)
-            assertEquals(5, perStage[stage]!!.map { it.getInt("soal_id") }.toSet().size)
+        // Stage normal 1-9 dan 11-19: 15 soal.
+        (1..20).filter { it !in setOf(10, 20) }.forEach { stage ->
+            assertEquals("Stage $stage harus 15 soal", 15, perStage[stage]?.size)
+            assertEquals(15, perStage[stage]!!.map { it.getInt("soal_id") }.toSet().size)
             assertTrue(perStage[stage]!!.all { it.getInt("soal_id") in soal.ids() })
         }
-        // Boss stage 10: 10 soal
-        assertEquals("Stage 10 (boss) harus 10 soal", 10, perStage[10]?.size)
-        assertEquals(10, perStage[10]!!.map { it.getInt("soal_id") }.toSet().size)
-        assertTrue(perStage[10]!!.all { it.getInt("soal_id") in soal.ids() })
-        // Stage 11-19: 5 soal (Antartika)
-        (11..19).forEach { stage ->
-            assertEquals("Stage $stage harus 5 soal", 5, perStage[stage]?.size)
-            assertEquals(5, perStage[stage]!!.map { it.getInt("soal_id") }.toSet().size)
+        // Boss stage 10 dan 20: 20 soal.
+        listOf(10, 20).forEach { stage ->
+            assertEquals("Stage $stage (boss) harus 20 soal", 20, perStage[stage]?.size)
+            assertEquals(20, perStage[stage]!!.map { it.getInt("soal_id") }.toSet().size)
             assertTrue(perStage[stage]!!.all { it.getInt("soal_id") in soal.ids() })
         }
-        // Boss stage 20: 10 soal
-        assertEquals("Stage 20 (boss) harus 10 soal", 10, perStage[20]?.size)
-        assertEquals(10, perStage[20]!!.map { it.getInt("soal_id") }.toSet().size)
-        assertTrue(perStage[20]!!.all { it.getInt("soal_id") in soal.ids() })
+        // Jumlah soal di stage.json dan ambang lulus harus sejalan.
+        baca("stage.json").objects().forEach { s ->
+            val boss = s.getString("tipe") == "boss"
+            assertEquals("jumlah_soal stage ${s.getInt("nomor")}", if (boss) 20 else 15, s.getInt("jumlah_soal"))
+            assertEquals("skor_lulus stage ${s.getInt("nomor")}", if (boss) 80 else 75, s.getInt("skor_lulus"))
+        }
     }
 
     @Test
@@ -161,13 +160,9 @@ class SeedValidationTest {
 
     @Test
     fun poinSoalSesuaiWilayahnya() {
-        // XP jawaban benar diambil dari poin soal, jadi nilainya harus konsisten:
-        // 25 di Pasifik (stage 1-10, termasuk boss) dan boss Antartika (20),
-        // 20 di stage reguler Antartika (11-19).
+        // XP jawaban benar diambil dari poin soal; seluruh soal bernilai 10.
         baca("soal.json").objects().forEach { s ->
-            val asal = s.getInt("stage_asal_id")
-            val harapan = if (asal in 11..19) 20 else 25
-            assertEquals("Poin soal #${s.getInt("id")} (stage $asal)", harapan, s.getInt("poin"))
+            assertEquals("Poin soal #${s.getInt("id")}", 10, s.getInt("poin"))
         }
     }
 

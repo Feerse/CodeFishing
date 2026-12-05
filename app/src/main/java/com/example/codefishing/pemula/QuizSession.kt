@@ -51,7 +51,4 @@ class QuizSession(val stage: Stage, private val ambangPersen: Int) {
 
     /** Tanpa kesalahan sama sekali: dasar kenaikan grade ikan Stage (Common -> Epic). */
     val sempurna: Boolean get() = selesai && jumlahSalah == 0
-
-    /** Penalti umpan dihitung sekali saat stage selesai dengan minimal 3 salah. */
-    val umpanBerkurang: Boolean get() = selesai && jumlahSalah >= 3
 }

@@ -36,6 +36,9 @@ import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.data.UmpanUi
+import com.example.codefishing.core.data.formatDurasi
+import com.example.codefishing.core.data.formatHitungMundur
+import com.example.codefishing.core.data.formatKailSetengah
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.core.nav.Screen
@@ -91,26 +94,53 @@ fun UmpanHabisScreen(nav: AppNavigator, padding: PaddingValues) {
             Spacer(Modifier.height(18.dp))
             Text(t("Umpan Habis"), style = MaterialTheme.typography.headlineMedium)
             Text(
-                t(
-                    "Umpan berkurang saat stage selesai dengan minimal 3 jawaban salah. Umpan pulih satu setiap {} menit.",
-                    u?.intervalMenit ?: 15,
-                ),
+                t("Setiap jawaban salah memotong ½ kail. Kail pulih ½ setiap 7,5 menit, jadi 1 kail penuh butuh 15 menit."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(20.dp))
+            val sisa = u?.sisaSetengah ?: 0
+            val maksSetengah = (u?.maks ?: 5) * 2
             Kartu(Modifier.fillMaxWidth(), warna = warna.kartuLembut) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Gambar(Art.jam_hitung_mundur, t("Hitung mundur pemulihan umpan"), Modifier.size(56.dp))
                     Text(
-                        if ((u?.sisa ?: 0) > 0) t("Umpan tersedia: {}", u?.sisa) else formatWaktu(u?.sisaMs ?: 0),
+                        if (sisa > 0) t("Umpan tersedia: {}", formatKailSetengah(sisa)) else formatHitungMundur(u?.sisaMs ?: 0),
                         fontFamily = CodeFont,
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if ((u?.sisa ?: 0) > 0) MaterialTheme.colorScheme.primary else warna.bahayaTeks,
+                        color = if (sisa > 0) MaterialTheme.colorScheme.primary else warna.bahayaTeks,
                     )
-                    IndikatorUmpan(u?.sisa ?: 0, u?.maks ?: 5)
+                    IndikatorUmpan(
+                        sisaSetengah = sisa,
+                        maks = u?.maks ?: 5,
+                        intervalMenit = u?.intervalMenit ?: 15,
+                        onMuat = { c.game.muatUmpan() },
+                    )
+                    if (sisa < maksSetengah) {
+                        Text(
+                            t("½ kail berikutnya: {}", formatHitungMundur(u?.sisaMs ?: 0)),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            t("Semua penuh: {}", formatDurasi(u?.sisaMsPenuh ?: 0)),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        Text(
+                            t("Kail penuh"),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Text(
+                        t("1 kail penuh: 15 menit"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Gambar(Art.lencana_plus_satu, t("Umpan emas"), Modifier.size(20.dp))
                         Text(t("{} umpan emas", emas), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -123,10 +153,10 @@ fun UmpanHabisScreen(nav: AppNavigator, padding: PaddingValues) {
                     c.audio.play(Sfx.KlikUtama)
                     nav.replace(Screen.Kuis, stageId)
                 },
-                enabled = (u?.sisa ?: 0) > 0,
+                enabled = sisa > 0,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(t("Lanjutkan Kuis")) }
-            if ((u?.sisa ?: 0) < (u?.maks ?: 5) && emas > 0) {
+            if (sisa < maksSetengah && emas > 0) {
                 TombolSekunder(t("Tukar 1 umpan emas"), {
                     c.audio.play(Sfx.Benar)
                     scope.launch {
@@ -151,9 +181,4 @@ fun UmpanHabisScreen(nav: AppNavigator, padding: PaddingValues) {
     }
 }
 
-private fun formatWaktu(ms: Long): String {
-    val total = (ms / 1000).coerceAtLeast(0)
-    val menit = total / 60
-    val detik = total % 60
-    return "%02d:%02d".format(menit, detik)
-}
+

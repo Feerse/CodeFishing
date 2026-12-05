@@ -114,8 +114,8 @@ internal object KamusInggris {
         "Ketuk jawaban, lalu konfirmasi untuk menguncinya." to "Tap an answer, then confirm to lock it in.",
         "Kunci jawaban ini?" to "Lock this answer?",
         "Ya, kunci jawaban" to "Yes, lock answer",
-        "Jawaban yang sudah dikunci tidak dapat diubah. Umpan hanya berkurang 1 jika stage selesai dengan minimal 3 jawaban salah." to
-            "A locked answer cannot be changed. Bait is only reduced by 1 when a stage ends with at least 3 wrong answers.",
+        "Jawaban yang sudah dikunci tidak dapat diubah. Setiap jawaban salah memotong ½ kail; kail habis berarti stage gagal dan diulang dari soal pertama." to
+            "A locked answer cannot be changed. Every wrong answer costs ½ bait; running out means the stage fails and restarts from the first question.",
         "Menyimpan jawaban..." to "Saving answer...",
         "Benar {} · Salah {} · Combo {}" to "Correct {} · Wrong {} · Combo {}",
         "Tepat!" to "Correct!",
@@ -147,8 +147,7 @@ internal object KamusInggris {
         "Ikan naik tier!" to "Fish tier up!",
         "Ikan baru masuk koleksi" to "New fish added to collection",
         "Ikan target tertangkap" to "Target fish caught",
-        "Umpan −1 · stage selesai dengan 3+ jawaban salah" to
-            "Bait −1 · stage ended with 3+ wrong answers",
+        "Umpan −{} · {} jawaban salah" to "Bait −{} · {} wrong answers",
         "Menuju Boss" to "To the Boss",
         "Stage Berikutnya" to "Next Stage",
         "Coba Lagi" to "Try Again",
@@ -334,8 +333,21 @@ internal object KamusInggris {
         "Tukar 1 umpan emas" to "Exchange 1 golden bait",
         "Umpan emas" to "Golden bait",
         "Hitung mundur pemulihan umpan" to "Bait recovery countdown",
-        "Umpan berkurang saat stage selesai dengan minimal 3 jawaban salah. Umpan pulih satu setiap {} menit." to
-            "Bait is reduced when a stage ends with at least 3 wrong answers. One bait recovers every {} minutes.",
+        "Setiap jawaban salah memotong ½ kail. Kail pulih ½ setiap 7,5 menit, jadi 1 kail penuh butuh 15 menit." to
+            "Every wrong answer costs ½ bait. Bait recovers ½ every 7.5 minutes, so one full bait takes 15 minutes.",
+        "Kail habis!" to "Out of bait!",
+        "Kail habis…" to "Out of bait…",
+        "Stage {} gagal. Kamu harus mengulang dari soal pertama." to
+            "Stage {} failed. You must restart from the first question.",
+        "Benar {} dari {}" to "Correct {} of {}",
+        "Kail {} dari {}" to "Bait {} of {}",
+        "Kail penuh" to "Bait full",
+        "½ kail berikutnya" to "Next ½ bait",
+        "½ kail berikutnya: {}" to "Next ½ bait: {}",
+        "1 kail penuh" to "One full bait",
+        "1 kail penuh: 15 menit" to "One full bait: 15 minutes",
+        "Semua penuh" to "Fully refilled",
+        "Semua penuh: {}" to "Fully refilled in {}",
 
         // Pengaturan
         "Bahasa" to "Language",

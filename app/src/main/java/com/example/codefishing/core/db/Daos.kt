@@ -180,6 +180,9 @@ interface ContentDao {
     @Upsert
     suspend fun insertPilihan(rows: List<PilihanEntity>)
 
+    @Query("DELETE FROM komposisi_kuis")
+    suspend fun hapusSemuaKomposisi()
+
     @Upsert
     suspend fun insertKomposisi(rows: List<KomposisiKuisEntity>)
 
@@ -265,13 +268,8 @@ interface BaitDao {
     @Query("UPDATE umpan SET sisa = :sisa, regen_at = :regenAt WHERE pemain_id = 1")
     suspend fun set(sisa: Int, regenAt: Long?)
 
-    @Query("UPDATE umpan SET sisa = MAX(0, sisa - 1) WHERE pemain_id = 1")
-    suspend fun kurangi()
-
-    @Query("UPDATE umpan SET sisa = sisa + 1, regen_at = NULL WHERE pemain_id = 1")
-    suspend fun tambahSatu()
-
-    @Query("UPDATE umpan SET sisa = maks, regen_at = NULL WHERE pemain_id = 1")
+    /** Isi penuh dalam satuan setengah kail. */
+    @Query("UPDATE umpan SET sisa = maks * 2, regen_at = NULL WHERE pemain_id = 1")
     suspend fun isiPenuh()
 }
 

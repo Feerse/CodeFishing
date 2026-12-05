@@ -47,18 +47,32 @@ object Art {
     // 03_Studi_Kasus
     @DrawableRes val adegan_bubu: Int = R.drawable.adegan_bubu
     @DrawableRes val adegan_bubu_antartika: Int = R.drawable.adegan_bubu_antartika
+    @DrawableRes val adegan_bubu_antartika_pagi: Int = R.drawable.adegan_bubu_antartika_pagi
+    @DrawableRes val adegan_bubu_pagi: Int = R.drawable.adegan_bubu_pagi
     @DrawableRes val adegan_dermaga: Int = R.drawable.adegan_dermaga
     @DrawableRes val adegan_dermaga_antartika: Int = R.drawable.adegan_dermaga_antartika
+    @DrawableRes val adegan_dermaga_antartika_pagi: Int = R.drawable.adegan_dermaga_antartika_pagi
+    @DrawableRes val adegan_dermaga_pagi: Int = R.drawable.adegan_dermaga_pagi
     @DrawableRes val adegan_kapal: Int = R.drawable.adegan_kapal
     @DrawableRes val adegan_kapal_antartika: Int = R.drawable.adegan_kapal_antartika
+    @DrawableRes val adegan_kapal_antartika_pagi: Int = R.drawable.adegan_kapal_antartika_pagi
+    @DrawableRes val adegan_kapal_pagi: Int = R.drawable.adegan_kapal_pagi
     @DrawableRes val adegan_kapal_pukat_badai: Int = R.drawable.adegan_kapal_pukat_badai
     @DrawableRes val adegan_kapal_pukat_badai_antartika: Int = R.drawable.adegan_kapal_pukat_badai_antartika
+    @DrawableRes val adegan_kapal_pukat_badai_antartika_pagi: Int = R.drawable.adegan_kapal_pukat_badai_antartika_pagi
+    @DrawableRes val adegan_kapal_pukat_badai_pagi: Int = R.drawable.adegan_kapal_pukat_badai_pagi
     @DrawableRes val adegan_lubang_es: Int = R.drawable.adegan_lubang_es
     @DrawableRes val adegan_lubang_es_antartika: Int = R.drawable.adegan_lubang_es_antartika
+    @DrawableRes val adegan_lubang_es_antartika_pagi: Int = R.drawable.adegan_lubang_es_antartika_pagi
+    @DrawableRes val adegan_lubang_es_pagi: Int = R.drawable.adegan_lubang_es_pagi
     @DrawableRes val adegan_penyelam: Int = R.drawable.adegan_penyelam
     @DrawableRes val adegan_penyelam_antartika: Int = R.drawable.adegan_penyelam_antartika
+    @DrawableRes val adegan_penyelam_antartika_pagi: Int = R.drawable.adegan_penyelam_antartika_pagi
+    @DrawableRes val adegan_penyelam_pagi: Int = R.drawable.adegan_penyelam_pagi
     @DrawableRes val adegan_perahu_cadik: Int = R.drawable.adegan_perahu_cadik
     @DrawableRes val adegan_perahu_cadik_antartika: Int = R.drawable.adegan_perahu_cadik_antartika
+    @DrawableRes val adegan_perahu_cadik_antartika_pagi: Int = R.drawable.adegan_perahu_cadik_antartika_pagi
+    @DrawableRes val adegan_perahu_cadik_pagi: Int = R.drawable.adegan_perahu_cadik_pagi
     @DrawableRes val alat_bubu: Int = R.drawable.alat_bubu
     @DrawableRes val alat_ember: Int = R.drawable.alat_ember
     @DrawableRes val alat_ember_ikan: Int = R.drawable.alat_ember_ikan
@@ -501,18 +515,32 @@ object Art {
         "03_Studi_Kasus" to listOf(
             "adegan_bubu" to R.drawable.adegan_bubu,
             "adegan_bubu_antartika" to R.drawable.adegan_bubu_antartika,
+            "adegan_bubu_antartika_pagi" to R.drawable.adegan_bubu_antartika_pagi,
+            "adegan_bubu_pagi" to R.drawable.adegan_bubu_pagi,
             "adegan_dermaga" to R.drawable.adegan_dermaga,
             "adegan_dermaga_antartika" to R.drawable.adegan_dermaga_antartika,
+            "adegan_dermaga_antartika_pagi" to R.drawable.adegan_dermaga_antartika_pagi,
+            "adegan_dermaga_pagi" to R.drawable.adegan_dermaga_pagi,
             "adegan_kapal" to R.drawable.adegan_kapal,
             "adegan_kapal_antartika" to R.drawable.adegan_kapal_antartika,
+            "adegan_kapal_antartika_pagi" to R.drawable.adegan_kapal_antartika_pagi,
+            "adegan_kapal_pagi" to R.drawable.adegan_kapal_pagi,
             "adegan_kapal_pukat_badai" to R.drawable.adegan_kapal_pukat_badai,
             "adegan_kapal_pukat_badai_antartika" to R.drawable.adegan_kapal_pukat_badai_antartika,
+            "adegan_kapal_pukat_badai_antartika_pagi" to R.drawable.adegan_kapal_pukat_badai_antartika_pagi,
+            "adegan_kapal_pukat_badai_pagi" to R.drawable.adegan_kapal_pukat_badai_pagi,
             "adegan_lubang_es" to R.drawable.adegan_lubang_es,
             "adegan_lubang_es_antartika" to R.drawable.adegan_lubang_es_antartika,
+            "adegan_lubang_es_antartika_pagi" to R.drawable.adegan_lubang_es_antartika_pagi,
+            "adegan_lubang_es_pagi" to R.drawable.adegan_lubang_es_pagi,
             "adegan_penyelam" to R.drawable.adegan_penyelam,
             "adegan_penyelam_antartika" to R.drawable.adegan_penyelam_antartika,
+            "adegan_penyelam_antartika_pagi" to R.drawable.adegan_penyelam_antartika_pagi,
+            "adegan_penyelam_pagi" to R.drawable.adegan_penyelam_pagi,
             "adegan_perahu_cadik" to R.drawable.adegan_perahu_cadik,
             "adegan_perahu_cadik_antartika" to R.drawable.adegan_perahu_cadik_antartika,
+            "adegan_perahu_cadik_antartika_pagi" to R.drawable.adegan_perahu_cadik_antartika_pagi,
+            "adegan_perahu_cadik_pagi" to R.drawable.adegan_perahu_cadik_pagi,
             "alat_bubu" to R.drawable.alat_bubu,
             "alat_ember" to R.drawable.alat_ember,
             "alat_ember_ikan" to R.drawable.alat_ember_ikan,

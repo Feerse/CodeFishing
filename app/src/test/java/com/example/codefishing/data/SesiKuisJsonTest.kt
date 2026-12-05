@@ -21,8 +21,25 @@ class SesiKuisJsonTest {
             xp = 50,
             terpilih = 1,
             jawabanBenar = true,
+            pilihanIds = listOf(
+                listOf(64, 61, 62, 63),
+                listOf(68, 65, 67, 66),
+                listOf(72, 70, 71, 69),
+                listOf(76, 75, 74, 73),
+                listOf(80, 79, 78, 77),
+            ),
         )
         assertEquals(sesi, sesiKuisDariJson(sesi.keJson()))
+    }
+
+    @Test
+    fun sesiLamaTanpaPilihanIdsTetapTerbaca() {
+        val json = """
+            {"stage_id":1,"soal_ids":[1],"indeks":0,"benar":0,"salah":0,
+             "combo":0,"combo_maks":0,"xp":0,"terpilih":-1,"jawaban_benar":false}
+        """.trimIndent()
+        val sesi = sesiKuisDariJson(json)
+        assertEquals(emptyList<List<Int>>(), sesi?.pilihanIds)
     }
 
     @Test
