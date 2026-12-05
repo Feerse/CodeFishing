@@ -126,6 +126,7 @@ internal object KamusInggris {
         "Siapkan dirimu. Stage ini adalah ujian akhir perairan." to
             "Get ready. This stage is the final exam for these waters.",
         "Ujian Boss" to "Boss Exam",
+        "Ujian Boss · minimal {} dari {} benar" to "Boss Exam · at least {} of {} correct",
         "Mulai Ujian Boss" to "Start Boss Exam",
 
         // Hasil stage dan hasil program
@@ -266,6 +267,8 @@ internal object KamusInggris {
         "BOSS" to "BOSS",
         "STAGE {}" to "STAGE {}",
         "STAGE {} · BOSS" to "STAGE {} · BOSS",
+        "BOSS STAGE {}" to "BOSS STAGE {}",
+        "Ketuk untuk lanjut" to "Tap to continue",
         "Titik awal pelayaran" to "Starting point of the voyage",
         "Kapal pemain" to "Player ship",
         "Gunung es" to "Iceberg",
@@ -335,6 +338,7 @@ internal object KamusInggris {
         "Hitung mundur pemulihan umpan" to "Bait recovery countdown",
         "Setiap jawaban salah memotong ½ kail. Kail pulih ½ setiap 7,5 menit, jadi 1 kail penuh butuh 15 menit." to
             "Every wrong answer costs ½ bait. Bait recovers ½ every 7.5 minutes, so one full bait takes 15 minutes.",
+        "Kail habis" to "Out of bait",
         "Kail habis!" to "Out of bait!",
         "Kail habis…" to "Out of bait…",
         "Stage {} gagal. Kamu harus mengulang dari soal pertama." to
@@ -368,6 +372,8 @@ internal object KamusInggris {
         "Piano terbuka setelah seluruh stage Samudra Pasifik selesai." to
             "Piano unlocks after every Pacific Ocean stage is complete.",
         "Efek visual" to "Visual effects",
+        "Berjalan sekarang: {}. Mode Otomatis menyesuaikan sendiri dari waktu frame perangkat." to
+            "Running now: {}. Auto mode adapts to your device's frame time.",
         "Pilih tema terang, gelap, atau ikuti pengaturan perangkat." to
             "Pick light, dark, or follow the device setting.",
         "Ketajaman gambar tetap sama di semua pilihan. Yang berkurang hanya jumlah animasi dan partikel." to

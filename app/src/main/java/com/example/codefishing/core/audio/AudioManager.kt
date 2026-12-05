@@ -120,9 +120,11 @@ enum class Bgm(
  * - Musik berbunyi bila saklar musik menyala, aplikasi di depan, dan audio focus dipegang.
  * - Tiap layar boleh memakai lagu utama pilihan pemain (`null`) atau trek tetap seperti tema
  *   peta, Badai di Boss, dan ambience Akuarium.
- * - Semua perubahan volume memakai satu jalur: [volumeDasar] × [faktorRedam], di-fade halus
- *   dengan [Handler]. Tidak ada `Thread.sleep` di thread kerja, jadi pindah layar beruntun tidak
- *   menumpuk antrean.
+ * - Semua perubahan volume memakai satu jalur: volume dasar per lapisan × [faktorRedam], di-fade
+ *   halus dengan [Handler]. Tidak ada `Thread.sleep` di thread kerja, jadi pindah layar beruntun
+ *   tidak menumpuk antrean.
+ * - Pergantian trek memakai debounce singkat lalu crossfade dua pemutar, sehingga trek lama tetap
+ *   berbunyi sampai trek baru siap — tidak ada jeda hening di antara layar.
  * - Audio focus dan kabel headset dicabut ikut menghentikan musik.
  */
 class AudioManager(context: Context, private val store: AudioStore) {
@@ -148,23 +150,27 @@ class AudioManager(context: Context, private val store: AudioStore) {
     private val main = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    private var bgm: MediaPlayer? = null
-    private var trekDimuat: Bgm? = null
+    /**
+     * Semua pemutar yang masih hidup. Elemen terakhir yang tidak [Lapisan.keluar] adalah trek
+     * yang sedang dituju; elemen sebelumnya boleh masih memudar keluar saat crossfade. Daftar ini
+     * hanya disentuh di main thread, jadi tidak perlu sinkronisasi.
+     */
+    private val lapisan = ArrayList<Lapisan>()
+
+    /**
+     * Trek yang sedang dituju layar. Bisa berbeda dari berkas yang benar-benar diputar saat trek
+     * pilihan gagal didekode dan jatuh ke Piano, jadi perbandingan memakai nilai ini.
+     */
+    private var trekAktif: Bgm? = null
 
     /** Trek yang sedang dimuat/diminta. Mencegah permintaan beruntun memuat trek yang sama. */
     private var trekDiminta: Bgm? = null
 
-    /** Volume trek setelah pengali per trek (mis. ambience akuarium 0,55). */
-    private var volumeDasar = 0f
-
     /** Pengali sementara dari ducking / focus loss. 1 = normal. */
     private var faktorRedam = 1f
 
-    /** Nilai volume yang terakhir benar-benar dipasang ke pemutar; titik awal fade berikutnya. */
-    private var volumeTerpasang = 0f
-
-    private var fadeRunnable: Runnable? = null
     private var redamKembali: Runnable? = null
+    private var debounceTrek: Runnable? = null
     private var tokenTrek = 0
 
     /**
@@ -228,6 +234,10 @@ class AudioManager(context: Context, private val store: AudioStore) {
     /**
      * Dipanggil layar saat berpindah. [lagu] `null` berarti layar memakai lagu utama; selain itu
      * trek tetap (tema peta, Badai di Boss, ambience di Akuarium).
+     *
+     * Pergantian trek ditunda sebentar di [jadwalkanGanti], jadi menjelajah Peta <-> Home dengan
+     * cepat tidak memicu puluhan muat ulang; trek lama tetap berbunyi sampai layar benar-benar
+     * menetap, lalu trek baru masuk lewat crossfade.
      */
     fun setLayarMusik(lagu: Bgm?) {
         if (laguLayar == lagu) return
@@ -253,13 +263,13 @@ class AudioManager(context: Context, private val store: AudioStore) {
         sudahRelease = true
         scope.cancel()
         main.removeCallbacksAndMessages(null)
-        fadeRunnable = null
         redamKembali = null
-        val p = bgm
-        bgm = null
-        trekDimuat = null
+        debounceTrek = null
+        val semua = lapisan.toList()
+        lapisan.clear()
+        trekAktif = null
         trekDiminta = null
-        pekerja.execute { runCatching { p?.release() } }
+        semua.forEach { l -> pekerja.execute { runCatching { l.player.release() } } }
         pekerja.shutdown()
         lepasFokus()
         runCatching { appContext.unregisterReceiver(penerimaBerisik) }
@@ -283,89 +293,111 @@ class AudioManager(context: Context, private val store: AudioStore) {
             hentikan()
             return
         }
-        if (trekDimuat == target && bgm != null) {
-            val p = bgm
-            pekerja.execute { runCatching { p?.let { if (!it.isPlaying) it.start() } } }
-            fadeKe(volumeTarget(), 200)
+        val sekarang = lapisan.lastOrNull { !it.keluar }
+        if (sekarang != null && trekAktif == target) {
+            pekerja.execute { runCatching { if (!sekarang.player.isPlaying) sekarang.player.start() } }
+            sekarang.dasar = store.volumeSekarang * sekarang.trek.volume
+            fadeLapisan(sekarang, volumeTarget(sekarang), 200)
             return
         }
         // Sudah ada permintaan muat untuk trek yang sama; jangan reset pemutar berkali-kali
         // hanya karena saklar, pilihan lagu, dan lifecycle memanggil perbarui() beruntun.
         if (trekDiminta == target) return
-        gantiTrek(target)
+        jadwalkanGanti(target)
     }
 
     /** Volume berubah dari slider: terapkan tanpa memuat ulang trek. */
     private fun perbaruiVolume() {
-        if (trekDimuat != null) {
-            volumeDasar = store.volumeSekarang * (trekDimuat?.volume ?: 1f)
+        lapisan.forEach { l ->
+            l.dasar = store.volumeSekarang * l.trek.volume
+            fadeLapisan(l, volumeTarget(l), 120)
         }
-        fadeKe(volumeTarget(), 120)
     }
 
-    private fun volumeTarget(): Float = (volumeDasar * faktorRedam).coerceIn(0f, 1f)
+    private fun volumeTarget(l: Lapisan): Float = (l.dasar * faktorRedam).coerceIn(0f, 1f)
 
+    /**
+     * Menunda pergantian trek sedikit. Selama pemain masih berpindah cepat, permintaan baru
+     * membatalkan yang lama dan trek yang sedang berbunyi tidak disentuh sama sekali.
+     */
+    private fun jadwalkanGanti(target: Bgm) {
+        debounceTrek?.let { main.removeCallbacks(it) }
+        val baru = Runnable {
+            debounceTrek = null
+            if (sudahRelease || !hidup || !store.musikAktif) return@Runnable
+            if ((laguLayar ?: store.laguSekarang) != target) return@Runnable
+            gantiTrek(target)
+        }
+        debounceTrek = baru
+        // Muat pertama tidak perlu ditunda; hanya pergantian saat sudah ada musik yang berbunyi.
+        val adaMusik = lapisan.any { !it.keluar }
+        main.postDelayed(baru, if (adaMusik) JEDA_GANTI_MS else 0L)
+    }
+
+    /**
+     * Memuat trek baru di latar sambil trek lama tetap berbunyi, lalu menyeberangkan volume
+     * keduanya. Tidak ada jendela hening seperti pada pola fade-out -> muat -> fade-in.
+     */
     private fun gantiTrek(target: Bgm) {
         val token = ++tokenTrek
         trekDiminta = target
-        val lama = bgm
-        fadeKe(0f, 140)
-        // Muat trek setelah fade-out, tetapi lewat antrean sendiri: fade lain (mis. ducking efek
-        // suara) tidak boleh membatalkan pemuatan seperti kalau digantungkan pada fadeKe(setelah).
-        val tunda = if (lama != null) 140L else 0L
-        main.postDelayed({
-            if (token != tokenTrek || sudahRelease) return@postDelayed
-            pekerja.execute {
-                val hasil = buatPemutar(target)
-                main.post {
-                    if (token != tokenTrek || sudahRelease) {
-                        hasil?.player?.release()
-                        return@post
-                    }
-                    runCatching { lama?.release() }
-                    bgm = hasil?.player
-                    trekDimuat = hasil?.trek
-                    if (hasil == null) {
-                        trekDiminta = null
-                        volumeDasar = 0f
-                        volumeTerpasang = 0f
-                        return@post
-                    }
-                    volumeDasar = store.volumeSekarang * hasil.trek.volume
-                    volumeTerpasang = 0f
-                    runCatching {
-                        hasil.player.setVolume(0f, 0f)
-                        hasil.player.start()
-                    }
-                    fadeKe(volumeTarget(), 240)
+        pekerja.execute {
+            val hasil = buatPemutar(target)
+            main.post {
+                if (token != tokenTrek || sudahRelease) {
+                    if (trekDiminta == target) trekDiminta = null
+                    hasil?.player?.release()
+                    return@post
                 }
+                if (hasil == null) {
+                    trekDiminta = null
+                    return@post
+                }
+                // Trek lama tidak dipotong: ia hanya ditandai keluar dan memudar sambil trek baru
+                // naik. Bila pengguna berpindah lagi, crossfade berikutnya mengambil alih sisanya.
+                val lama = lapisan.filter { !it.keluar }
+                lama.forEach { it.keluar = true }
+                val baru = Lapisan(hasil.player, hasil.trek).apply {
+                    dasar = store.volumeSekarang * hasil.trek.volume
+                }
+                lapisan.add(baru)
+                trekAktif = target
+                trekDiminta = null
+                runCatching {
+                    hasil.player.setVolume(0f, 0f)
+                    hasil.player.start()
+                }
+                fadeLapisan(baru, volumeTarget(baru), CROSSFADE_MS)
+                lama.forEach { l -> fadeLapisan(l, 0f, CROSSFADE_MS) { lepasLapisan(l) } }
             }
-        }, tunda)
+        }
     }
 
     private fun hentikan() {
         // Batalkan pergantian trek yang belum selesai.
         tokenTrek++
         trekDiminta = null
-        val p = bgm ?: return
-        fadeKe(0f, 160) {
-            pekerja.execute { runCatching { if (p.isPlaying) p.pause() } }
+        debounceTrek?.let { main.removeCallbacks(it) }
+        debounceTrek = null
+        if (lapisan.isEmpty()) return
+        // Pemutar aktif hanya dijeda (bukan dilepas) supaya bisa lanjut dari posisi yang sama
+        // ketika aplikasi kembali ke depan. Pemutar yang sedang crossfade keluar dilepas.
+        lapisan.toList().forEach { l ->
+            fadeLapisan(l, 0f, 160) {
+                runCatching { if (l.player.isPlaying) l.player.pause() }
+                if (l.keluar) lepasLapisan(l)
+            }
         }
     }
 
     /**
-     * Fade [bgm] ke [target]. Selalu dipanggil di main thread. Fade sebelumnya dibatalkan, jadi
-     * perubahan beruntun (kuis -> peta -> kuis) tidak menumpuk.
+     * Fade satu lapisan ke [target]. Selalu dipanggil di main thread. Fade sebelumnya pada
+     * lapisan yang sama dibatalkan, jadi perubahan beruntun tidak menumpuk.
      */
-    private fun fadeKe(target: Float, durasiMs: Long, setelah: (() -> Unit)? = null) {
-        fadeRunnable?.let { main.removeCallbacks(it) }
-        fadeRunnable = null
-        val p = bgm
-        if (p == null) {
-            setelah?.invoke()
-            return
-        }
-        val dari = volumeTerpasang
+    private fun fadeLapisan(l: Lapisan, target: Float, durasiMs: Long, setelah: (() -> Unit)? = null) {
+        l.fade?.let { main.removeCallbacks(it) }
+        l.fade = null
+        val dari = l.terpasang
         val langkah = 16L
         val total = durasiMs.coerceAtLeast(langkah)
         val mulai = SystemClock.uptimeMillis()
@@ -373,34 +405,46 @@ class AudioManager(context: Context, private val store: AudioStore) {
         r = Runnable {
             val t = ((SystemClock.uptimeMillis() - mulai).toFloat() / total).coerceIn(0f, 1f)
             val v = dari + (target - dari) * t
-            volumeTerpasang = v
-            runCatching { p.setVolume(v, v) }
+            l.terpasang = v
+            runCatching { l.player.setVolume(v, v) }
             if (t < 1f) {
                 main.postDelayed(r, langkah)
             } else {
-                if (fadeRunnable === r) fadeRunnable = null
+                if (l.fade === r) l.fade = null
                 setelah?.invoke()
             }
         }
-        fadeRunnable = r
+        l.fade = r
         main.postDelayed(r, langkah)
+    }
+
+    private fun lepasLapisan(l: Lapisan) {
+        l.fade?.let { main.removeCallbacks(it) }
+        l.fade = null
+        lapisan.remove(l)
+        pekerja.execute { runCatching { l.player.release() } }
     }
 
     /** Redam musik sesaat supaya efek suara penting terdengar jelas. */
     private fun redamSesaat() {
         main.post {
-            if (sudahRelease || bgm == null || trekDimuat == null) return@post
+            if (sudahRelease || lapisan.none { !it.keluar }) return@post
             redamKembali?.let { main.removeCallbacks(it) }
             faktorRedam = 0.30f
-            fadeKe(volumeTarget(), 90)
+            fadeSemua(90)
             val kembali = Runnable {
                 if (sudahRelease) return@Runnable
                 faktorRedam = 1f
-                fadeKe(volumeTarget(), 220)
+                fadeSemua(220)
             }
             redamKembali = kembali
             main.postDelayed(kembali, 320)
         }
+    }
+
+    /** Fade setiap lapisan ke volume targetnya saat ini (dipakai ducking dan focus loss). */
+    private fun fadeSemua(durasiMs: Long) {
+        lapisan.forEach { l -> fadeLapisan(l, volumeTarget(l), durasiMs) }
     }
 
     // --- Fokus audio & headset -----------------------------------------------------------------
@@ -427,7 +471,7 @@ class AudioManager(context: Context, private val store: AudioStore) {
             android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> hentikan()
             android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
                 faktorRedam = 0.30f
-                fadeKe(volumeTarget(), 150)
+                fadeSemua(150)
             }
             android.media.AudioManager.AUDIOFOCUS_GAIN -> {
                 faktorRedam = 1f
@@ -453,6 +497,18 @@ class AudioManager(context: Context, private val store: AudioStore) {
 
     private data class Pemutar(val player: MediaPlayer, val trek: Bgm)
 
+    /**
+     * Satu pemutar yang sedang hidup. [dasar] adalah volume setelah pengali trek; [terpasang]
+     * adalah volume yang benar-benar dipasang saat ini (termasuk ducking) dan menjadi titik awal
+     * fade berikutnya. [keluar] menandai pemutar yang sedang crossfade keluar lalu dilepas.
+     */
+    private class Lapisan(val player: MediaPlayer, val trek: Bgm) {
+        var dasar = 0f
+        var terpasang = 0f
+        var fade: Runnable? = null
+        var keluar = false
+    }
+
     /** Membuat pemutar; bila trek pilihan gagal didekode, jatuh ke Piano sekali. */
     private fun buatPemutar(track: Bgm): Pemutar? {
         cobaBuat(track)?.let { return Pemutar(it, track) }
@@ -475,6 +531,15 @@ class AudioManager(context: Context, private val store: AudioStore) {
     }.getOrNull()
 
     private companion object {
+        /**
+         * Jeda sebelum trek benar-benar diganti. Cukup panjang untuk menelan transisi cepat
+         * antar-layar, cukup pendek agar perpindahan yang disengaja tetap terasa responsif.
+         */
+        const val JEDA_GANTI_MS = 280L
+
+        /** Lama crossfade antara trek lama dan baru. */
+        const val CROSSFADE_MS = 520L
+
         /** Efek yang menandakan hasil penting, jadi musiknya direndam sebentar. */
         val SFX_PENTING = setOf(
             Sfx.Benar,
