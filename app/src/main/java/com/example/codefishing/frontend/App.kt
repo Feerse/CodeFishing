@@ -20,11 +20,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.background
@@ -61,6 +63,10 @@ import com.example.codefishing.core.nav.Screen
 import com.example.codefishing.frontend.components.AppScaffold
 import com.example.codefishing.frontend.components.IndikatorUmpan
 import com.example.codefishing.frontend.components.NavigasiBawah
+import com.example.codefishing.frontend.panduan.LocalPanduanAnchor
+import com.example.codefishing.frontend.panduan.PanduanAnchorState
+import com.example.codefishing.frontend.panduan.PanduanHomeOverlay
+import com.example.codefishing.frontend.panduan.VERSI_PANDUAN
 import com.example.codefishing.frontend.screens.AkuariumScreen
 import com.example.codefishing.frontend.screens.BossScreen
 import com.example.codefishing.frontend.screens.GaleriAsetScreen
@@ -246,6 +252,17 @@ fun App() {
     // materi — supaya tidak langsung melempar mereka ke soal tanpa jeda.
     var judulStage by remember { mutableStateOf<JudulStage?>(null) }
 
+    // Penanda posisi tombol untuk panduan maskot. State ini hidup selama aplikasi berjalan dan
+    // diisi oleh Modifier.panduanAnchor saat layout; tidak ada koordinat yang dipatok.
+    val anchorPanduan = remember { PanduanAnchorState() }
+    var panduanTampil by rememberSaveable { mutableStateOf(false) }
+    var panduanDitawarkan by rememberSaveable { mutableStateOf(false) }
+
+    fun selesaikanPanduan() {
+        panduanTampil = false
+        c.progress.panduanVersi = VERSI_PANDUAN
+    }
+
     // Back di layar akar berarti keluar dari aplikasi, jadi minta konfirmasi dulu.
     // Tanpa ini satu ketukan Back langsung menutup permainan di tengah sesi.
     // Tab lain (Expert, Koleksi, Pengaturan, ...) kembali ke Home lebih dulu supaya
@@ -331,175 +348,210 @@ fun App() {
         c.game.muatUmpan()
     }
 
-    Box(Modifier.fillMaxSize()) {
-        AppScaffold(
-            judul = t(saatIni.screen.judul),
-            aktif = aktifDrawer(saatIni.screen),
-            onDrawerItem = { item ->
-                // Dari kuis, menu ditumpuk di atas kuis (kecuali Peta, awal Mode Belajar) supaya
-                // kembali ke soal tidak perlu mengulang dari awal.
-                if (saatIni.screen in layarSesi && item.target != Screen.Peta) nav.go(item.target)
-                else nav.resetTo(item.target)
-            },
-            kanan = {
-                if (saatIni.screen in layarUmpan) {
-                    IndikatorUmpan(
-                        sisaSetengah = umpan?.sisa ?: 0,
-                        maks = umpan?.maks ?: 5,
-                        intervalMenit = umpan?.interval_menit ?: 15,
-                        onMuat = { c.game.muatUmpan() },
-                    )
-                }
-            },
-            bottomBar = {
-                if (saatIni.screen in layarBottom && !petaBerlayar) {
-                    NavigasiBawah(
-                        aktif = aktifBottom(saatIni.screen),
-                        gelap = gelap,
-                        onPilih = { item -> nav.resetTo(item.target) },
-                        terkunci = { item -> item == BottomItem.Expert && !sandboxTerbuka },
-                    )
-                }
-            },
-            // Toolbar juga disembunyikan selama tirai berlayar antar-peta: tirai digambar di dalam
-            // layar Peta dan berada DI BAWAH toolbar Scaffold, jadi tanpa ini judul dan ikon menu
-            // tetap mengambang di atas tirai pelayaran.
-            toolbarTampil = !petaBerlayar,
-        ) { padding ->
-            // Semua layar dibatasi lebarnya lalu dipusatkan supaya tablet tidak melar.
-            // Peta dikecualikan karena memang kanvas penuh. Gradien dipasang di luar batas
-            // lebar agar warna latar tidak terpotong di sisi layar besar.
-            val warnaApp = LocalWarna.current
-            val layarPenuh = saatIni.screen == Screen.Peta
-            val hematGerak = LocalEfekVisual.current.hemat
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(listOf(warnaApp.latarAtas, warnaApp.latarBawah)),
-                    ),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                // Cahaya lembut dari tepi atas. Gradien statis seperti ini tidak meminta frame
-                // baru, tetapi membuat latar tidak lagi terasa sebagai dua warna datar.
+    // Panduan singkat muncul sekali setelah pemain sampai di Home. Jeda 600 ms memberi waktu
+    // Home menyelesaikan transisi dan mengukur posisi tombol, jadi sorotan tidak jatuh di tempat
+    // kosong pada frame pertama.
+    LaunchedEffect(saatIni.screen) {
+        if (saatIni.screen != Screen.Home) {
+            if (panduanTampil) panduanTampil = false
+            return@LaunchedEffect
+        }
+        if (!panduanTampil && !panduanDitawarkan && c.progress.panduanVersi < VERSI_PANDUAN) {
+            panduanDitawarkan = true
+            delay(600)
+            if (nav.current.screen == Screen.Home) panduanTampil = true
+        }
+    }
+
+    CompositionLocalProvider(LocalPanduanAnchor provides anchorPanduan) {
+        Box(Modifier.fillMaxSize()) {
+            AppScaffold(
+                judul = t(saatIni.screen.judul),
+                aktif = aktifDrawer(saatIni.screen),
+                onDrawerItem = { item ->
+                    // Dari kuis, menu ditumpuk di atas kuis (kecuali Peta, awal Mode Belajar) supaya
+                    // kembali ke soal tidak perlu mengulang dari awal.
+                    if (saatIni.screen in layarSesi && item.target != Screen.Peta) nav.go(item.target)
+                    else nav.resetTo(item.target)
+                },
+                kanan = {
+                    if (saatIni.screen in layarUmpan) {
+                        IndikatorUmpan(
+                            sisaSetengah = umpan?.sisa ?: 0,
+                            maks = umpan?.maks ?: 5,
+                            intervalMenit = umpan?.interval_menit ?: 15,
+                            onMuat = { c.game.muatUmpan() },
+                        )
+                    }
+                },
+                bottomBar = {
+                    if (saatIni.screen in layarBottom && !petaBerlayar) {
+                        NavigasiBawah(
+                            aktif = aktifBottom(saatIni.screen),
+                            gelap = gelap,
+                            onPilih = { item -> nav.resetTo(item.target) },
+                            terkunci = { item -> item == BottomItem.Expert && !sandboxTerbuka },
+                        )
+                    }
+                },
+                // Toolbar juga disembunyikan selama tirai berlayar antar-peta: tirai digambar di dalam
+                // layar Peta dan berada DI BAWAH toolbar Scaffold, jadi tanpa ini judul dan ikon menu
+                // tetap mengambang di atas tirai pelayaran.
+                toolbarTampil = !petaBerlayar,
+            ) { padding ->
+                // Semua layar dibatasi lebarnya lalu dipusatkan supaya tablet tidak melar.
+                // Peta dikecualikan karena memang kanvas penuh. Gradien dipasang di luar batas
+                // lebar agar warna latar tidak terpotong di sisi layar besar.
+                val warnaApp = LocalWarna.current
+                val layarPenuh = saatIni.screen == Screen.Peta
+                val hematGerak = LocalEfekVisual.current.hemat
                 Box(
                     Modifier
-                        .fillMaxWidth()
-                        .height(260.dp)
+                        .fillMaxSize()
                         .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    warnaApp.aksi.copy(alpha = if (warnaApp.gelap) 0.10f else 0.07f),
-                                    Color.Transparent,
+                            Brush.verticalGradient(listOf(warnaApp.latarAtas, warnaApp.latarBawah)),
+                        ),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    // Cahaya lembut dari tepi atas. Gradien statis seperti ini tidak meminta frame
+                    // baru, tetapi membuat latar tidak lagi terasa sebagai dua warna datar.
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(260.dp)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        warnaApp.aksi.copy(alpha = if (warnaApp.gelap) 0.10f else 0.07f),
+                                        Color.Transparent,
+                                    ),
                                 ),
                             ),
-                        ),
-                )
-                Box(
-                    if (layarPenuh) {
-                        Modifier.fillMaxSize()
-                    } else {
-                        Modifier
-                            .widthIn(max = TataLetakResponsif.LEBAR_KONTEN_UMUM)
-                            .fillMaxSize()
-                    },
-                ) {
-                    AnimatedContent(
-                        targetState = saatIni.screen to saatIni.stage,
-                        transitionSpec = {
-                            // Tiga jenis perpindahan, tiga biaya yang berbeda:
-                            //
-                            // 1. Pindah tab lewat bottom navigation (Home, Peta, Koleksi, Expert, ...)
-                            //    TIDAK dianimasikan sama sekali. Tab bukan "masuk ke halaman baru";
-                            //    pemain menuntut layar langsung berganti. Cross-fade dua layar penuh
-                            //    berarti dua lapisan alpha penuh digambar berbarengan selama 200 ms —
-                            //    di HP kelas bawah itu persis terasa sebagai patah-patah, dan pada peta
-                            //    yang penuh sampai tepi layar, skala masuk 97% malah memperlihatkan
-                            //    latar di pinggir sehingga seperti ada bingkai.
-                            // 2. Peta (layar penuh sampai tepi): hanya memudar, tanpa skala, supaya
-                            //    tidak pernah ada pinggiran latar yang terlihat.
-                            // 3. Perpindahan biasa (Materi -> Kuis, hasil stage, dsb.): memudar sambil
-                            //    mengembang tipis dari 98,5%. Semua transformasi di fase gambar, jadi
-                            //    tidak ada pengukuran ulang layout di tengah transisi.
-                            val dari = initialState.first
-                            val ke = targetState.first
-                            val gantiTab = dari in layarBottom && ke in layarBottom
-                            val sentuhPeta = dari == Screen.Peta || ke == Screen.Peta
-                            when {
-                                hematGerak || gantiTab -> ContentTransform(
-                                    targetContentEnter = EnterTransition.None,
-                                    initialContentExit = ExitTransition.None,
-                                    sizeTransform = null,
-                                )
-
-                                sentuhPeta -> ContentTransform(
-                                    targetContentEnter = fadeIn(tween(180, easing = LinearOutSlowInEasing)),
-                                    initialContentExit = fadeOut(tween(120, easing = LinearEasing)),
-                                    sizeTransform = null,
-                                )
-
-                                else -> ContentTransform(
-                                    targetContentEnter = fadeIn(
-                                        tween(200, easing = LinearOutSlowInEasing),
-                                    ) + scaleIn(
-                                        initialScale = 0.985f,
-                                        animationSpec = tween(240, easing = LinearOutSlowInEasing),
-                                    ),
-                                    initialContentExit = fadeOut(
-                                        tween(110, easing = FastOutLinearInEasing),
-                                    ) + scaleOut(
-                                        targetScale = 1.008f,
-                                        animationSpec = tween(150, easing = FastOutLinearInEasing),
-                                    ),
-                                    sizeTransform = null,
-                                )
-                            }
+                    )
+                    Box(
+                        if (layarPenuh) {
+                            Modifier.fillMaxSize()
+                        } else {
+                            Modifier
+                                .widthIn(max = TataLetakResponsif.LEBAR_KONTEN_UMUM)
+                                .fillMaxSize()
                         },
-                        label = "screen_transition"
-                    ) { (screen, _) ->
-                        when (screen) {
-                            Screen.Home -> HomeScreen(nav, padding)
-                            Screen.PilihMode -> PilihModeScreen(nav, padding)
-                            Screen.Peta -> PetaScreen(
-                                nav,
-                                padding,
-                                onTransisi = { petaBerlayar = it },
-                            )
-                            Screen.Materi -> MateriScreen(nav, padding)
-                            Screen.Kuis -> KuisScreen(nav, padding)
-                            Screen.HasilStage -> HasilStageScreen(nav, padding, onBerlayar = { berlayar = it })
-                            Screen.Sandbox -> SandboxScreen(nav, padding)
-                            Screen.HasilProgram -> HasilProgramScreen(nav, padding)
-                            Screen.Koleksi -> KoleksiScreen(nav, padding)
-                            Screen.Pengaturan -> PengaturanScreen(nav, padding)
-                            Screen.UmpanHabis -> UmpanHabisScreen(nav, padding)
-                            Screen.Boss -> BossScreen(nav, padding)
-                            Screen.Akuarium -> AkuariumScreen(nav, padding)
-                            Screen.GaleriAset -> GaleriAsetScreen(padding)
-                            Screen.Pengenalan -> Unit
+                    ) {
+                        AnimatedContent(
+                            targetState = saatIni.screen to saatIni.stage,
+                            transitionSpec = {
+                                // Tiga jenis perpindahan, tiga biaya yang berbeda:
+                                //
+                                // 1. Pindah tab lewat bottom navigation (Home, Peta, Koleksi, Expert, ...)
+                                //    TIDAK dianimasikan sama sekali. Tab bukan "masuk ke halaman baru";
+                                //    pemain menuntut layar langsung berganti. Cross-fade dua layar penuh
+                                //    berarti dua lapisan alpha penuh digambar berbarengan selama 200 ms —
+                                //    di HP kelas bawah itu persis terasa sebagai patah-patah, dan pada peta
+                                //    yang penuh sampai tepi layar, skala masuk 97% malah memperlihatkan
+                                //    latar di pinggir sehingga seperti ada bingkai.
+                                // 2. Peta (layar penuh sampai tepi): hanya memudar, tanpa skala, supaya
+                                //    tidak pernah ada pinggiran latar yang terlihat.
+                                // 3. Perpindahan biasa (Materi -> Kuis, hasil stage, dsb.): memudar sambil
+                                //    mengembang tipis dari 98,5%. Semua transformasi di fase gambar, jadi
+                                //    tidak ada pengukuran ulang layout di tengah transisi.
+                                val dari = initialState.first
+                                val ke = targetState.first
+                                val gantiTab = dari in layarBottom && ke in layarBottom
+                                val sentuhPeta = dari == Screen.Peta || ke == Screen.Peta
+                                when {
+                                    hematGerak || gantiTab -> ContentTransform(
+                                        targetContentEnter = EnterTransition.None,
+                                        initialContentExit = ExitTransition.None,
+                                        sizeTransform = null,
+                                    )
+
+                                    sentuhPeta -> ContentTransform(
+                                        targetContentEnter = fadeIn(tween(180, easing = LinearOutSlowInEasing)),
+                                        initialContentExit = fadeOut(tween(120, easing = LinearEasing)),
+                                        sizeTransform = null,
+                                    )
+
+                                    else -> ContentTransform(
+                                        targetContentEnter = fadeIn(
+                                            tween(200, easing = LinearOutSlowInEasing),
+                                        ) + scaleIn(
+                                            initialScale = 0.985f,
+                                            animationSpec = tween(240, easing = LinearOutSlowInEasing),
+                                        ),
+                                        initialContentExit = fadeOut(
+                                            tween(110, easing = FastOutLinearInEasing),
+                                        ) + scaleOut(
+                                            targetScale = 1.008f,
+                                            animationSpec = tween(150, easing = FastOutLinearInEasing),
+                                        ),
+                                        sizeTransform = null,
+                                    )
+                                }
+                            },
+                            label = "screen_transition"
+                        ) { (screen, _) ->
+                            when (screen) {
+                                Screen.Home -> HomeScreen(nav, padding)
+                                Screen.PilihMode -> PilihModeScreen(nav, padding)
+                                Screen.Peta -> PetaScreen(
+                                    nav,
+                                    padding,
+                                    onTransisi = { petaBerlayar = it },
+                                )
+                                Screen.Materi -> MateriScreen(nav, padding)
+                                Screen.Kuis -> KuisScreen(nav, padding)
+                                Screen.HasilStage -> HasilStageScreen(nav, padding, onBerlayar = { berlayar = it })
+                                Screen.Sandbox -> SandboxScreen(nav, padding)
+                                Screen.HasilProgram -> HasilProgramScreen(nav, padding)
+                                Screen.Koleksi -> KoleksiScreen(nav, padding)
+                                Screen.Pengaturan -> PengaturanScreen(
+                                    nav,
+                                    padding,
+                                    onPutarPanduan = {
+                                        // Kembalikan versi panduan ke nol lalu pulang; efek di App
+                                        // akan menawarkan panduan lagi setelah Home siap.
+                                        c.progress.panduanVersi = 0
+                                        panduanDitawarkan = false
+                                        nav.resetTo(Screen.Home)
+                                    },
+                                )
+                                Screen.UmpanHabis -> UmpanHabisScreen(nav, padding)
+                                Screen.Boss -> BossScreen(nav, padding)
+                                Screen.Akuarium -> AkuariumScreen(nav, padding)
+                                Screen.GaleriAset -> GaleriAsetScreen(padding)
+                                Screen.Pengenalan -> Unit
+                            }
                         }
                     }
                 }
             }
-        }
 
-        berlayar?.let { permintaan ->
-            TransisiStage(
-                permintaan = permintaan,
-                onGanti = {
-                    nav.replace(
-                        if (permintaan.keBoss) Screen.Boss else Screen.Materi,
-                        permintaan.keNomor,
-                    )
-                },
-                onSelesai = { berlayar = null },
-            )
-        }
+            berlayar?.let { permintaan ->
+                TransisiStage(
+                    permintaan = permintaan,
+                    onGanti = {
+                        nav.replace(
+                            if (permintaan.keBoss) Screen.Boss else Screen.Materi,
+                            permintaan.keNomor,
+                        )
+                    },
+                    onSelesai = { berlayar = null },
+                )
+            }
 
-        // Kartu judul stage digambar paling atas: menutup toolbar, bottom bar, dan tirai pelayaran
-        // yang mungkin masih memudar.
-        judulStage?.let { judul ->
-            KartuJudulStage(judul = judul, onSelesai = { judulStage = null })
+            // Kartu judul stage digambar paling atas: menutup toolbar, bottom bar, dan tirai pelayaran
+            // yang mungkin masih memudar.
+            judulStage?.let { judul ->
+                KartuJudulStage(judul = judul, onSelesai = { judulStage = null })
+            }
+
+            // Panduan maskot paling akhir supaya menutup toolbar, bottom bar, dan kartu judul sekaligus.
+            if (panduanTampil && saatIni.screen == Screen.Home) {
+                PanduanHomeOverlay(
+                    anchors = anchorPanduan,
+                    onSelesai = { selesaikanPanduan() },
+                )
+            }
         }
     }
 }

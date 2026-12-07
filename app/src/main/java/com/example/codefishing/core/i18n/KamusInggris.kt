@@ -98,9 +98,33 @@ internal object KamusInggris {
         "Mode Expert: kodemu menggerakkan kapal." to "Expert Mode: your code moves the ship.",
         "Kumpulkan ikan di akuarium" to "Collect fish in the aquarium",
         "Semua jalan offline, tanpa internet." to "Everything runs offline, no internet.",
+        "Kenali menumu" to "Know your menu",
+        "Menu di kiri atas membuka semua bagian. Bilah bawah memindahkanmu cepat antar bagian." to
+            "The menu at the top left opens every section. The bottom bar moves you quickly between parts.",
+        "Menu" to "Menu",
         "Lewati" to "Skip",
         "Mulai" to "Start",
         "Lanjut" to "Next",
+
+        // Panduan maskot
+        "Halo, aku Nakhoda!" to "Hi, I'm the Skipper!",
+        "Aku akan menunjukkan cara berlayar sebentar, ya." to "Let me show you the ropes for a moment.",
+        "Menu utama" to "Main menu",
+        "Semua menu ada di sini: Home, Mode Belajar, Mode Expert, Akuarium, dan Pengaturan." to
+            "Everything lives here: Home, Learn Mode, Expert Mode, Aquarium, and Settings.",
+        "Pindah cepat" to "Switch quickly",
+        "Gunakan bilah bawah untuk berpindah bagian tanpa kehilangan progres." to
+            "Use the bottom bar to switch sections without losing progress.",
+        "Mulai memancing" to "Start fishing",
+        "Tekan Mulai Main untuk memilih cara bermain. Progresmu tersimpan otomatis." to
+            "Tap Start Playing to choose how to fish. Your progress is saved automatically.",
+        "Selamat berlayar!" to "Happy sailing!",
+        "Panduan ini bisa diputar lagi kapan saja dari Pengaturan." to
+            "You can replay this guide anytime from Settings.",
+        "Langkah {} dari {}" to "Step {} of {}",
+        "Putar panduan lagi" to "Replay guide",
+        "Panduan singkat tentang menu dan tombol utama." to
+            "A quick guide to the menu and main buttons.",
 
         // Materi dan kuis
         "Baca Materi" to "Read Material",

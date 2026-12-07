@@ -164,6 +164,9 @@ private class SiapkanProfil : TestRule {
                 .edit()
                 .putBoolean("onboarding_seen", true)
                 .putString("pengalaman_python", "mahir")
+                // Panduan maskot sudah dianggap dilihat supaya overlay Home tidak menutupi
+                // tombol yang ditekan uji perjalanan.
+                .putInt("panduan_versi", 1)
                 .commit()
             base.evaluate()
         }

@@ -38,6 +38,8 @@ import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.i18n.LocalTeks
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.DrawerItem
+import com.example.codefishing.frontend.panduan.KunciPanduan
+import com.example.codefishing.frontend.panduan.panduanAnchor
 import com.example.codefishing.ui.theme.LocalWarna
 import kotlinx.coroutines.launch
 
@@ -125,7 +127,9 @@ fun AppScaffold(
                                 audio.play(Sfx.KlikUtama)
                                 scope.launch { drawerState.open() }
                             },
-                            modifier = Modifier.semantics { contentDescription = tr("Buka menu") },
+                            modifier = Modifier
+                                .semantics { contentDescription = tr("Buka menu") }
+                                .panduanAnchor(KunciPanduan.HAMBURGER),
                         ) { HamburgerIcon() }
                         Text(
                             text = judul,

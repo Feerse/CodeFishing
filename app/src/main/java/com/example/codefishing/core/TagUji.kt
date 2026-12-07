@@ -29,6 +29,16 @@ object TagUji {
     const val PENGENALAN_LEWATI = "pengenalan_lewati"
     const val PENGENALAN_LANJUT = "pengenalan_lanjut"
 
+    // --- Panduan maskot -------------------------------------------------------------------
+    const val PANDUAN_OVERLAY = "panduan_overlay"
+    const val PANDUAN_KARTU = "panduan_kartu"
+    /** Tombol aksi pada halaman pembuka panduan. */
+    const val PANDUAN_MULAI = "panduan_mulai"
+    /** Tombol aksi pada halaman sorotan berikutnya. */
+    const val PANDUAN_LANJUT = "panduan_lanjut"
+    const val PANDUAN_LEWATI = "panduan_lewati"
+    const val PANDUAN_PUTAR = "panduan_putar"
+
     // --- Navigasi bawah --------------------------------------------------------------------
     const val NAV_HOME = "nav_home"
     const val NAV_PETA = "nav_peta"

@@ -50,6 +50,8 @@ import com.example.codefishing.frontend.components.Kartu
 import com.example.codefishing.frontend.components.TombolSekunder
 import com.example.codefishing.frontend.components.TombolUtama
 import com.example.codefishing.frontend.components.gambarIkan
+import com.example.codefishing.frontend.panduan.KunciPanduan
+import com.example.codefishing.frontend.panduan.panduanAnchor
 import com.example.codefishing.pemula.JenisLanjut
 import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.pemula.LevelRules
@@ -214,7 +216,9 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                     )
                     TombolUtama(
                         teks = t("Mulai Main"),
-                        modifier = Modifier.testTag(TagUji.TOMBOL_MULAI_MAIN),
+                        modifier = Modifier
+                            .testTag(TagUji.TOMBOL_MULAI_MAIN)
+                            .panduanAnchor(KunciPanduan.LANJUT),
                         onClick = {
                             c.audio.play(Sfx.KlikUtama)
                             // "Mulai Main" = pilih cara bermain; "Lanjutkan" = langsung ke stage.

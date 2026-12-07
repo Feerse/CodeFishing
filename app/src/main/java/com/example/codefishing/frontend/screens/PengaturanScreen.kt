@@ -68,7 +68,11 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
-fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
+fun PengaturanScreen(
+    nav: AppNavigator,
+    padding: PaddingValues,
+    onPutarPanduan: () -> Unit,
+) {
     val c = LocalContainer.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -372,6 +376,15 @@ fun PengaturanScreen(nav: AppNavigator, padding: PaddingValues) {
             c.audio.play(Sfx.Klik)
             nav.go(Screen.Pengenalan)
         })
+        TombolSekunder(t("Putar panduan lagi"), {
+            c.audio.play(Sfx.Klik)
+            onPutarPanduan()
+        }, Modifier.testTag(TagUji.PANDUAN_PUTAR))
+        Text(
+            t("Panduan singkat tentang menu dan tombol utama."),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         TombolSekunder(t("Reset progres"), {
             c.audio.play(Sfx.Klik)
             konfirmasi = true

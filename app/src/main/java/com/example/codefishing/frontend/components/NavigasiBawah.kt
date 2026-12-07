@@ -61,6 +61,8 @@ import com.example.codefishing.core.data.LocalEfekVisual
 import com.example.codefishing.core.data.hemat
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.BottomItem
+import com.example.codefishing.frontend.panduan.KunciPanduan
+import com.example.codefishing.frontend.panduan.panduanAnchor
 import com.example.codefishing.ui.theme.LocalWarna
 import kotlin.math.roundToInt
 
@@ -124,7 +126,8 @@ fun NavigasiBawah(
             Modifier
                 .fillMaxWidth()
                 .widthIn(max = LEBAR_MAKS_NAV)
-                .height(TINGGI_NAV),
+                .height(TINGGI_NAV)
+                .panduanAnchor(KunciPanduan.BAWAH),
         ) {
             val lebarSel = maxWidth / item.size
             // Tema terang: pill putih di atas kertas krem butuh bayangan supaya terlihat melayang.

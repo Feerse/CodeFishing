@@ -49,6 +49,8 @@ import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.i18n.t
+import com.example.codefishing.core.nav.BottomItem
+import com.example.codefishing.core.nav.DrawerItem
 import com.example.codefishing.pemula.AksesSandbox
 import com.example.codefishing.pemula.PengalamanPython
 import com.example.codefishing.frontend.components.Gambar
@@ -65,13 +67,23 @@ import kotlin.math.sin
 private data class Halaman(
     val judul: String,
     val isi: String,
-    /** Null berarti halaman memakai ilustrasi khusus (lihat [PratinjauAkuarium]). */
+    /** Null berarti halaman memakai ilustrasi khusus (lihat [PratinjauAkuarium]/[PratinjauMenu]). */
     val gambar: Int?,
     val gambarTerang: Int? = gambar,
+    /** True bila halaman tanpa gambar memakai pratinjau menu, bukan akuarium. */
+    val menu: Boolean = false,
 )
 
 private val halaman = listOf(
     Halaman("Belajar Python sambil memancing", "Semua soal dan kode memakai Python.", Art.logo_codefishing),
+    // Halaman statis untuk isi drawer: drawer asli berada di bawah scrim overlay panduan, jadi
+    // lebih aman dijelaskan di sini daripada dibuka saat sorotan berlangsung.
+    Halaman(
+        "Kenali menumu",
+        "Menu di kiri atas membuka semua bagian. Bilah bawah memindahkanmu cepat antar bagian.",
+        null,
+        menu = true,
+    ),
     Halaman("Pilih umpan kode yang benar", "Jawaban benar menangkap ikan.", Art.kaleng_umpan),
     Halaman(
         "Tulis programmu sendiri",
@@ -145,6 +157,8 @@ fun PengenalanScreen(onSelesai: () -> Unit) {
                 val gambar = if (warna.gelap) h.gambar else h.gambarTerang
                 if (gambar != null) {
                     Gambar(gambar, null, Modifier.fillMaxWidth().height(260.dp))
+                } else if (h.menu) {
+                    PratinjauMenu(Modifier.fillMaxWidth().aspectRatio(1f))
                 } else {
                     PratinjauAkuarium(Modifier.fillMaxWidth().aspectRatio(4f / 3f))
                 }
@@ -242,6 +256,124 @@ private fun KartuPilihan(
                 isi,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * Pratinjau mini toolbar, isi drawer, dan bottom navigation. Dipakai pada halaman
+ * "Kenali menumu" supaya pemain mengenali menu sebelum benar-benar masuk ke Home.
+ *
+ * Ikon diambil dari [DrawerItem] dan [BottomItem] yang sama dengan menu asli, jadi pratinjau
+ * tidak akan melenceng bila suatu saat ada menu baru.
+ */
+@Composable
+private fun PratinjauMenu(modifier: Modifier = Modifier) {
+    val warna = LocalWarna.current
+    val gelap = warna.gelap
+    val bentuk = RoundedCornerShape(24.dp)
+    val bentukPill = RoundedCornerShape(50)
+
+    Column(
+        modifier
+            .clip(bentuk)
+            .background(warna.kartu)
+            .border(1.dp, warna.garis, bentuk)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            HamburgerMini()
+            Text(
+                "CodeFishing",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f),
+            )
+            Box(
+                Modifier
+                    .clip(bentukPill)
+                    .background(warna.aksi.copy(alpha = 0.14f))
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+            ) {
+                Text(
+                    t("Menu"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(warna.garis))
+        DrawerItem.entries.forEach { item ->
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Gambar(
+                    if (gelap) item.ikon else item.ikonTerang,
+                    null,
+                    Modifier.size(18.dp),
+                )
+                Text(
+                    t(item.label),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(warna.garis))
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(bentukPill)
+                .background(warna.kartuLembut)
+                .border(1.dp, warna.garis, bentukPill)
+                .padding(vertical = 6.dp),
+        ) {
+            BottomItem.entries.forEach { item ->
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Gambar(
+                        if (gelap) item.ikon else item.ikonTerang,
+                        null,
+                        Modifier.size(17.dp),
+                    )
+                    Text(
+                        t(item.label),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Tiga garis hamburger kecil untuk pratinjau toolbar. */
+@Composable
+private fun HamburgerMini() {
+    Column(
+        Modifier.size(20.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        repeat(3) {
+            Box(
+                Modifier
+                    .fillMaxWidth(0.8f)
+                    .height(2.dp)
+                    .background(
+                        MaterialTheme.colorScheme.onSurface,
+                        RoundedCornerShape(1.dp),
+                    ),
             )
         }
     }

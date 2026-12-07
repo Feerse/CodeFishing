@@ -17,6 +17,15 @@ class ProgressRepository(context: Context) {
         set(v) = sp.edit().putBoolean("onboarding_seen", v).apply()
 
     /**
+     * Versi panduan maskot yang sudah dilihat pemain. 0 berarti belum pernah.
+     * Disimpan sebagai angka, bukan boolean, supaya pembaruan berikutnya bisa menampilkan
+     * panduan baru tanpa mengulang panduan lama.
+     */
+    var panduanVersi: Int
+        get() = sp.getInt("panduan_versi", 0)
+        set(v) = sp.edit().putInt("panduan_versi", v).apply()
+
+    /**
      * Jawaban pemain saat pengenalan: baru belajar Python atau sudah paham.
      * Null berarti pertanyaan belum pernah dijawab (mis. pemasangan versi lama).
      */
@@ -88,10 +97,14 @@ class ProgressRepository(context: Context) {
      */
     fun resetProgres() {
         val seen = onboardingSeen
+        val panduan = panduanVersi
         val pengalaman = pengalamanPython
         val sandboxManual = sandboxDibukaManual
         sp.edit().clear().apply()
         onboardingSeen = seen
+        // Panduan yang sudah dilihat tetap dianggap selesai; pemain bisa memutarnya lagi dari
+        // Pengaturan tanpa harus menyelesaikan ulang seluruh panduan setelah reset progres.
+        panduanVersi = panduan
         // Jawaban "sudah bisa Python" tetap dihormati setelah reset; pengumuman unlock dibuat ulang
         // supaya perayaan "Sandbox terbuka" bisa muncul lagi pada permainan berikutnya.
         pengalamanPython = pengalaman
