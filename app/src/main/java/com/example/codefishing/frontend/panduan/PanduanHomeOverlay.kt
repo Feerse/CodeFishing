@@ -6,18 +6,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,9 +28,7 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
 import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.audio.Sfx
@@ -50,15 +42,6 @@ private data class LangkahPanduan(
     val pesan: String,
     val aksi: String,
 )
-
-/**
- * Tinggi Nakhoda saat mengintip, sebagai pecahan tinggi layar. Karakter sengaja dibuat kecil:
- * ia hanya menampakkan diri dari sisi layar, bukan tokoh besar di tengah panggung.
- */
-private const val FRaksiTinggiMaskot = 0.28f
-
-/** Seberapa jauh karakter digeser keluar layar (pecahan lebarnya) supaya terlihat mengintip. */
-private const val FRaksiKeluar = 0.35f
 
 /**
  * Urutan sengaja dibuat pendek: sapaan, tiga tombol yang benar-benar ada di Home, lalu penutup.
@@ -98,13 +81,12 @@ private val langkahPanduan = listOf(
 )
 
 /**
- * Sorotan interaktif di Home: layar diredupkan, satu tombol asli dibiarkan terlihat, dan Nakhoda
- * menjelaskannya dari sisi layar yang tidak menutupi tombol tersebut.
+ * Sorotan interaktif di Home: layar diredupkan, satu tombol asli dibiarkan terlihat, dan kartu
+ * ucapan menjelaskannya dari ruang kosong terdekat.
  *
- * Karakter digambar sebesar mungkin (satu sisi layar) dan panel ucapannya ditambatkan di sisi
- * yang berlawanan. Bila tombol yang disorot berada di kiri, Nakhoda pindah ke kanan, dan
- * sebaliknya. Untuk bilah lebar di tengah layar (tombol "Mulai Main"), karakter dan panel
- * diletakkan di atas dan di bawah bilah itu supaya sorotan tetap terlihat.
+ * Kartu ditaruh di sisi yang lebih lapang terhadap tombol yang disorot, jadi sorotan tidak pernah
+ * tertutup. Untuk bilah lebar di tengah layar (tombol "Mulai Main"), kartu memilih sisi atas atau
+ * bawah yang menyisakan ruang paling banyak.
  *
  * Posisi tombol diambil dari [PanduanAnchorState] yang diisi `Modifier.panduanAnchor` saat layout.
  * Tidak ada koordinat yang dipatok, jadi sorotan tetap tepat di layar kecil, tablet, maupun
@@ -142,7 +124,7 @@ fun PanduanHomeOverlay(
             .fillMaxSize()
             .testTag(TagUji.PANDUAN_OVERLAY)
             // Menelan ketukan di mana pun, termasuk di dalam lubang sorotan, supaya tombol di
-            // bawah overlay tidak tertekan tanpa sengaja. Tombol di panel tetap menerima
+            // bawah overlay tidak tertekan tanpa sengaja. Tombol di kartu tetap menerima
             // ketukan lebih dulu karena berada di lapisan atas.
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -204,202 +186,32 @@ fun PanduanHomeOverlay(
         val kerapatan = LocalDensity.current
         val margin = 16.dp
         val marginPx = with(kerapatan) { margin.toPx() }
-        val layarWPx = with(kerapatan) { maxWidth.toPx() }
         val layarHPx = with(kerapatan) { maxHeight.toPx() }
-        // Tinggi karakter saat mengintip. Dihitung dari tinggi layar supaya ukurannya konsisten
-        // di semua langkah, tidak membesar mengikuti sisa ruang panggung.
-        val tinggiMaskotTarget = maxHeight * FRaksiTinggiMaskot
 
         val adaSorot = kotak != null
-        // Karakter berdiri di sisi yang berlawanan dengan tombol yang sedang dijelaskan.
-        val maskotKanan = kotak == null || kotak.center.x <= layarWPx / 2f
-
         val ruangAtasPx = if (kotak != null) (kotak.top - marginPx).coerceAtLeast(0f) else layarHPx
         val ruangBawahPx = if (kotak != null) (layarHPx - kotak.bottom - marginPx).coerceAtLeast(0f) else layarHPx
 
-        // Bilah lebar di bagian tengah (mis. tombol "Mulai Main") tidak menyisakan sisi kiri/kanan
-        // yang cukup. Untuk kasus ini karakter dan panel dipisah ke atas dan bawah bilah.
-        val pitaTengah = kotak != null &&
-            kotak.width > layarWPx * 0.70f &&
-            kotak.height < layarHPx * 0.18f &&
-            kotak.top > layarHPx * 0.20f &&
-            kotak.bottom < layarHPx * 0.85f
+        // Kartu ditaruh di ruang kosong yang lebih lapang supaya tidak menutupi tombol yang
+        // disorot. Halaman pembuka/penutup (tanpa sorotan) menaruh kartu di bawah.
+        val kartuDiAtas = adaSorot && ruangAtasPx > ruangBawahPx
 
-        if (pitaTengah) {
-            val maskotDiAtas = ruangAtasPx >= ruangBawahPx
-            val tinggiMaskot = with(kerapatan) {
-                (if (maskotDiAtas) ruangAtasPx else ruangBawahPx).toDp()
-            }
-            val tinggiPanel = with(kerapatan) {
-                (if (maskotDiAtas) ruangBawahPx else ruangAtasPx).toDp()
-            }
-            Box(Modifier.fillMaxSize()) {
-                Box(
-                    Modifier
-                        .align(if (maskotDiAtas) Alignment.TopCenter else Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(tinggiMaskot)
-                        .padding(horizontal = margin),
-                ) {
-                    KotakMaskot(
-                        modifier = Modifier.fillMaxSize(),
-                        sisiKanan = maskotKanan,
-                        langkah = langkah,
-                        tinggiMaks = tinggiMaskotTarget,
-                        rapatBawah = maskotDiAtas,
-                    )
-                }
-                Box(
-                    Modifier
-                        .align(if (maskotDiAtas) Alignment.BottomCenter else Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .height(tinggiPanel)
-                        .padding(horizontal = margin, vertical = margin),
-                    contentAlignment = if (maskotDiAtas) Alignment.BottomCenter else Alignment.TopCenter,
-                ) {
-                    PanduanDialog(
-                        judul = halaman.judul,
-                        pesan = halaman.pesan,
-                        langkah = langkah,
-                        jumlah = langkahPanduan.size,
-                        teksAksi = t(halaman.aksi),
-                        tagAksi = tagAksi,
-                        onAksi = { lanjut() },
-                        onLewati = { lewati() },
-                        modifier = Modifier
-                            .widthIn(max = 560.dp)
-                            .fillMaxWidth(),
-                    )
-                }
-            }
-        } else {
-            // Seluruh panggung (panel + karakter) ditaruh di ruang yang lebih lapang terhadap
-            // sorotan. Panel ditambatkan ke ujung terjauh dari sorotan; karakter kecil mengintip
-            // dari sisi layar tepat di sebelah panel, bukan mengisi seluruh ruang.
-            val panggungDiAtas = adaSorot && ruangAtasPx >= ruangBawahPx
-            val tinggiPanggung = with(kerapatan) {
-                (if (adaSorot) {
-                    if (panggungDiAtas) ruangAtasPx else ruangBawahPx
-                } else {
-                    layarHPx
-                }).toDp()
-            }
-            Box(Modifier.fillMaxSize()) {
-                Column(
-                    Modifier
-                        .align(if (panggungDiAtas) Alignment.TopCenter else Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(tinggiPanggung)
-                        .padding(horizontal = margin),
-                ) {
-                    if (panggungDiAtas) {
-                        PanelPanduan(
-                            halaman = halaman,
-                            langkah = langkah,
-                            tagAksi = tagAksi,
-                            onAksi = { lanjut() },
-                            onLewati = { lewati() },
-                            modifier = Modifier.padding(top = margin),
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        // Panel di atas: karakter menempel ke tepi atas ruangnya supaya
-                        // kepalanya mengintip tepat di bawah panel.
-                        KotakMaskot(
-                            modifier = Modifier.weight(1f),
-                            sisiKanan = maskotKanan,
-                            langkah = langkah,
-                            tinggiMaks = tinggiMaskotTarget,
-                            rapatBawah = false,
-                        )
-                    } else {
-                        // Panel di bawah: karakter menempel ke tepi bawah ruangnya supaya
-                        // badannya mengintip tepat di atas panel.
-                        KotakMaskot(
-                            modifier = Modifier.weight(1f),
-                            sisiKanan = maskotKanan,
-                            langkah = langkah,
-                            tinggiMaks = tinggiMaskotTarget,
-                            rapatBawah = true,
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        PanelPanduan(
-                            halaman = halaman,
-                            langkah = langkah,
-                            tagAksi = tagAksi,
-                            onAksi = { lanjut() },
-                            onLewati = { lewati() },
-                            modifier = Modifier.padding(bottom = margin),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Panel ucapan dengan lebar maksimum supaya tetap nyaman di tablet. */
-@Composable
-private fun PanelPanduan(
-    halaman: LangkahPanduan,
-    langkah: Int,
-    tagAksi: String,
-    onAksi: () -> Unit,
-    onLewati: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        PanduanDialog(
-            judul = halaman.judul,
-            pesan = halaman.pesan,
-            langkah = langkah,
-            jumlah = langkahPanduan.size,
-            teksAksi = t(halaman.aksi),
-            tagAksi = tagAksi,
-            onAksi = onAksi,
-            onLewati = onLewati,
-            modifier = Modifier
+        Box(
+            Modifier
+                .align(if (kartuDiAtas) Alignment.TopCenter else Alignment.BottomCenter)
+                .padding(horizontal = margin, vertical = margin)
                 .widthIn(max = 560.dp)
                 .fillMaxWidth(),
-        )
-    }
-}
-
-/**
- * Karakter Nakhoda yang mengintip dari sisi layar.
- *
- * Ukurannya dikunci ke [tinggiMaks] (pecahan tinggi layar) agar tidak membesar mengikuti sisa
- * ruang. Karakter menempel ke tepi vertikal ruangnya sesuai [rapatBawah] (dekat panel di atas atau
- * di bawahnya), lalu digeser keluar layar sebagian supaya hanya menampakkan diri dari pinggir.
- * `key(langkah)` memulai ulang animasi masuk setiap halaman berganti.
- */
-@Composable
-private fun KotakMaskot(
-    modifier: Modifier,
-    sisiKanan: Boolean,
-    langkah: Int,
-    tinggiMaks: Dp,
-    rapatBawah: Boolean,
-) {
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val tinggi = min(maxHeight, tinggiMaks)
-        val lebar = min(tinggi * RASIO_NAKHODA, maxWidth * 0.9f)
-        val tinggiFinal = lebar / RASIO_NAKHODA
-        // Sebagian badan sengaja dibiarkan keluar layar: itu yang membuatnya terbaca "mengintip",
-        // bukan berdiri penuh di tengah.
-        val geser = lebar * FRaksiKeluar
-        val penempatan = when {
-            rapatBawah && sisiKanan -> Alignment.BottomEnd
-            rapatBawah -> Alignment.BottomStart
-            sisiKanan -> Alignment.TopEnd
-            else -> Alignment.TopStart
-        }
-        key(langkah) {
-            PanduanNakhoda(
-                modifier = Modifier
-                    .align(penempatan)
-                    .offset(x = if (sisiKanan) geser else -geser)
-                    .size(lebar, tinggiFinal),
-                sisiKanan = sisiKanan,
+        ) {
+            PanduanDialog(
+                judul = halaman.judul,
+                pesan = halaman.pesan,
+                langkah = langkah,
+                jumlah = langkahPanduan.size,
+                teksAksi = t(halaman.aksi),
+                tagAksi = tagAksi,
+                onAksi = { lanjut() },
+                onLewati = { lewati() },
             )
         }
     }
