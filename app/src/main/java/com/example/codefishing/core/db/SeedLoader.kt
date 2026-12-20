@@ -3,6 +3,7 @@ package com.example.codefishing.core.db
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.room.withTransaction
+import com.example.codefishing.core.data.Ekonomi
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -150,6 +151,7 @@ class SeedLoader(
             if (db.settingsDao().get() == null) {
                 db.settingsDao().simpan(PengaturanEntity(pemain_id = 1))
             }
+            db.inventarisDao().isiAwal(Ekonomi.ITEM_PAKAN_STANDAR, Ekonomi.PAKAN_AWAL)
             stages.forEachIndexed { index, s ->
                 if (db.stageDao().progres(s.id) == null) {
                     db.stageDao().simpanProgres(

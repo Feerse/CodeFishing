@@ -36,8 +36,15 @@ interface PlayerDao {
     @Query("UPDATE pemain SET stage_terakhir_id = :stageId, mode_terakhir = :mode, terakhir_main = :now WHERE id = 1")
     suspend fun simpanPosisi(stageId: Int?, mode: String?, now: Long)
 
-    @Query("UPDATE pemain SET xp = 0, level = 1, umpan_emas = 0, stage_terakhir_id = NULL, mode_terakhir = NULL WHERE id = 1")
+    @Query("UPDATE pemain SET xp = 0, level = 1, umpan_emas = 0, koin = 0, stage_terakhir_id = NULL, mode_terakhir = NULL WHERE id = 1")
     suspend fun resetProfil()
+
+    @Query("UPDATE pemain SET koin = koin + :n WHERE id = 1")
+    suspend fun tambahKoin(n: Int)
+
+    /** Kurangi koin hanya bila mencukupi; mengembalikan jumlah baris yang berubah (1 = berhasil). */
+    @Query("UPDATE pemain SET koin = koin - :n WHERE id = 1 AND koin >= :n")
+    suspend fun kurangiKoin(n: Int): Int
 }
 
 @Dao
@@ -302,8 +309,30 @@ interface CollectionDao {
     @Upsert
     suspend fun simpan(k: KoleksiIkanEntity)
 
-    @Query("UPDATE koleksi_ikan SET kenyang = :kenyang, terakhir_makan = :now, diperbarui_pada = :now WHERE pemain_id = 1 AND ikan_id = :ikanId")
-    suspend fun beriMakan(ikanId: Int, kenyang: Int, now: Long)
+    @Query("SELECT * FROM koleksi_ikan WHERE pemain_id = 1")
+    suspend fun semuaKoleksi(): List<KoleksiIkanEntity>
+
+    /**
+     * Kurangi stok karena menjual [n] ekor. Hanya berhasil bila sisa stok masih menutupi ikan yang
+     * sedang dipajang di akuarium; mengembalikan jumlah baris yang berubah (1 = berhasil).
+     */
+    @Query(
+        """
+        UPDATE koleksi_ikan SET jumlah = jumlah - :n, diperbarui_pada = :now
+        WHERE pemain_id = 1 AND ikan_id = :ikanId AND :n > 0
+          AND jumlah - :n >= (SELECT COUNT(*) FROM ikan_akuarium WHERE pemain_id = 1 AND ikan_id = :ikanId)
+        """
+    )
+    suspend fun kurangiStokJual(ikanId: Int, n: Int, now: Long): Int
+
+    /** Kurangi stok karena ikan mati kelaparan; baris koleksi tetap ada (boleh 0). */
+    @Query(
+        """
+        UPDATE koleksi_ikan SET jumlah = MAX(0, jumlah - :n), diperbarui_pada = :now
+        WHERE pemain_id = 1 AND ikan_id = :ikanId AND :n > 0
+        """
+    )
+    suspend fun kurangiStokMati(ikanId: Int, n: Int, now: Long)
 
     @Query("SELECT COUNT(*) FROM koleksi_ikan WHERE pemain_id = 1")
     suspend fun jumlahDimiliki(): Int
@@ -344,7 +373,43 @@ interface AkuariumDao {
     @Query("UPDATE ikan_akuarium SET nama = :nama WHERE pemain_id = 1 AND id = :id")
     suspend fun gantiNama(id: Long, nama: String?)
 
+    @Query("SELECT * FROM ikan_akuarium WHERE pemain_id = 1 AND id = :id")
+    suspend fun satu(id: Long): IkanAkuariumEntity?
+
+    @Query("SELECT * FROM ikan_akuarium WHERE pemain_id = 1 ORDER BY ditambahkan_pada, id")
+    suspend fun semua(): List<IkanAkuariumEntity>
+
+    @Query("UPDATE ikan_akuarium SET kenyang = :poin, kenyang_waktu = :waktu WHERE pemain_id = 1 AND id = :id")
+    suspend fun setKenyang(id: Long, poin: Int, waktu: Long)
+
     @Query("DELETE FROM ikan_akuarium WHERE pemain_id = 1")
+    suspend fun reset()
+}
+
+/** Stok pakan dan item lain milik pemain. */
+@Dao
+interface InventarisDao {
+    @Query("SELECT * FROM inventaris ORDER BY item")
+    fun observeSemua(): Flow<List<InventarisEntity>>
+
+    @Query("SELECT jumlah FROM inventaris WHERE item = :item")
+    suspend fun jumlah(item: String): Int?
+
+    @Query("INSERT OR IGNORE INTO inventaris (item, jumlah) VALUES (:item, 0)")
+    suspend fun pastikanBaris(item: String)
+
+    @Query("UPDATE inventaris SET jumlah = jumlah + :n WHERE item = :item")
+    suspend fun tambahRaw(item: String, n: Int)
+
+    /** Kurangi stok hanya bila mencukupi; mengembalikan jumlah baris yang berubah (1 = berhasil). */
+    @Query("UPDATE inventaris SET jumlah = jumlah - :n WHERE item = :item AND jumlah >= :n")
+    suspend fun kurangi(item: String, n: Int): Int
+
+    /** Isi stok awal tanpa menimpa pemain yang sudah punya baris item ini. */
+    @Query("INSERT OR IGNORE INTO inventaris (item, jumlah) VALUES (:item, :n)")
+    suspend fun isiAwal(item: String, n: Int)
+
+    @Query("DELETE FROM inventaris")
     suspend fun reset()
 }
 

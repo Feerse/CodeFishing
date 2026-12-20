@@ -21,6 +21,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Versi "cheat" untuk demo/pengembangan. Panel cheat hanya tampil di build ini;
+            // build release tetap bersih tanpa alat bantu tersebut.
+            versionNameSuffix = "-cheat"
+        }
         release {
             // Untuk menguji performa di HP: pilih varian "release" di Build Variants lalu Run.
             // Varian debug jauh lebih lambat (debuggable, tanpa profil optimasi, ART memakai JIT) dan

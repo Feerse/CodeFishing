@@ -1,0 +1,4 @@
+<resources>
+    <!-- Build debug dipakai sebagai "versi cheat" saat demo/pengembangan. -->
+    <string name="app_name">CodeFishing Cheat</string>
+</resources>

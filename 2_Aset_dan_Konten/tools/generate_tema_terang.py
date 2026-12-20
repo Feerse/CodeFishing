@@ -75,6 +75,7 @@ UI_ICONS = [
     "ikon_mode_belajar",
     "ikon_mode_expert",
     "ikon_akuarium",
+    "ikon_toko",
     "ikon_pengaturan",
     "ikon_suara",
     "ikon_suara_mati",

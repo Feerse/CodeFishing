@@ -48,4 +48,11 @@ object ProgresPeta {
     /** Peta yang harus dibuka lebih dulu: Antartika bila progres sudah melewati stage 10. */
     fun petaAntartika(antartikaTerbuka: Boolean, nomorAcuan: Int?): Boolean =
         antartikaTerbuka && (nomorAcuan ?: 0) > STAGE_PASIFIK_TERAKHIR
+
+    /**
+     * Peta awal layar Peta: peta tempat stage aktif global berada. Pemain yang progresnya sudah
+     * di Antartika (stage aktif nomor > 10) langsung melihat peta Antartika, bukan Pasifik.
+     */
+    fun awalDiAntartika(antartikaTerbuka: Boolean, nomorProgres: Int?): Boolean =
+        antartikaTerbuka && (nomorProgres ?: 0) > STAGE_PASIFIK_TERAKHIR
 }

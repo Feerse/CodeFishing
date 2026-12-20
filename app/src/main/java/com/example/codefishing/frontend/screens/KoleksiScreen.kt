@@ -23,7 +23,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -79,6 +79,7 @@ import com.example.codefishing.frontend.components.tierWarna
 import com.example.codefishing.pemula.WilayahIkan
 import com.example.codefishing.pemula.WilayahIkanAturan
 import com.example.codefishing.ui.theme.LocalWarna
+import com.example.codefishing.ui.theme.masukSekali
 import kotlinx.coroutines.launch
 
 private val filterTier = listOf(
@@ -305,6 +306,7 @@ fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
                         )
                     }
                 }
+                val sudahMasuk = remember { mutableSetOf<Any>() }
                 LazyVerticalGrid(
                     state = gridState,
                     columns = GridCells.Fixed(2),
@@ -318,8 +320,13 @@ fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
                         item(key = "kepala_${w.name}", span = { GridItemSpan(maxLineSpan) }) {
                             KepalaWilayah(w, semua.count { it.dimiliki == 1 }, semua.size)
                         }
-                        items(anggota, key = { it.ikan_id }) { ikan ->
-                            KartuIkan(ikan, jumlahAkuarium[ikan.ikan_id] ?: 0, animasiKartu) {
+                        itemsIndexed(anggota, key = { _, it -> it.ikan_id }) { idx, ikan ->
+                            KartuIkan(
+                                ikan = ikan,
+                                jumlahAkuarium = jumlahAkuarium[ikan.ikan_id] ?: 0,
+                                animasi = animasiKartu,
+                                modifier = Modifier.masukSekali(sudahMasuk, ikan.ikan_id, idx),
+                            ) {
                                 c.audio.play(Sfx.Klik)
                                 dipilih = ikan
                             }
@@ -342,6 +349,11 @@ fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
                     c.audio.play(Sfx.Klik)
                     dipilih = null
                     nav.resetTo(Screen.Akuarium)
+                },
+                onJualDiToko = {
+                    c.audio.play(Sfx.Klik)
+                    dipilih = null
+                    nav.go(Screen.Toko)
                 },
             )
         }
@@ -430,7 +442,13 @@ private fun ChipSaring(
 }
 
 @Composable
-private fun KartuIkan(ikan: KoleksiLengkapView, jumlahAkuarium: Int, animasi: Boolean, onClick: () -> Unit) {
+private fun KartuIkan(
+    ikan: KoleksiLengkapView,
+    jumlahAkuarium: Int,
+    animasi: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     val dimiliki = ikan.dimiliki == 1
     val palet = LocalWarna.current
     // Ikan yang dimiliki dibingkai sesuai kelangkaannya (bentuk bingkai, ornamen, dan efek berbeda
@@ -438,7 +456,7 @@ private fun KartuIkan(ikan: KoleksiLengkapView, jumlahAkuarium: Int, animasi: Bo
     val tierBingkai = if (dimiliki) ikan.tier else "biasa"
     BingkaiTier(
         tier = tierBingkai,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
         animasi = animasi,
     ) {
         Column(
@@ -506,6 +524,7 @@ private fun DetailIkan(
     totalDiAkuarium: Int,
     onTutup: () -> Unit,
     onLihatAkuarium: () -> Unit,
+    onJualDiToko: () -> Unit,
 ) {
     val c = LocalContainer.current
     val scope = rememberCoroutineScope()
@@ -568,7 +587,6 @@ private fun DetailIkan(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(t("Jumlah ×{}", ikan.jumlah), style = MaterialTheme.typography.labelLarge)
                 Text(t("Terberat {} kg", "%.1f".format(ikan.bobot_terbesar)), style = MaterialTheme.typography.labelLarge)
-                Text(t("Kenyang {}%", ikan.kenyang), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
             }
             Kartu(Modifier.fillMaxWidth(), warna = palet.kartuLembut) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -640,11 +658,8 @@ private fun DetailIkan(
             }
             Text(t("Konsep: {}", ikan.konsep_python), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             TombolSekunder(
-                teks = t("Beri Makan"),
-                onClick = {
-                    c.audio.play(Sfx.Benar)
-                    scope.launch { c.game.beriMakan(ikan.ikan_id) }
-                },
+                teks = t("Jual di Toko"),
+                onClick = onJualDiToko,
             )
             if (jumlahDiAkuarium > 0) {
                 TombolSekunder(teks = t("Lihat di Akuarium"), onClick = onLihatAkuarium)

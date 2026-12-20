@@ -20,11 +20,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -33,15 +33,17 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,10 +56,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,23 +71,37 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Sfx
+import com.example.codefishing.core.data.Ekonomi
+import com.example.codefishing.core.data.HasilMakan
 import com.example.codefishing.core.data.IkanAkuarium
+import com.example.codefishing.core.data.IkanMati
 import com.example.codefishing.core.data.KAPASITAS_AKUARIUM
+import com.example.codefishing.core.data.KENYANG_MAKS
+import com.example.codefishing.core.data.LocalEfekVisual
 import com.example.codefishing.core.data.MAKS_NAMA_AKUARIUM
+import com.example.codefishing.core.data.StatusIkan
+import com.example.codefishing.core.data.hemat
 import com.example.codefishing.core.data.jumlahPerBaris
 import com.example.codefishing.core.data.namaTampilAkuarium
+import com.example.codefishing.core.data.sisaHidupMs
+import com.example.codefishing.core.i18n.LocalTeks
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.core.nav.Screen
-import com.example.codefishing.frontend.components.gambarIkanKecil
-import com.example.codefishing.frontend.components.GambarKontras
 import com.example.codefishing.frontend.components.AuraIkan
+import com.example.codefishing.frontend.components.ChipKantong
+import com.example.codefishing.frontend.components.DialogIkanMati
 import com.example.codefishing.frontend.components.Gambar
+import com.example.codefishing.frontend.components.GambarKontras
+import com.example.codefishing.frontend.components.KantongState
 import com.example.codefishing.frontend.components.Kartu
+import com.example.codefishing.frontend.components.ToastPesan
 import com.example.codefishing.frontend.components.TombolSekunder
 import com.example.codefishing.frontend.components.TombolUtama
-import com.example.codefishing.frontend.components.gambarIkan
+import com.example.codefishing.frontend.components.gambarIkanKecil
+import com.example.codefishing.frontend.components.rememberKantong
 import com.example.codefishing.ui.theme.LocalWarna
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
@@ -96,29 +115,107 @@ import kotlin.math.sin
 private val MakananGelap = Color(0xFFA57430)
 private val MakananHalo = Color(0x594A2E00)
 
+/** Teks status kenyang untuk dialog detail ikan. */
+private fun labelStatus(status: StatusIkan): String = when (status) {
+    StatusIkan.Kenyang -> "Sehat"
+    StatusIkan.Lapar -> "Lapar"
+    StatusIkan.Kelaparan -> "Lemas"
+    StatusIkan.Sekarat -> "Sekarat"
+    StatusIkan.Mati -> "Mati"
+}
+
+/** Catatan status berwarna bahaya yang menempel pada label nama ikan di akuarium. */
+private fun catatanStatus(status: StatusIkan): String? = when (status) {
+    StatusIkan.Kenyang -> null
+    StatusIkan.Lapar -> "· Lapar"
+    StatusIkan.Kelaparan -> "· Lemas"
+    StatusIkan.Sekarat -> "· Sekarat"
+    StatusIkan.Mati -> null
+}
+
+/** Ikan memudar sesuai kondisinya: 1.0 (Kenyang/Lapar), 0.72 (Kelaparan), 0.5 (Sekarat). */
+private fun alfaStatus(status: StatusIkan): Float = when (status) {
+    StatusIkan.Kenyang, StatusIkan.Lapar -> 1f
+    StatusIkan.Kelaparan -> 0.72f
+    StatusIkan.Sekarat -> 0.5f
+    StatusIkan.Mati -> 0f
+}
+
+/** Warna bilah kenyang: hijau (Kenyang), primary (Lapar), merah (Kelaparan/Sekarat). */
+@Composable
+private fun warnaKenyang(status: StatusIkan): Color = when (status) {
+    StatusIkan.Kenyang -> MaterialTheme.colorScheme.tertiary
+    StatusIkan.Lapar -> MaterialTheme.colorScheme.primary
+    StatusIkan.Kelaparan, StatusIkan.Sekarat, StatusIkan.Mati -> MaterialTheme.colorScheme.error
+}
+
 /**
  * 13 Akuarium: maksimal 10 ekor ikan berenang di atas latar kertas.
  * Nama custom menggantikan nama spesies pada satu label di bawah ikan.
  * Ikan yang belum dimiliki tidak ditampilkan di sini.
+ *
+ * Tiap ikan punya tingkat kenyang sendiri yang dihitung dari waktu (tanpa proses latar).
+ * Ikan yang sudah mati kelaparan dibersihkan lewat [perbaruiKelaparan] saat layar dibuka dan
+ * setiap 30 detik, lalu dikabarkan lewat dialog.
  */
 @Composable
 fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
     val c = LocalContainer.current
     val warna = LocalWarna.current
-    val ikan by c.game.observeAkuarium().collectAsState(emptyList())
+    val hemat = LocalEfekVisual.current.hemat
+    val tr = LocalTeks.current
+    val akuariumFlow = remember(c) { c.game.observeAkuarium() }
+    val ikan by akuariumFlow.collectAsState(emptyList())
+    val kantong = rememberKantong()
     val scope = rememberCoroutineScope()
     var dipilih by remember { mutableStateOf<IkanAkuarium?>(null) }
     var dialogNama by remember { mutableStateOf(false) }
     var dialogKeluarkan by remember { mutableStateOf(false) }
     var namaBaru by remember { mutableStateOf("") }
     val pilihan = dipilih?.let { item -> ikan.firstOrNull { it.slotId == item.slotId } }
-    // Animasi serpihan makanan: naik 1 tiap "Beri Makan"; progres 0..1 saat serpihan jatuh.
+
+    // Jam untuk menghitung kenyang; diperbarui tiap 30 detik bersama pembersihan ikan mati.
+    var sekarang by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var ikanMati by remember { mutableStateOf<List<IkanMati>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val t = System.currentTimeMillis()
+            val mati = c.game.perbaruiKelaparan(t)
+            if (mati.isNotEmpty()) ikanMati = mati
+            sekarang = t
+            delay(30_000L)
+        }
+    }
+
+    // Animasi serpihan makanan: naik 1 tiap pemberian makan yang BERHASIL; progres 0..1 saat jatuh.
     var makanKe by remember { mutableIntStateOf(0) }
+    var serpihanTampil by remember { mutableStateOf(false) }
     val jatuh = remember { Animatable(0f) }
     LaunchedEffect(makanKe) {
         if (makanKe > 0) {
             jatuh.snapTo(0f)
             jatuh.animateTo(1f, tween(2200, easing = LinearEasing))
+            serpihanTampil = false
+        }
+    }
+    var pesan by remember { mutableStateOf<String?>(null) }
+
+    /** Beri makan satu ikan di slot [slotId] dengan [item]; serpihan hanya bila berhasil. */
+    fun beriMakan(slotId: Long, item: String, namaIkan: String) {
+        scope.launch {
+            when (c.game.beriMakanIkan(slotId, item)) {
+                HasilMakan.Berhasil -> {
+                    c.audio.play(Sfx.Benar)
+                    if (!hemat) {
+                        makanKe++
+                        serpihanTampil = true
+                    }
+                    pesan = tr.format("{} diberi makan.", namaIkan)
+                }
+                HasilMakan.SudahKenyang -> pesan = tr("Ikan sudah kenyang.")
+                HasilMakan.PakanHabis -> pesan = tr("Pakan habis. Dapatkan dari stage atau beli di Toko.")
+                HasilMakan.TidakAda -> pesan = tr("Ikan tidak ditemukan di akuarium.")
+            }
         }
     }
 
@@ -150,7 +247,7 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
                 }
             }
             val areaAtas = 96.dp
-            val areaBawah = 100.dp
+            val areaBawah = 140.dp
             val areaIkan = (tinggi - areaAtas - areaBawah).coerceAtLeast(1.dp)
             val tinggiBaris = areaIkan / perBaris.size.coerceAtLeast(1)
             val transisi = rememberInfiniteTransition(label = "akuarium")
@@ -200,9 +297,11 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
 
             ikan.forEachIndexed { i, item ->
                 val k = item.ikan
-                // Satu siklus jelajah mengelilingi lebar akuarium.
+                // Satu siklus jelajah mengelilingi lebar akuarium. State animasi dibaca di dalam
+                // lambda offset/graphicsLayer (fase tata letak & gambar), bukan di badan composable,
+                // supaya ikan yang berenang tidak memicu rekomposisi 60x/detik.
                 val durasiJelajah = 16000 + (i % 5) * 1600
-                val jelajah by transisi.animateFloat(
+                val jelajah = transisi.animateFloat(
                     initialValue = 0f,
                     targetValue = 1f,
                     animationSpec = infiniteRepeatable(
@@ -213,13 +312,14 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
                 val (barisKe, kolom, jumlahKolom) = tataLetak[i]
                 val ukuran = if (k.tier == "mitos" || k.tier == "legenda") 84.dp else 68.dp
                 val namaTampil = namaTampilAkuarium(item.nama, k.nama)
+                val status = item.status(sekarang)
+                val alfa = alfaStatus(status)
+                val catatan = catatanStatus(status)
                 // Satu label di bawah ikan: nama custom menggantikan nama spesies.
                 val tinggiKonten = ukuran + 26.dp
                 // Fase berbeda per ikan agar tidak bergerak serempak.
                 val faseX = (i * 0.27f + kolom * 0.05f) % 1f
                 val faseY = (i * 0.41f + kolom * 0.09f) % 1f
-                val xNorm = ((sin(2.0 * PI * (jelajah + faseX)) + 1.0) / 2.0).toFloat()
-                val yNorm = ((sin(2.0 * PI * (jelajah * 2.0 + faseY)) + 1.0) / 2.0).toFloat()
                 // Lajur vertikal per baris: ikan menjelajah seluruh lebar,
                 // tetapi tetap berada di lajurnya agar label tidak bertumpuk.
                 val laneAtas = areaAtas + tinggiBaris * barisKe
@@ -230,7 +330,11 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(1.dp),
                     modifier = Modifier
+                        .graphicsLayer { this.alpha = alfa }
                         .offset {
+                            val j = jelajah.value
+                            val xNorm = ((sin(2.0 * PI * (j + faseX)) + 1.0) / 2.0).toFloat()
+                            val yNorm = ((sin(2.0 * PI * (j * 2.0 + faseY)) + 1.0) / 2.0).toFloat()
                             val maksX = (lebar - lebarLabel).toPx().coerceAtLeast(0f)
                             val x = maksX * xNorm
                             val yTengah = (laneTengah - tinggiKonten / 2).toPx()
@@ -254,19 +358,20 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
                                 .graphicsLayer {
                                     // Aset ikan menghadap kanan; balik saat berenang ke kiri.
                                     // Hanya gambar yang dibalik, label tetap terbaca.
-                                    scaleX = if (cos(2.0 * PI * (jelajah + faseX)) >= 0.0) 1f else -1f
-                                    rotationZ = (sin(2.0 * PI * (jelajah * 2.0 + faseY)) * 2.5).toFloat()
+                                    val j = jelajah.value
+                                    scaleX = if (cos(2.0 * PI * (j + faseX)) >= 0.0) 1f else -1f
+                                    rotationZ = (sin(2.0 * PI * (j * 2.0 + faseY)) * 2.5).toFloat()
                                 },
                         )
                     }
-                    LabelIkan(namaTampil)
+                    LabelIkan(namaTampil, catatan)
                 }
             }
 
-            // Serpihan makanan jatuh saat "Beri Makan".
+            // Serpihan makanan jatuh saat pemberian makan berhasil.
             // Di mode terang warna aset (emas pucat) menyatu dengan air/pasir pucat, jadi serpihan
             // digelapkan dengan tint modulate dan diberi halo gelap agar tetap terlihat.
-            if (makanKe > 0 && jatuh.value < 1f) {
+            if (serpihanTampil) {
                 val terang = !warna.gelap
                 val lebarSerpihan = if (terang) 22.dp else 20.dp
                 val tinggiSerpihan = if (terang) 20.dp else 18.dp
@@ -283,7 +388,7 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
                                 )
                             }
                             .size(lebarSerpihan, tinggiSerpihan)
-                            .alpha(1f - pudar * jatuh.value),
+                            .graphicsLayer { alpha = (1f - pudar * jatuh.value).coerceIn(0f, 1f) },
                     ) {
                         if (terang) {
                             // Halo: siluet gelap sedikit lebih besar di belakang serpihan.
@@ -360,12 +465,37 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
 
                 if (ikan.isNotEmpty()) {
                     PanelAksiAkuarium(
+                        kantong = kantong,
+                        onKantong = {
+                            c.audio.play(Sfx.Klik)
+                            nav.go(Screen.Toko)
+                        },
                         onBeriMakanSemua = {
-                            c.audio.play(Sfx.Benar)
-                            makanKe++
                             scope.launch {
-                                ikan.map { it.ikan.ikan_id }.distinct().forEach { c.game.beriMakan(it) }
+                                val h = c.game.beriMakanSemua(Ekonomi.ITEM_PAKAN_STANDAR)
+                                when {
+                                    h.diberi > 0 -> {
+                                        c.audio.play(Sfx.Benar)
+                                        if (!hemat) {
+                                            makanKe++
+                                            serpihanTampil = true
+                                        }
+                                        val dasar = tr.format("{} ikan diberi makan.", h.diberi)
+                                        pesan = if (h.kurangPakan) {
+                                            "$dasar ${tr("Pakan habis. Dapatkan dari stage atau beli di Toko.")}"
+                                        } else {
+                                            dasar
+                                        }
+                                    }
+                                    h.kurangPakan -> pesan = tr("Pakan habis. Dapatkan dari stage atau beli di Toko.")
+                                    else -> pesan = tr("Semua ikan sudah kenyang.")
+                                }
                             }
+                        },
+                        enabledBeriMakan = kantong.pakanStandar > 0,
+                        onToko = {
+                            c.audio.play(Sfx.Klik)
+                            nav.go(Screen.Toko)
                         },
                         onKoleksi = {
                             c.audio.play(Sfx.Klik)
@@ -375,20 +505,38 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
                 }
             }
         }
+
+        ToastPesan(
+            pesan = pesan,
+            onHabis = { pesan = null },
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 104.dp),
+        )
     }
 
     if (pilihan != null) {
-        val transisiDialog = rememberInfiniteTransition(label = "dialog-ikan")
-        val gerakDialog by transisiDialog.animateFloat(
-            initialValue = -1f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(1800, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "gerak-dialog",
-        )
+        val hematDialog = hemat
+        val gerakDialog: Float = if (hematDialog) {
+            0f
+        } else {
+            val transisiDialog = rememberInfiniteTransition(label = "dialog-ikan")
+            val g by transisiDialog.animateFloat(
+                initialValue = -1f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(1800, easing = LinearEasing),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "gerak-dialog",
+            )
+            g
+        }
         val px = LocalDensity.current.density
+        val kenyang = pilihan.kenyang(sekarang)
+        val status = pilihan.status(sekarang)
+        val sisaMs = sisaHidupMs(pilihan.kenyangPoin, pilihan.kenyangWaktu, sekarang)
+        val totalJam = sisaMs / 3_600_000L
+        val hariMati = (totalJam / 24L).toInt()
+        val jamMati = (totalJam % 24L).toInt()
         Dialog(
             onDismissRequest = {
                 dipilih = null
@@ -461,15 +609,75 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
                                 )
                                 Text(
                                     t(
-                                        "Jumlah ×{} · {} kg · kenyang {}%",
+                                        "Jumlah ×{} · {} kg",
                                         pilihan.ikan.jumlah,
                                         "%.1f".format(pilihan.ikan.bobot_terbesar),
-                                        pilihan.ikan.kenyang,
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                        }
+
+                        // Status kenyang per ekor: angka, label kondisi, dan bilah warna.
+                        val warnaIkan = LocalWarna.current
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(
+                                t("Kenyang {}% · {}", kenyang, t(labelStatus(status))),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (status == StatusIkan.Kenyang) {
+                                    MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                },
+                            )
+                            val warnaBar = warnaKenyang(status)
+                            LinearProgressIndicator(
+                                progress = { kenyang.coerceIn(0, KENYANG_MAKS) / KENYANG_MAKS.toFloat() },
+                                modifier = Modifier.fillMaxWidth().height(8.dp),
+                                color = warnaBar,
+                                trackColor = warnaIkan.garis,
+                            )
+                            if (kenyang < KENYANG_MAKS && status != StatusIkan.Mati) {
+                                Text(
+                                    t("Mati dalam ±{} hari {} jam", hariMati, jamMati),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (status == StatusIkan.Sekarat) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
+                            }
+                        }
+
+                        // Dua jenis pakan; nonaktif bila stok jenis itu habis.
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            TombolSekunder(
+                                teks = t("Pakan Standar (×{})", kantong.pakanStandar),
+                                onClick = { beriMakan(pilihan.slotId, Ekonomi.ITEM_PAKAN_STANDAR, namaTampil) },
+                                modifier = Modifier.weight(1f),
+                                enabled = kantong.pakanStandar > 0,
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 12.dp),
+                            )
+                            TombolSekunder(
+                                teks = t("Pakan Premium (×{})", kantong.pakanPremium),
+                                onClick = { beriMakan(pilihan.slotId, Ekonomi.ITEM_PAKAN_PREMIUM, namaTampil) },
+                                modifier = Modifier.weight(1f),
+                                enabled = kantong.pakanPremium > 0,
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 12.dp),
+                            )
+                        }
+                        if (kantong.pakanStandar <= 0 && kantong.pakanPremium <= 0) {
+                            Text(
+                                t("Pakan habis. Dapatkan dari stage atau beli di Toko."),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
                         }
                         TombolSekunder(
                             teks = t(if (panggilan == null) "Beri Nama" else "Ganti Nama"),
@@ -479,26 +687,6 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
                             },
                             modifier = Modifier.height(48.dp),
                         )
-                        TombolSekunder(
-                            teks = t("Beri Makan"),
-                            onClick = {
-                                c.audio.play(Sfx.Benar)
-                                makanKe++
-                                scope.launch { c.game.beriMakan(pilihan.ikan.ikan_id) }
-                            },
-                            modifier = Modifier.height(48.dp),
-                        )
-                        if (pilihan.ikan.jumlah > 1) {
-                            Text(
-                                t(
-                                    "Kenyang berlaku untuk seluruh {} ekor {}.",
-                                    pilihan.ikan.jumlah,
-                                    pilihan.ikan.nama,
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
                         TombolSekunder(
                             teks = t("Keluarkan dari Akuarium"),
                             onClick = { dialogKeluarkan = true },
@@ -592,19 +780,34 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
             },
         )
     }
+
+    // Ikan yang mati kelaparan: stok koleksi sudah dikurangi 1 dan barisnya dihapus dari akuarium.
+    DialogIkanMati(mati = ikanMati, onTutup = { ikanMati = emptyList() })
 }
 
-/** Label nama di bawah ikan; nama custom menggantikan nama spesies. */
+/**
+ * Label nama di bawah ikan; nama custom menggantikan nama spesies. Catatan kondisi (Lapar/Lemas/
+ * Sekarat) ditulis menyambung dengan warna bahaya.
+ */
 @Composable
-private fun LabelIkan(teks: String) {
+private fun LabelIkan(teks: String, catatan: String?) {
     val warna = LocalWarna.current
+    val gaya = MaterialTheme.typography.labelSmall.copy(
+        fontSize = 10.sp,
+        lineHeight = 12.sp,
+        fontWeight = FontWeight.Bold,
+    )
+    val catatanTerjemah = catatan?.let { t(it) }
+    val isi = buildAnnotatedString {
+        append(teks)
+        if (catatanTerjemah != null) {
+            append(" ")
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.error)) { append(catatanTerjemah) }
+        }
+    }
     Text(
-        teks,
-        style = MaterialTheme.typography.labelSmall.copy(
-            fontSize = 10.sp,
-            lineHeight = 12.sp,
-            fontWeight = FontWeight.Bold,
-        ),
+        isi,
+        style = gaya,
         color = warna.teksDiAdegan,
         textAlign = TextAlign.Center,
         maxLines = 2,
@@ -618,66 +821,108 @@ private fun LabelIkan(teks: String) {
     )
 }
 
-/** Dua aksi utama akuarium: beri makan semua dan buka koleksi. */
+/** Panel bawah akuarium: kantong, beri makan semua, dan pintasan Toko/Koleksi. */
 @Composable
 private fun PanelAksiAkuarium(
+    kantong: KantongState,
+    onKantong: () -> Unit,
     onBeriMakanSemua: () -> Unit,
+    enabledBeriMakan: Boolean,
+    onToko: () -> Unit,
     onKoleksi: () -> Unit,
 ) {
     val warna = LocalWarna.current
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .background(warna.kartu.copy(alpha = 0.95f), RoundedCornerShape(22.dp))
             .border(1.dp, warna.garis.copy(alpha = 0.65f), RoundedCornerShape(22.dp))
             .padding(10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Button(
-            onClick = onBeriMakanSemua,
-            modifier = Modifier.weight(1.4f).height(52.dp),
-            shape = RoundedCornerShape(16.dp),
-            contentPadding = PaddingValues(horizontal = 8.dp),
-        ) {
-            Gambar(
-                Art.ikon_beri_makan,
-                null,
-                Modifier.size(21.dp),
-                warna = MaterialTheme.colorScheme.onPrimary,
-            )
-            Spacer(Modifier.width(6.dp))
+        ChipKantong(kantong = kantong, onClick = onKantong)
+        if (kantong.pakanStandar <= 0) {
             Text(
-                t("Beri Makan Semua"),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                t("Pakan habis. Dapatkan dari stage atau beli di Toko."),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
             )
         }
-        FilledTonalButton(
-            onClick = onKoleksi,
-            modifier = Modifier.weight(1f).height(52.dp),
-            shape = RoundedCornerShape(16.dp),
-            contentPadding = PaddingValues(horizontal = 8.dp),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Gambar(
-                Art.ikon_koleksi,
-                null,
-                Modifier.size(20.dp),
-                warna = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                t("Koleksi"),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-            )
+            Button(
+                onClick = onBeriMakanSemua,
+                enabled = enabledBeriMakan,
+                modifier = Modifier.weight(1.4f).height(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp),
+            ) {
+                Gambar(
+                    Art.ikon_beri_makan,
+                    null,
+                    Modifier.size(19.dp),
+                    warna = MaterialTheme.colorScheme.onPrimary,
+                )
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    t("Beri Makan Semua"),
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            FilledTonalButton(
+                onClick = onToko,
+                modifier = Modifier.weight(1f).height(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+            ) {
+                Gambar(
+                    Art.ikon_toko,
+                    null,
+                    Modifier.size(19.dp),
+                    warna = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    t("Toko"),
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
+            FilledTonalButton(
+                onClick = onKoleksi,
+                modifier = Modifier.weight(1f).height(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+            ) {
+                Gambar(
+                    Art.ikon_koleksi,
+                    null,
+                    Modifier.size(19.dp),
+                    warna = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    t("Koleksi"),
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

@@ -19,6 +19,7 @@ enum class Screen(val id: Int, val judul: String) {
     Boss(12, "Stage Boss"),
     Akuarium(13, "Akuarium"),
     Pengenalan(14, "Pengenalan"),
+    Toko(15, "Toko"),
 
     /** Hanya muncul di build debug (Pengaturan > Galeri Aset). */
     GaleriAset(99, "Galeri Aset"),
@@ -43,6 +44,7 @@ enum class DrawerItem(
     ModeBelajar("Mode Belajar", Screen.Peta, Art.ikon_mode_belajar, Art.ikon_mode_belajar_terang),
     ModeExpert("Mode Expert", Screen.Sandbox, Art.ikon_mode_expert, Art.ikon_mode_expert_terang),
     Akuarium("Akuarium", Screen.Akuarium, Art.ikon_akuarium, Art.ikon_akuarium_terang),
+    Toko("Toko", Screen.Toko, Art.ikon_toko, Art.ikon_toko_terang),
     Pengaturan("Pengaturan", Screen.Pengaturan, Art.ikon_pengaturan, Art.ikon_pengaturan_terang),
 }
 

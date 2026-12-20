@@ -450,6 +450,7 @@ object Art {
     @DrawableRes val ikon_hamburger_terang: Int = R.drawable.ikon_hamburger_terang
     @DrawableRes val ikon_home: Int = R.drawable.ikon_home
     @DrawableRes val ikon_home_terang: Int = R.drawable.ikon_home_terang
+    @DrawableRes val ikon_koin: Int = R.drawable.ikon_koin
     @DrawableRes val ikon_koleksi: Int = R.drawable.ikon_koleksi
     @DrawableRes val ikon_koleksi_terang: Int = R.drawable.ikon_koleksi_terang
     @DrawableRes val ikon_lanjutkan: Int = R.drawable.ikon_lanjutkan
@@ -460,6 +461,8 @@ object Art {
     @DrawableRes val ikon_musik: Int = R.drawable.ikon_musik
     @DrawableRes val ikon_musik_terang: Int = R.drawable.ikon_musik_terang
     @DrawableRes val ikon_offline: Int = R.drawable.ikon_offline
+    @DrawableRes val ikon_pakan_premium: Int = R.drawable.ikon_pakan_premium
+    @DrawableRes val ikon_pakan_standar: Int = R.drawable.ikon_pakan_standar
     @DrawableRes val ikon_pengaturan: Int = R.drawable.ikon_pengaturan
     @DrawableRes val ikon_pengaturan_terang: Int = R.drawable.ikon_pengaturan_terang
     @DrawableRes val ikon_reset_progres: Int = R.drawable.ikon_reset_progres
@@ -468,6 +471,9 @@ object Art {
     @DrawableRes val ikon_suara_mati_terang: Int = R.drawable.ikon_suara_mati_terang
     @DrawableRes val ikon_suara_terang: Int = R.drawable.ikon_suara_terang
     @DrawableRes val ikon_tersimpan: Int = R.drawable.ikon_tersimpan
+    @DrawableRes val ikon_toko: Int = R.drawable.ikon_toko
+    @DrawableRes val ikon_toko_terang: Int = R.drawable.ikon_toko_terang
+    @DrawableRes val ilustrasi_pedagang: Int = R.drawable.ilustrasi_pedagang
     @DrawableRes val kartu_lanjutkan: Int = R.drawable.kartu_lanjutkan
     @DrawableRes val logo_app_ikon: Int = R.drawable.logo_app_ikon
     @DrawableRes val logo_codefishing: Int = R.drawable.logo_codefishing
@@ -918,6 +924,7 @@ object Art {
             "ikon_hamburger_terang" to R.drawable.ikon_hamburger_terang,
             "ikon_home" to R.drawable.ikon_home,
             "ikon_home_terang" to R.drawable.ikon_home_terang,
+            "ikon_koin" to R.drawable.ikon_koin,
             "ikon_koleksi" to R.drawable.ikon_koleksi,
             "ikon_koleksi_terang" to R.drawable.ikon_koleksi_terang,
             "ikon_lanjutkan" to R.drawable.ikon_lanjutkan,
@@ -928,6 +935,8 @@ object Art {
             "ikon_musik" to R.drawable.ikon_musik,
             "ikon_musik_terang" to R.drawable.ikon_musik_terang,
             "ikon_offline" to R.drawable.ikon_offline,
+            "ikon_pakan_premium" to R.drawable.ikon_pakan_premium,
+            "ikon_pakan_standar" to R.drawable.ikon_pakan_standar,
             "ikon_pengaturan" to R.drawable.ikon_pengaturan,
             "ikon_pengaturan_terang" to R.drawable.ikon_pengaturan_terang,
             "ikon_reset_progres" to R.drawable.ikon_reset_progres,
@@ -936,6 +945,9 @@ object Art {
             "ikon_suara_mati_terang" to R.drawable.ikon_suara_mati_terang,
             "ikon_suara_terang" to R.drawable.ikon_suara_terang,
             "ikon_tersimpan" to R.drawable.ikon_tersimpan,
+            "ikon_toko" to R.drawable.ikon_toko,
+            "ikon_toko_terang" to R.drawable.ikon_toko_terang,
+            "ilustrasi_pedagang" to R.drawable.ilustrasi_pedagang,
             "kartu_lanjutkan" to R.drawable.kartu_lanjutkan,
             "logo_app_ikon" to R.drawable.logo_app_ikon,
             "logo_codefishing" to R.drawable.logo_codefishing,

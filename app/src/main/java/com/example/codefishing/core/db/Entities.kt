@@ -1,5 +1,6 @@
 package com.example.codefishing.core.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -32,6 +33,8 @@ data class PemainEntity(
     val mode_terakhir: String? = null,
     val dibuat_pada: Long = 0L,
     val terakhir_main: Long = 0L,
+    /** Koin hasil menjual ikan; hanya bertambah lewat penjualan di Toko. */
+    @ColumnInfo(defaultValue = "0") val koin: Int = 0,
 )
 
 @Entity(
@@ -234,6 +237,10 @@ data class IkanAkuariumEntity(
     val ikan_id: Int,
     val nama: String? = null,
     val ditambahkan_pada: Long,
+    /** Poin kenyang 0..100 saat dicatat pada [kenyang_waktu]. */
+    @ColumnInfo(defaultValue = "100") val kenyang: Int = 100,
+    /** Epoch ms saat [kenyang] dicatat; nilai sekarang dihitung dari selisih waktu. */
+    @ColumnInfo(defaultValue = "0") val kenyang_waktu: Long = 0L,
 )
 
 @Entity(
@@ -345,4 +352,12 @@ data class TantanganHarianEntity(
     val reward_umpan_emas: Int = 1,
     val status: String = "tersedia",
     val expires_at: Long,
+    @ColumnInfo(defaultValue = "2") val reward_pakan: Int = 2,
+)
+
+/** Stok pakan pemain per jenis item (mis. `pakan_standar`, `pakan_premium`). */
+@Entity(tableName = "inventaris")
+data class InventarisEntity(
+    @PrimaryKey val item: String,
+    val jumlah: Int,
 )

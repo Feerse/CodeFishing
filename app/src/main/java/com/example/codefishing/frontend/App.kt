@@ -81,6 +81,7 @@ import com.example.codefishing.frontend.screens.PengenalanScreen
 import com.example.codefishing.frontend.screens.PetaScreen
 import com.example.codefishing.frontend.screens.PilihModeScreen
 import com.example.codefishing.frontend.screens.SandboxScreen
+import com.example.codefishing.frontend.screens.TokoScreen
 import com.example.codefishing.frontend.screens.UmpanHabisScreen
 import com.example.codefishing.frontend.peta.PermintaanBerlayar
 import com.example.codefishing.frontend.peta.TransisiStage
@@ -110,6 +111,7 @@ private val layarSesi = setOf(Screen.Kuis)
 private val layarBottom = setOf(
     Screen.Home, Screen.PilihMode, Screen.Peta, Screen.Materi, Screen.HasilStage,
     Screen.Sandbox, Screen.HasilProgram, Screen.Koleksi, Screen.Akuarium, Screen.Pengaturan,
+    Screen.Toko,
 )
 
 /** Layar stage yang tema musiknya ditentukan oleh nomor stage (peta asalnya). */
@@ -219,6 +221,7 @@ private fun aktifDrawer(s: Screen): DrawerItem? = when (s) {
     Screen.Peta, Screen.Materi, Screen.Kuis, Screen.HasilStage, Screen.UmpanHabis, Screen.Boss -> DrawerItem.ModeBelajar
     Screen.Sandbox, Screen.HasilProgram -> DrawerItem.ModeExpert
     Screen.Akuarium -> DrawerItem.Akuarium
+    Screen.Toko -> DrawerItem.Toko
     Screen.Pengaturan, Screen.GaleriAset -> DrawerItem.Pengaturan
     Screen.Koleksi, Screen.Pengenalan -> null
 }
@@ -227,7 +230,7 @@ private fun aktifBottom(s: Screen): BottomItem? = when (s) {
     Screen.Home, Screen.PilihMode -> BottomItem.Home
     Screen.Peta, Screen.Materi, Screen.Kuis, Screen.HasilStage, Screen.UmpanHabis, Screen.Boss -> BottomItem.Peta
     Screen.Sandbox, Screen.HasilProgram -> BottomItem.Expert
-    Screen.Koleksi, Screen.Akuarium -> BottomItem.Koleksi
+    Screen.Koleksi, Screen.Akuarium, Screen.Toko -> BottomItem.Koleksi
     Screen.Pengaturan, Screen.GaleriAset, Screen.Pengenalan -> null
 }
 
@@ -518,6 +521,7 @@ fun App() {
                                 Screen.UmpanHabis -> UmpanHabisScreen(nav, padding)
                                 Screen.Boss -> BossScreen(nav, padding)
                                 Screen.Akuarium -> AkuariumScreen(nav, padding)
+                                Screen.Toko -> TokoScreen(nav, padding)
                                 Screen.GaleriAset -> GaleriAsetScreen(padding)
                                 Screen.Pengenalan -> Unit
                             }

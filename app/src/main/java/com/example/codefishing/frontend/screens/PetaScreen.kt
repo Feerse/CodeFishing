@@ -3,16 +3,23 @@ package com.example.codefishing.frontend.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
@@ -61,7 +68,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -70,7 +79,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -167,7 +178,6 @@ fun PetaScreen(
     val c = LocalContainer.current
     val warna = LocalWarna.current
     val stages by c.game.observeStages().collectAsState(emptyList())
-    val player by c.game.observePlayer().collectAsState(null)
     val ikan by produceState<List<IkanEntity>>(emptyList()) { value = c.game.semuaIkan() }
     val petaIkan = remember(ikan) { ikan.associateBy { it.id } }
     val context = LocalContext.current
@@ -183,15 +193,11 @@ fun PetaScreen(
     }
     val antartikaTerbuka = ProgresPeta.antartikaTerbuka(selesaiPasifik)
     val stageAktifGlobal = ProgresPeta.stageAktif(stages, { it.status }, { it.terbuka == 1 })
-    val nomorTerakhir = player?.stage_terakhir_id?.let { id ->
-        stages.firstOrNull { it.id == id }?.nomor
-    }
-    // Acuan peta awal: progres terjauh (stage aktif atau posisi terakhir). Memakai yang terjauh
-    // supaya mengulang stage Pasifik tidak menarik peta kembali ke Pasifik padahal pemain sudah
-    // di Antartika; setelah seluruh Pasifik selesai peta langsung pindah ke Antartika.
-    val nomorAcuan = ProgresPeta.nomorAcuanPeta(stageAktifGlobal?.nomor, nomorTerakhir)
+    // Peta awal mengikuti peta tempat stage aktif global berada — bukan stage yang terakhir
+    // dimainkan. Pemain yang sudah di Antartika lalu mengulang stage Pasifik tetap dibawa ke
+    // Antartika saat peta dibuka. Pilihan manual pemain ([petaPilihan]) tetap menimpa.
     val petaAktif = petaPilihan ?: if (
-        ProgresPeta.petaAntartika(antartikaTerbuka, nomorAcuan)
+        ProgresPeta.awalDiAntartika(antartikaTerbuka, stageAktifGlobal?.nomor)
     ) {
         PetaAktif.ANTARTIKA
     } else {
@@ -231,9 +237,11 @@ fun PetaScreen(
     val totalStage = stages.size.coerceAtLeast(PetaGeometri.JUMLAH_STAGE)
     val stageAktif = stagePeta.firstOrNull { it.status != "selesai" && it.terbuka == 1 }
         ?: stagePeta.lastOrNull()
+    // Kapal berlabuh di stage aktif pada peta yang sedang tampil (atau stage terakhir peta itu
+    // bila semua selesai), kecuali pemain mengetuk node lain. Posisi terakhir yang dimainkan
+    // (stage_terakhir_id) tidak lagi mempengaruhi kapal.
     val nomorKapal = PetaGeometri.nomorKapal(
-        (kapalPilihan?.takeIf { diPeta(it) } ?: nomorTerakhir?.takeIf { diPeta(it) })
-            ?.let { nomorLokal(it) },
+        kapalPilihan?.takeIf { diPeta(it) }?.let { nomorLokal(it) },
         stageAktif?.nomor?.let { nomorLokal(it) },
     )
     val titikKapal = titikLokal(nomorKapal) ?: PetaGeometri.stage.first()
@@ -276,9 +284,13 @@ fun PetaScreen(
         }
     }
 
-    // Toolbar peta mulai tersembunyi supaya peta terlihat penuh; pemain membukanya lewat penanda
-    // kecil di kiri atas. Tidak disimpan antar sesi: setiap kali peta dibuka, layar kembali bersih.
-    var toolbarTampil by rememberSaveable { mutableStateOf(false) }
+    // Status tampil/sembunyi toolbar peta disimpan antar sesi.
+    val prefsPeta = remember(context) { context.getSharedPreferences("peta_prefs", Context.MODE_PRIVATE) }
+    var toolbarTampil by rememberSaveable { mutableStateOf(prefsPeta.getBoolean("toolbar_tampil", false)) }
+    fun aturToolbar(tampil: Boolean) {
+        toolbarTampil = tampil
+        prefsPeta.edit().putBoolean("toolbar_tampil", tampil).apply()
+    }
 
     // Pelayaran antar peta: petaAktif baru diganti saat layar transisi tertutup penuh.
     var berlayarKe by remember { mutableStateOf<PetaAktif?>(null) }
@@ -331,13 +343,288 @@ fun PetaScreen(
             // jadi ruang setinggi itu disisakan di alur. Band-nya memakai warna laut peta (bukan
             // gradien latar aplikasi) supaya toolbar tidak terbaca sebagai pita tempelan.
             Spacer(Modifier.height(tinggiToolbar))
-            // Header tetap, bukan melayang di atas peta: toolbar peta + chip progres stage. Karena
-            // ikut alur kolom, membuka daftar peta hanya menambah tinggi header dan mengecilkan area
-            // peta — node stage awal tidak pernah tertutup UI.
-            Row(
+            // Peta mengisi seluruh sisa tinggi layar. Toolbar peta tidak lagi ikut alur kolom ini;
+            // ia mengambang sebagai panel kaca di atas peta (lihat panel kaca di bawah), sehingga
+            // membuka atau menutup daftar peta tidak menggeser gambar peta sama sekali.
+            Box(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .weight(1f)
+                    .testTag(TagUji.LAYAR_PETA),
+            ) {
+            if (stages.isEmpty()) {
+                // Data stage belum tiba: jangan menggambar peta apa pun dulu supaya tidak ada kilasan
+                // Pasifik sebelum peta awal yang benar (bisa Antartika) ditentukan.
+                Box(Modifier.fillMaxSize().background(warna.petaLatar))
+            } else {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val lebar = maxWidth
+                val tinggi = lebar * (PetaGeometri.TINGGI_DUNIA / PetaGeometri.LEBAR_DUNIA)
+                val density = LocalDensity.current
+
+                suspend fun geserKe(titik: TitikPeta, halus: Boolean = true) {
+                    val tinggiPeta = with(density) { tinggi.toPx() }
+                    val tinggiLayar = with(density) { maxHeight.toPx() }
+                    val target = tinggiPeta * (titik.y / PetaGeometri.TINGGI_DUNIA) - tinggiLayar / 2f
+                    val posisi = target.toInt().coerceIn(0, scroll.maxValue)
+                    if (halus) scroll.animateScrollTo(posisi) else scroll.scrollTo(posisi)
+                }
+
+                LaunchedEffect(stageAktif?.nomor, tinggi, petaAktif) {
+                    if (stages.isNotEmpty()) {
+                        // Tunggu sampai tinggi konten benar-benar terukur (maxValue > 0) alih-alih
+                        // menunggu 120 ms tetap. Peta sekarang muncul tanpa animasi layar, jadi
+                        // penundaan tetap akan terlihat sebagai lompatan dari puncak peta ke kapal.
+                        withTimeoutOrNull(1_500) {
+                            snapshotFlow { scroll.maxValue }.first { it > 0 }
+                        }
+                        // Langsung pasang posisi awal (tanpa animasi gulir) supaya peta tidak terlihat
+                        // bergerak dari stage awal ke stage terakhir saat dibuka.
+                        geserKe(titikKapal, halus = false)
+                    }
+                }
+
+                // Kompas: geser peta ke kapal, yaitu node yang sedang dipakai pemain. Dulu sasarannya
+                // `kuisTerakhirStage` dari SharedPreferences, sehingga kompas bisa meleset ke stage lain
+                // (bahkan ke stage awal peta ini) padahal kapal ada di node lain; sekarang sasarannya
+                // persis titik kapal yang tampil, jadi mengetuk kompas selalu membawa kapal ke layar.
+                LaunchedEffect(mintaGeser) {
+                    if (mintaGeser == 0) return@LaunchedEffect
+                    geserKe(titikKapal)
+                }
+
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scroll),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(tinggi)
+                            .semantics {
+                                contentDescription = if (petaAktif == PetaAktif.ANTARTIKA) {
+                                    tr("Peta perairan Antartika, stage 11 sampai 20")
+                                } else {
+                                    tr("Peta perairan Samudra Pasifik, stage 1 sampai 10")
+                                }
+                            },
+                    ) {
+                        if (latarPeta != null) {
+                            Image(
+                                bitmap = latarPeta!!,
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.FillBounds,
+                            )
+                        } else {
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(warna.petaLatar, warna.petaLatarBawah),
+                                        ),
+                                    ),
+                            )
+                        }
+
+                        RutePeta(petaAktif, jumlahSelesaiPeta, Modifier.fillMaxSize())
+
+                        stagePeta.forEach { stage ->
+                            val titik = titikLokal(nomorLokal(stage.nomor)) ?: return@forEach
+                            val ukuran = if (stage.tipe == "boss") 68.dp else 54.dp
+                            NodePeta(
+                                stage = stage,
+                                terpilih = terpilih == PilihanPeta.Stage(stage.nomor),
+                                onClick = {
+                                    c.audio.play(Sfx.Klik)
+                                    if (stage.terbuka == 1) kapalPilihan = stage.nomor
+                                    terpilih = PilihanPeta.Stage(stage.nomor)
+                                },
+                                modifier = Modifier.tempatNode(titik, lebar, tinggi, ukuran)
+                                    .testTag(TagUji.nodeStage(stage.nomor)),
+                            )
+                            if (stage.tipe == "boss") {
+                                Box(
+                                    Modifier
+                                        .offset(
+                                            x = lebar * (titik.x / PetaGeometri.LEBAR_DUNIA) - 60.dp,
+                                            y = tinggi * (titik.y / PetaGeometri.TINGGI_DUNIA) + 38.dp,
+                                        )
+                                        .width(120.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        t("BOSS"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = warna.bahayaTeks,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 2.sp,
+                                    )
+                                }
+                            } else {
+                                val lebarLabel = 104.dp
+                                Box(
+                                    Modifier
+                                        .offset(
+                                            x = lebar * (titik.x / PetaGeometri.LEBAR_DUNIA) - lebarLabel / 2,
+                                            y = tinggi * (titik.y / PetaGeometri.TINGGI_DUNIA) + ukuran / 2 + 1.dp,
+                                        )
+                                        .width(lebarLabel)
+                                        .background(warna.petaLabelLatar, RoundedCornerShape(6.dp))
+                                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        stage.nama,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.Center,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
+                                        color = if (stage.terbuka == 1) warna.petaTeks else warna.petaTeksTerkunci,
+                                    )
+                                }
+                            }
+                        }
+
+                        if (petaAktif == PetaAktif.PASIFIK) {
+                            val g = PetaGeometri.gerbang
+                            NodeGerbang(
+                                terbuka = antartikaTerbuka,
+                                terpilih = terpilih == PilihanPeta.Gerbang,
+                                onClick = {
+                                    c.audio.play(Sfx.Klik)
+                                    terpilih = PilihanPeta.Gerbang
+                                },
+                                modifier = Modifier.tempatNode(g, lebar, tinggi, 58.dp),
+                            )
+                            Box(
+                                Modifier
+                                    .offset(
+                                        x = lebar * (g.x / PetaGeometri.LEBAR_DUNIA) - 74.dp,
+                                        y = tinggi * (g.y / PetaGeometri.TINGGI_DUNIA) + 34.dp,
+                                    )
+                                    .width(148.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        t("ANTARTIKA"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = warna.petaTeks,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 1.4.sp,
+                                    )
+                                    Text(
+                                        t(if (antartikaTerbuka) "rute terbuka" else "terkunci"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (warna.gelap) warna.petaTeksRedup.copy(alpha = 0.75f) else warna.petaTeksTerkunci,
+                                    )
+                                }
+                            }
+                        }
+
+                        if (petaAktif == PetaAktif.ANTARTIKA) {
+                            val b = PetaGeometri.gerbangBermuda
+                            NodeBermuda(
+                                terpilih = terpilih == PilihanPeta.Bermuda,
+                                onClick = {
+                                    c.audio.play(Sfx.Klik)
+                                    terpilih = PilihanPeta.Bermuda
+                                },
+                                modifier = Modifier.tempatNode(b, lebar, tinggi, 58.dp),
+                            )
+                            Box(
+                                Modifier
+                                    .offset(
+                                        x = lebar * (b.x / PetaGeometri.LEBAR_DUNIA) - 74.dp,
+                                        y = tinggi * (b.y / PetaGeometri.TINGGI_DUNIA) + 34.dp,
+                                    )
+                                    .width(148.dp)
+                                    .background(warna.petaLabelLatar, RoundedCornerShape(6.dp))
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        t("SEGITIGA BERMUDA"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = warna.petaTeks,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 1.2.sp,
+                                    )
+                                    Text(
+                                        t("segera hadir · ketuk untuk pratinjau"),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                        color = warna.petaTeksRedup,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
+
+                        // Catatan: dulu ada judul dunia "perairan berikutnya" di dekat ujung peta.
+                        // Judul itu dihapus karena duduk tepat di bawah label node Antartika/Bermuda
+                        // (node y + 34dp) sehingga dua blok teks bertumpuk; selain itu nama perairan
+                        // berikutnya sudah tertera pada label node itu sendiri.
+
+                        val titikMulai =
+                            if (petaAktif == PetaAktif.PASIFIK) PetaGeometri.mulai else PetaGeometri.mulaiAntartika
+                        titikMulai.let { awal ->
+                            Gambar(
+                                Art.bendera_start,
+                                t("Titik awal pelayaran"),
+                                Modifier
+                                    .offset(
+                                        x = lebar * (awal.x / PetaGeometri.LEBAR_DUNIA) + 22.dp,
+                                        y = tinggi * (awal.y / PetaGeometri.TINGGI_DUNIA) - 18.dp,
+                                    )
+                                    .size(34.dp),
+                            )
+                        }
+                        KapalPeta(
+                            titik = titikKapal,
+                            lebar = lebar,
+                            tinggi = tinggi,
+                            // Kapal hanya berlayar saat pemain mengetuk node. Saat peta dibuka,
+                            // kapal langsung muncul di posisi terakhir tanpa animasi dari stage 1.
+                            animasi = kapalPilihan != null,
+                        )
+                    }
+                }
+            }
+                    // Selubung pudar: tepi atas gambar peta memudar ke warna band header supaya tepi
+                    // lurusnya tidak terlihat sebagai garis.
+                    Box(
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .height(32.dp)
+                            .background(
+                                Brush.verticalGradient(
+                                    0f to warna.petaLatar,
+                                    0.45f to warna.petaLatar.copy(alpha = 0.55f),
+                                    1f to Color.Transparent,
+                                ),
+                            ),
+                    )
+            }
+            }
+        }
+
+        // Panel kaca mengambang di atas peta: daftar peta dan chip progres.
+        // Karena berada di luar alur kolom peta, tinggi panel tidak mengubah tinggi area peta;
+        // peta tetap di tempat saat toolbar dibuka maupun disembunyikan.
+        Column(
+            Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(top = tinggiToolbar + 8.dp, start = 12.dp, end = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top,
             ) {
@@ -350,7 +637,7 @@ fun PetaScreen(
                     onPilih = { tujuan ->
                         c.audio.play(Sfx.Klik)
                         // Toolbar ditutup lagi setelah memilih agar peta langsung terlihat penuh.
-                        toolbarTampil = false
+                        aturToolbar(false)
                         if (tujuan == PetaAktif.ANTARTIKA && !antartikaTerbuka) {
                             terpilih = PilihanPeta.Gerbang
                         } else {
@@ -359,278 +646,19 @@ fun PetaScreen(
                     },
                     onBermuda = {
                         c.audio.play(Sfx.Klik)
-                        toolbarTampil = false
+                        aturToolbar(false)
                         terpilih = PilihanPeta.Bermuda
                     },
                     onSembunyikan = {
                         c.audio.play(Sfx.Klik)
-                        toolbarTampil = false
+                        aturToolbar(false)
                     },
                     onTampilkan = {
                         c.audio.play(Sfx.Klik)
-                        toolbarTampil = true
+                        aturToolbar(true)
                     },
                 )
                 ChipPeta("$jumlahSelesaiTotal/$totalStage", t("stage selesai"), alignEnd = true)
-            }
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .testTag(TagUji.LAYAR_PETA),
-            ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val lebar = maxWidth
-            val tinggi = lebar * (PetaGeometri.TINGGI_DUNIA / PetaGeometri.LEBAR_DUNIA)
-            val density = LocalDensity.current
-
-            suspend fun geserKe(titik: TitikPeta, halus: Boolean = true) {
-                val tinggiPeta = with(density) { tinggi.toPx() }
-                val tinggiLayar = with(density) { maxHeight.toPx() }
-                val target = tinggiPeta * (titik.y / PetaGeometri.TINGGI_DUNIA) - tinggiLayar / 2f
-                val posisi = target.toInt().coerceIn(0, scroll.maxValue)
-                if (halus) scroll.animateScrollTo(posisi) else scroll.scrollTo(posisi)
-            }
-
-            LaunchedEffect(stages.size, player?.stage_terakhir_id, tinggi, petaAktif) {
-                if (stages.isNotEmpty()) {
-                    // Tunggu sampai tinggi konten benar-benar terukur (maxValue > 0) alih-alih
-                    // menunggu 120 ms tetap. Peta sekarang muncul tanpa animasi layar, jadi
-                    // penundaan tetap akan terlihat sebagai lompatan dari puncak peta ke kapal.
-                    withTimeoutOrNull(1_500) {
-                        snapshotFlow { scroll.maxValue }.first { it > 0 }
-                    }
-                    // Langsung pasang posisi awal (tanpa animasi gulir) supaya peta tidak terlihat
-                    // bergerak dari stage awal ke stage terakhir saat dibuka.
-                    geserKe(titikKapal, halus = false)
-                }
-            }
-
-            // Kompas: geser peta ke kapal, yaitu node yang sedang dipakai pemain. Dulu sasarannya
-            // `kuisTerakhirStage` dari SharedPreferences, sehingga kompas bisa meleset ke stage lain
-            // (bahkan ke stage awal peta ini) padahal kapal ada di node lain; sekarang sasarannya
-            // persis titik kapal yang tampil, jadi mengetuk kompas selalu membawa kapal ke layar.
-            LaunchedEffect(mintaGeser) {
-                if (mintaGeser == 0) return@LaunchedEffect
-                geserKe(titikKapal)
-            }
-
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(scroll),
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(tinggi)
-                        .semantics {
-                            contentDescription = if (petaAktif == PetaAktif.ANTARTIKA) {
-                                tr("Peta perairan Antartika, stage 11 sampai 20")
-                            } else {
-                                tr("Peta perairan Samudra Pasifik, stage 1 sampai 10")
-                            }
-                        },
-                ) {
-                    if (latarPeta != null) {
-                        Image(
-                            bitmap = latarPeta!!,
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.FillBounds,
-                        )
-                    } else {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(warna.petaLatar, warna.petaLatarBawah),
-                                    ),
-                                ),
-                        )
-                    }
-
-                    RutePeta(petaAktif, jumlahSelesaiPeta, Modifier.fillMaxSize())
-
-                    stagePeta.forEach { stage ->
-                        val titik = titikLokal(nomorLokal(stage.nomor)) ?: return@forEach
-                        val ukuran = if (stage.tipe == "boss") 68.dp else 54.dp
-                        NodePeta(
-                            stage = stage,
-                            terpilih = terpilih == PilihanPeta.Stage(stage.nomor),
-                            onClick = {
-                                c.audio.play(Sfx.Klik)
-                                if (stage.terbuka == 1) kapalPilihan = stage.nomor
-                                terpilih = PilihanPeta.Stage(stage.nomor)
-                            },
-                            modifier = Modifier.tempatNode(titik, lebar, tinggi, ukuran)
-                                .testTag(TagUji.nodeStage(stage.nomor)),
-                        )
-                        if (stage.tipe == "boss") {
-                            Box(
-                                Modifier
-                                    .offset(
-                                        x = lebar * (titik.x / PetaGeometri.LEBAR_DUNIA) - 60.dp,
-                                        y = tinggi * (titik.y / PetaGeometri.TINGGI_DUNIA) + 38.dp,
-                                    )
-                                    .width(120.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    t("BOSS"),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = warna.bahayaTeks,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 2.sp,
-                                )
-                            }
-                        } else {
-                            val lebarLabel = 104.dp
-                            Box(
-                                Modifier
-                                    .offset(
-                                        x = lebar * (titik.x / PetaGeometri.LEBAR_DUNIA) - lebarLabel / 2,
-                                        y = tinggi * (titik.y / PetaGeometri.TINGGI_DUNIA) + ukuran / 2 + 1.dp,
-                                    )
-                                    .width(lebarLabel)
-                                    .background(warna.petaLabelLatar, RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 4.dp, vertical = 1.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    stage.nama,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textAlign = TextAlign.Center,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
-                                    color = if (stage.terbuka == 1) warna.petaTeks else warna.petaTeksTerkunci,
-                                )
-                            }
-                        }
-                    }
-
-                    if (petaAktif == PetaAktif.PASIFIK) {
-                        val g = PetaGeometri.gerbang
-                        NodeGerbang(
-                            terbuka = antartikaTerbuka,
-                            terpilih = terpilih == PilihanPeta.Gerbang,
-                            onClick = {
-                                c.audio.play(Sfx.Klik)
-                                terpilih = PilihanPeta.Gerbang
-                            },
-                            modifier = Modifier.tempatNode(g, lebar, tinggi, 58.dp),
-                        )
-                        Box(
-                            Modifier
-                                .offset(
-                                    x = lebar * (g.x / PetaGeometri.LEBAR_DUNIA) - 74.dp,
-                                    y = tinggi * (g.y / PetaGeometri.TINGGI_DUNIA) + 34.dp,
-                                )
-                                .width(148.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    t("ANTARTIKA"),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = warna.petaTeks,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.4.sp,
-                                )
-                                Text(
-                                    t(if (antartikaTerbuka) "rute terbuka" else "terkunci"),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (warna.gelap) warna.petaTeksRedup.copy(alpha = 0.75f) else warna.petaTeksTerkunci,
-                                )
-                            }
-                        }
-                    }
-
-                    if (petaAktif == PetaAktif.ANTARTIKA) {
-                        val b = PetaGeometri.gerbangBermuda
-                        NodeBermuda(
-                            terpilih = terpilih == PilihanPeta.Bermuda,
-                            onClick = {
-                                c.audio.play(Sfx.Klik)
-                                terpilih = PilihanPeta.Bermuda
-                            },
-                            modifier = Modifier.tempatNode(b, lebar, tinggi, 58.dp),
-                        )
-                        Box(
-                            Modifier
-                                .offset(
-                                    x = lebar * (b.x / PetaGeometri.LEBAR_DUNIA) - 74.dp,
-                                    y = tinggi * (b.y / PetaGeometri.TINGGI_DUNIA) + 34.dp,
-                                )
-                                .width(148.dp)
-                                .background(warna.petaLabelLatar, RoundedCornerShape(6.dp))
-                                .padding(horizontal = 4.dp, vertical = 2.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    t("SEGITIGA BERMUDA"),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = warna.petaTeks,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 1.2.sp,
-                                )
-                                Text(
-                                    t("segera hadir · ketuk untuk pratinjau"),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                                    color = warna.petaTeksRedup,
-                                    textAlign = TextAlign.Center,
-                                )
-                            }
-                        }
-                    }
-
-                    // Catatan: dulu ada judul dunia "perairan berikutnya" di dekat ujung peta.
-                    // Judul itu dihapus karena duduk tepat di bawah label node Antartika/Bermuda
-                    // (node y + 34dp) sehingga dua blok teks bertumpuk; selain itu nama perairan
-                    // berikutnya sudah tertera pada label node itu sendiri.
-
-                    val titikMulai =
-                        if (petaAktif == PetaAktif.PASIFIK) PetaGeometri.mulai else PetaGeometri.mulaiAntartika
-                    titikMulai.let { awal ->
-                        Gambar(
-                            Art.bendera_start,
-                            t("Titik awal pelayaran"),
-                            Modifier
-                                .offset(
-                                    x = lebar * (awal.x / PetaGeometri.LEBAR_DUNIA) + 22.dp,
-                                    y = tinggi * (awal.y / PetaGeometri.TINGGI_DUNIA) - 18.dp,
-                                )
-                                .size(34.dp),
-                        )
-                    }
-                    KapalPeta(
-                        titik = titikKapal,
-                        lebar = lebar,
-                        tinggi = tinggi,
-                        // Kapal hanya berlayar saat pemain mengetuk node. Saat peta dibuka,
-                        // kapal langsung muncul di posisi terakhir tanpa animasi dari stage 1.
-                        animasi = kapalPilihan != null,
-                    )
-                }
-            }
-        }
-                // Selubung pudar: tepi atas gambar peta memudar ke warna band header supaya tepi
-                // lurusnya tidak terlihat sebagai garis.
-                Box(
-                    Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .height(32.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                0f to warna.petaLatar,
-                                0.45f to warna.petaLatar.copy(alpha = 0.55f),
-                                1f to Color.Transparent,
-                            ),
-                        ),
-                )
             }
         }
 
@@ -731,6 +759,51 @@ fun PetaScreen(
     }
 }
 
+/**
+ * Permukaan kaca untuk panel yang mengambang di atas peta: tembus pandang supaya laut di bawahnya
+ * masih tampak samar, dengan kilau tipis di bagian atas dan garis tepi berkilau. Dipakai toolbar
+ * peta, penanda "Peta ▾", chip progres, dan baris petunjuk agar semuanya terasa satu bahan.
+ */
+@Composable
+private fun Modifier.kacaPeta(
+    bentuk: Shape,
+    aksen: Color? = null,
+    tebalGaris: Dp = 1.dp,
+): Modifier {
+    val warna = LocalWarna.current
+    // Tema gelap: kaca biru tua yang masih memperlihatkan peta di bawahnya. Tema terang: kaca
+    // krem susu (token chip peta) di atas laut biru muda.
+    val latar = warna.petaChipLatar.copy(alpha = if (warna.gelap) 0.74f else 0.86f)
+    val tepiAtas = (aksen ?: Color.White).copy(alpha = if (warna.gelap) 0.42f else 0.95f)
+    val tepiBawah = (aksen ?: warna.petaTeks).copy(alpha = if (warna.gelap) 0.10f else 0.20f)
+    val kilau = Color.White.copy(alpha = if (warna.gelap) 0.10f else 0.45f)
+    // Tema gelap tidak memakai bayangan (konsisten dengan kartu lain); tema terang mengangkat kaca
+    // sedikit dari peta supaya terbaca sebagai panel yang melayang.
+    val angkat = if (warna.gelap) {
+        Modifier
+    } else {
+        Modifier.shadow(6.dp, bentuk, ambientColor = warna.bayangan, spotColor = warna.bayangan)
+    }
+    return this
+        .then(angkat)
+        .clip(bentuk)
+        .background(latar, bentuk)
+        .drawBehind {
+            drawRect(
+                Brush.verticalGradient(
+                    0f to kilau,
+                    0.42f to Color.Transparent,
+                    1f to Color.Transparent,
+                ),
+            )
+        }
+        .border(
+            tebalGaris,
+            Brush.verticalGradient(listOf(tepiAtas, tepiBawah)),
+            bentuk,
+        )
+}
+
 @Composable
 private fun ChipPeta(
     judul: String,
@@ -739,11 +812,10 @@ private fun ChipPeta(
     onClick: (() -> Unit)? = null,
 ) {
     val warna = LocalWarna.current
+    val bentuk = RoundedCornerShape(14.dp)
     Column(
         Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(warna.petaChipLatar)
-            .border(1.dp, warna.petaTeks.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
+            .kacaPeta(bentuk)
             .then(
                 if (onClick != null) {
                     Modifier
@@ -799,8 +871,37 @@ private fun AreaToolbarPeta(
     Box {
         AnimatedVisibility(
             visible = tampil,
-            enter = fadeIn(tween(140)) + expandVertically(tween(160), expandFrom = Alignment.Top),
-            exit = fadeOut(tween(90)) + shrinkVertically(tween(120), shrinkTowards = Alignment.Top),
+            enter = fadeIn(tween(170)) +
+                expandVertically(
+                    animationSpec = tween(220, easing = FastOutSlowInEasing),
+                    expandFrom = Alignment.Top,
+                ) +
+                slideInVertically(
+                    animationSpec = tween(220, easing = FastOutSlowInEasing),
+                    initialOffsetY = { -it / 8 },
+                ) +
+                scaleIn(
+                    animationSpec = spring(
+                        dampingRatio = 0.76f,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+                    initialScale = 0.92f,
+                    transformOrigin = TransformOrigin(0f, 0f),
+                ),
+            exit = fadeOut(tween(110)) +
+                shrinkVertically(
+                    animationSpec = tween(140, easing = FastOutSlowInEasing),
+                    shrinkTowards = Alignment.Top,
+                ) +
+                slideOutVertically(
+                    animationSpec = tween(140),
+                    targetOffsetY = { -it / 10 },
+                ) +
+                scaleOut(
+                    animationSpec = tween(140),
+                    targetScale = 0.94f,
+                    transformOrigin = TransformOrigin(0f, 0f),
+                ),
         ) {
             ToolbarPeta(
                 aktif = aktif,
@@ -812,8 +913,16 @@ private fun AreaToolbarPeta(
         }
         AnimatedVisibility(
             visible = !tampil,
-            enter = fadeIn(tween(140)),
-            exit = fadeOut(tween(90)),
+            enter = fadeIn(tween(130)) +
+                scaleIn(
+                    animationSpec = tween(170, easing = FastOutSlowInEasing),
+                    initialScale = 0.9f,
+                ),
+            exit = fadeOut(tween(80)) +
+                scaleOut(
+                    animationSpec = tween(100),
+                    targetScale = 0.9f,
+                ),
         ) {
             PenandaToolbar(aktif = aktif, onClick = onTampilkan)
         }
@@ -836,17 +945,15 @@ private fun ToolbarPeta(
 ) {
     val warna = LocalWarna.current
     val tr = LocalTeks.current
-    val bentuk = RoundedCornerShape(14.dp)
+    val bentuk = RoundedCornerShape(18.dp)
     Column(
         Modifier
             .width(196.dp)
-            .clip(bentuk)
-            .background(warna.petaChipLatar)
-            .border(1.dp, warna.petaTeks.copy(alpha = 0.12f), bentuk)
+            .kacaPeta(bentuk)
             .padding(vertical = 6.dp),
     ) {
         Row(
-            Modifier.padding(start = 10.dp, end = 4.dp),
+            Modifier.padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -863,27 +970,13 @@ private fun ToolbarPeta(
                         )
                     },
             )
-            Box(
-                Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .clickable(
-                        role = Role.Button,
-                        onClickLabel = t("Sembunyikan toolbar peta"),
-                        onClick = onSembunyikan,
-                    )
-                    .semantics { contentDescription = tr("Sembunyikan toolbar peta") },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("▴", color = warna.petaTeksRedup, fontSize = 15.sp)
-            }
         }
         Box(
             Modifier
                 .padding(horizontal = 10.dp, vertical = 5.dp)
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(warna.petaTeks.copy(alpha = 0.10f)),
+                .background(warna.petaTeks.copy(alpha = 0.14f)),
         )
         Column(
             Modifier
@@ -897,6 +990,7 @@ private fun ToolbarPeta(
                 keterangan = t(rentangPeta(PetaAktif.PASIFIK)),
                 ikon = Art.ikon_air_tenang,
                 aktif = aktif == PetaAktif.PASIFIK,
+                indeks = 0,
             ) { onPilih(PetaAktif.PASIFIK) }
             BarisPeta(
                 teks = t("Lautan Antartika"),
@@ -904,6 +998,7 @@ private fun ToolbarPeta(
                 ikon = Art.ikon_air_dingin,
                 aktif = aktif == PetaAktif.ANTARTIKA,
                 terkunci = !antartikaTerbuka,
+                indeks = 1,
             ) { onPilih(PetaAktif.ANTARTIKA) }
             BarisPeta(
                 teks = t("Segitiga Bermuda"),
@@ -912,25 +1007,50 @@ private fun ToolbarPeta(
                 aktif = false,
                 terkunci = true,
                 segeraHadir = true,
+                indeks = 2,
                 onClick = onBermuda,
+            )
+        }
+        // Tombol sembunyikan selebar toolbar: teks jelas (bukan ikon panah kecil) supaya mudah
+        // ditemukan saat toolbar menutupi peta.
+        val bentukTombol = RoundedCornerShape(10.dp)
+        Box(
+            Modifier
+                .padding(horizontal = 8.dp, vertical = 6.dp)
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 36.dp)
+                .clip(bentukTombol)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), bentukTombol)
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = t("Sembunyikan toolbar peta"),
+                    onClick = onSembunyikan,
+                )
+                .semantics { contentDescription = tr("Sembunyikan toolbar peta") },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                t("▴  Sembunyikan"),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
     }
 }
 
-/** Penanda kecil pengganti toolbar saat disembunyikan: ikon peta aktif + panah. Ketuk untuk menampilkan
- * toolbar lagi.
+/** Penanda kecil pengganti toolbar saat disembunyikan: ikon peta aktif + "Peta ▾". Ketuk untuk
+ * menampilkan toolbar lagi.
  */
 @Composable
 private fun PenandaToolbar(aktif: PetaAktif, onClick: () -> Unit) {
-    val warna = LocalWarna.current
     val tr = LocalTeks.current
     val bentuk = RoundedCornerShape(50)
+    val primer = MaterialTheme.colorScheme.primary
     Row(
         Modifier
-            .clip(bentuk)
-            .background(warna.petaChipLatar)
-            .border(1.dp, warna.petaTeks.copy(alpha = 0.18f), bentuk)
+            .kacaPeta(bentuk, aksen = primer, tebalGaris = 1.5.dp)
             .clickable(
                 role = Role.Button,
                 onClickLabel = t("Tampilkan daftar peta"),
@@ -942,7 +1062,7 @@ private fun PenandaToolbar(aktif: PetaAktif, onClick: () -> Unit) {
                     tr[namaPeta(aktif)],
                 )
             }
-            .defaultMinSize(minHeight = 36.dp)
+            .defaultMinSize(minHeight = 38.dp)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -952,17 +1072,15 @@ private fun PenandaToolbar(aktif: PetaAktif, onClick: () -> Unit) {
             null,
             Modifier.size(16.dp),
         )
-        // Nama peta aktif ditulis, bukan hanya ikon: ikon gelombang mudah tertukar dengan peta lain
-        // sehingga pemain bisa mengira peta yang terbuka masih peta sebelumnya. Ikonnya memakai aset
-        // yang sama dengan baris di daftar peta, jadi chip dan daftar tidak pernah beda lambang.
+        // Penanda menyebut dirinya "Peta" dengan panah: ikon peta aktif tetap menunjukkan peta
+        // mana yang sedang dibuka, sedangkan teks mengajak mengetuk untuk menampilkan toolbar.
         Text(
-            t(namaPeta(aktif)),
-            color = warna.petaTeks,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
+            t("Peta ▾"),
+            color = primer,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
             maxLines = 1,
         )
-        Text("▾", color = warna.petaTeksRedup, fontSize = 13.sp)
     }
 }
 
@@ -978,6 +1096,7 @@ private fun BarisPeta(
     aktif: Boolean,
     terkunci: Boolean = false,
     segeraHadir: Boolean = false,
+    indeks: Int = 0,
     onClick: () -> Unit,
 ) {
     val warna = LocalWarna.current
@@ -990,9 +1109,25 @@ private fun BarisPeta(
         aktif -> tr("sedang dibuka")
         else -> tr("ketuk untuk berlayar")
     }
+    // Baris muncul bergiliran saat toolbar diperluas: geser sedikit ke bawah lalu naik ke tempatnya.
+    var siap by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { siap = true }
+    val kemunculan by animateFloatAsState(
+        targetValue = if (siap) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = 260,
+            delayMillis = indeks * 45,
+            easing = LinearOutSlowInEasing,
+        ),
+        label = "baris-peta-$indeks",
+    )
     Row(
         Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                alpha = kemunculan
+                translationY = (1f - kemunculan) * 6.dp.toPx()
+            }
             .clip(bentuk)
             .then(if (aktif) Modifier.background(primer.copy(alpha = 0.18f)) else Modifier)
             .then(

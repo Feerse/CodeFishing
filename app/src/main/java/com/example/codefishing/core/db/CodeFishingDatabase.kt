@@ -26,9 +26,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PengaturanEntity::class,
         RiwayatJawabanEntity::class,
         TantanganHarianEntity::class,
+        InventarisEntity::class,
     ],
     views = [KoleksiLengkapView::class, StatistikPemainView::class],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class CodeFishingDatabase : RoomDatabase() {
@@ -42,6 +43,7 @@ abstract class CodeFishingDatabase : RoomDatabase() {
     abstract fun settingsDao(): SettingsDao
     abstract fun historyDao(): HistoryDao
     abstract fun dailyDao(): DailyDao
+    abstract fun inventarisDao(): InventarisDao
 
     companion object {
         @Volatile
@@ -90,6 +92,25 @@ abstract class CodeFishingDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Versi 5: koin, kenyang per ekor ikan akuarium, hadiah pakan harian, dan tabel inventaris.
+         * Pemain lama mendapat 5 pakan standar; ikan yang sudah dipajang mulai kenyang penuh
+         * dihitung sejak migrasi agar tidak langsung mati kelaparan.
+         */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `pemain` ADD COLUMN `koin` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `ikan_akuarium` ADD COLUMN `kenyang` INTEGER NOT NULL DEFAULT 100")
+                db.execSQL("ALTER TABLE `ikan_akuarium` ADD COLUMN `kenyang_waktu` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE `ikan_akuarium` SET `kenyang_waktu` = CAST(strftime('%s','now') AS INTEGER) * 1000")
+                db.execSQL("ALTER TABLE `tantangan_harian` ADD COLUMN `reward_pakan` INTEGER NOT NULL DEFAULT 2")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `inventaris` (`item` TEXT NOT NULL, `jumlah` INTEGER NOT NULL, PRIMARY KEY(`item`))",
+                )
+                db.execSQL("INSERT OR IGNORE INTO `inventaris` (`item`, `jumlah`) VALUES ('pakan_standar', 5)")
+            }
+        }
+
         fun get(context: Context): CodeFishingDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -97,7 +118,7 @@ abstract class CodeFishingDatabase : RoomDatabase() {
                     CodeFishingDatabase::class.java,
                     "codefishing.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { INSTANCE = it }
             }

@@ -99,4 +99,13 @@ class ProgresPetaTest {
         assertTrue(ProgresPeta.petaAntartika(true, 11))
         assertTrue(ProgresPeta.petaAntartika(true, 20))
     }
+
+    @Test
+    fun petaAwalMemakaiStageAktifGlobal() {
+        assertTrue(ProgresPeta.awalDiAntartika(true, 12))
+        assertTrue(ProgresPeta.awalDiAntartika(true, 11))
+        assertFalse(ProgresPeta.awalDiAntartika(true, 10))
+        assertFalse(ProgresPeta.awalDiAntartika(true, null))
+        assertFalse(ProgresPeta.awalDiAntartika(false, 12))
+    }
 }

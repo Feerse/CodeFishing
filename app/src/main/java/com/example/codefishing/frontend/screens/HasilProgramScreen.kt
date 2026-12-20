@@ -102,6 +102,20 @@ fun HasilProgramScreen(nav: AppNavigator, padding: PaddingValues) {
                 LabelNilai(t("Ikan"), "${d.tangkapan.sumOf { it.jumlah }}")
                 LabelNilai("XP", "+$xpTotal")
             }
+            if (d.pakanStandar > 0) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Gambar(Art.ikon_pakan_standar, null, Modifier.size(22.dp))
+                    Text(
+                        t("+{} Pakan Standar", d.pakanStandar),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
+            }
 
             if (!sukses && !d.hasil.error.isNullOrBlank()) {
                 Kartu(Modifier.fillMaxWidth(), warna = warna.bahayaLatar) {

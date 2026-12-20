@@ -423,6 +423,17 @@ internal object KamusInggris {
         "Buka semua progres (debug)" to "Unlock all progress (debug)",
         "Buka semua progres?" to "Unlock all progress?",
         "Buka semua" to "Unlock all",
+        "Mode Cheat (debug)" to "Cheat Mode (debug)",
+        "Tambah 1.000 koin" to "Add 1,000 coins",
+        "Tambah 10 pakan standar" to "Add 10 standard feed",
+        "Tambah 10 pakan premium" to "Add 10 premium feed",
+        "Isi umpan penuh" to "Refill bait",
+        "Tambah 1.000 XP (+10 level)" to "Add 1,000 XP (+10 levels)",
+        "Koin +1.000. Sekarang {} koin." to "Coins +1,000. Now {} coins.",
+        "Pakan standar +10. Sekarang {} di tas." to "Standard feed +10. Now {} in the bag.",
+        "Pakan premium +10. Sekarang {} di tas." to "Premium feed +10. Now {} in the bag.",
+        "Umpan diisi penuh." to "Bait refilled.",
+        "XP +1.000. Sekarang level {}." to "XP +1,000. Now level {}.",
         "Alat bantu pengembangan; tidak muncul di build rilis." to
             "Development tooling; not included in release builds.",
         "Semua stage akan ditandai selesai sehingga peta Antartika terbuka dan pratinjau Bermuda menampilkan progres penuh. Semua ikan juga masuk koleksi dan umpan diisi penuh. Skor terbaik yang sudah lebih tinggi tetap disimpan; gunakan \"Reset progres\" untuk mengembalikannya." to
@@ -649,5 +660,102 @@ internal object KamusInggris {
         "SOAL" to "QUESTION",
         "KODE · PYTHON" to "CODE · PYTHON",
         "Lanjutkan Kuis · soal {} dari {}" to "Continue quiz · question {} of {}",
+
+        // Ekonomi, kantong, akuarium lapar, dan Toko
+        "Toko" to "Shop",
+        "Toko Pelabuhan" to "Harbor Shop",
+        "Beli Pakan" to "Buy Feed",
+        "Jual Ikan" to "Sell Fish",
+        "Buka Toko" to "Open Shop",
+        "Kantong: {} koin · {} pakan standar" to "Pouch: {} coins · {} standard feed",
+        "Kantong: {} koin · {} pakan standar · {} pakan premium" to
+            "Pouch: {} coins · {} standard feed · {} premium feed",
+        "Seekor ikan mati" to "A fish died",
+        "{} ikan mati" to "{} fish died",
+        "• {} mati kelaparan" to "• {} starved to death",
+        "• {} ({}) mati kelaparan" to "• {} ({}) starved to death",
+        "Beri makan ikan secara rutin sebelum kenyangnya habis, atau beli pakan di Toko." to
+            "Feed fish regularly before their fullness runs out, or buy feed at the Shop.",
+        "Pakan Standar" to "Standard Feed",
+        "Pakan Premium" to "Premium Feed",
+        "Pelet biasa. Menambah 50% kenyang." to "Regular pellets. Adds 50% fullness.",
+        "Pelet bergizi. Mengenyangkan penuh." to "Nutritious pellets. Fills fullness completely.",
+        "Pakan gratis" to "Free feed",
+        "Lulus stage untuk pertama kali: +2 Pakan Standar." to
+            "Clear a stage for the first time: +2 Standard Feed.",
+        "Kalahkan stage boss untuk pertama kali: +3 Pakan Standar dan +1 Pakan Premium." to
+            "Defeat a boss stage for the first time: +3 Standard Feed and +1 Premium Feed.",
+        "Misi Sandbox pertama kali berhasil: +1 Pakan Standar." to
+            "Complete a Sandbox mission for the first time: +1 Standard Feed.",
+        "Klaim tantangan harian: +2 Pakan Standar." to
+            "Claim the daily challenge: +2 Standard Feed.",
+        "Beli pakan untuk akuarium atau jual ikan dari koleksimu." to
+            "Buy feed for your aquarium or sell fish from your collection.",
+        "Pedagang pelabuhan menyodorkan koin di depan lapak ikan" to
+            "Harbor merchant offering coins in front of a fish stall",
+        "Kamu punya: {}" to "You have: {}",
+        "{} koin / butir" to "{} coins each",
+        "+{}% kenyang" to "+{}% fullness",
+        "Beli 1" to "Buy 1",
+        "Beli 5" to "Buy 5",
+        "Koin belum cukup. Jual ikan di tab Jual Ikan." to
+            "Not enough coins. Sell fish in the Sell Fish tab.",
+        "{} ×{} dibeli." to "Bought {} ×{}.",
+        "Pakan tidak tersedia." to "Feed not available.",
+        "Harga pasar hari ini" to "Today's market prices",
+        "Harga berubah tiap hari. Ikan yang sedang dipajang tidak ikut dijual." to
+            "Prices change daily. Fish on display in the aquarium are not sold.",
+        "{} koin" to "{} coins",
+        "Harga naik" to "Price up",
+        "Harga turun" to "Price down",
+        "Jual semua duplikat ({} ekor · {} koin)" to "Sell all duplicates ({} fish · {} coins)",
+        "Satu ekor tiap jenis tetap disimpan. Ikan yang dipajang di akuarium tidak ikut dijual." to
+            "One fish of each species is kept. Fish on display in the aquarium are not sold.",
+        "Belum ada ikan untuk dijual" to "No fish to sell yet",
+        "Tangkap ikan di stage atau Sandbox, lalu jual duplikatnya di sini." to
+            "Catch fish in stages or Sandbox, then sell the duplicates here.",
+        "Stok {} · {} di akuarium" to "Stock {} · {} in aquarium",
+        "{} koin / ekor" to "{} coins each",
+        "Jual 1" to "Sell 1",
+        "Semua ({})" to "All ({})",
+        "Dipajang" to "On display",
+        "Jual" to "Sell",
+        "Jual Semua" to "Sell All",
+        "Jual di Toko" to "Sell at Shop",
+        "Jual ikan?" to "Sell fish?",
+        "Jual duplikat?" to "Sell duplicates?",
+        "{} tergolong ikan {}. Penjualan tidak bisa dibatalkan." to
+            "{} is an {} fish. This sale cannot be undone.",
+        "Ini ekor terakhir {}. Ikan tetap tercatat di koleksi, tetapi stoknya menjadi 0." to
+            "This is the last {}. The fish stays recorded in the collection, but its stock becomes 0.",
+        "{} ekor duplikat akan dijual ({} koin). Satu ekor tiap jenis tetap disimpan, dan ikan yang dipajang tidak ikut dijual." to
+            "{} duplicate fish will be sold ({} coins). One fish of each species is kept, and fish on display are not sold.",
+        "Terjual {} ekor, +{} koin" to "Sold {} fish, +{} coins",
+        "Sehat" to "Healthy",
+        "Lapar" to "Hungry",
+        "Lemas" to "Weak",
+        "Sekarat" to "Critical",
+        "Mati" to "Dead",
+        "· Lapar" to "· Hungry",
+        "· Lemas" to "· Weak",
+        "· Sekarat" to "· Critical",
+        "{} diberi makan." to "{} fed.",
+        "{} ikan diberi makan." to "{} fish fed.",
+        "Ikan sudah kenyang." to "The fish is already full.",
+        "Semua ikan sudah kenyang." to "All fish are already full.",
+        "Pakan habis. Dapatkan dari stage atau beli di Toko." to
+            "Out of feed. Get some from stages or buy at the Shop.",
+        "Ikan tidak ditemukan di akuarium." to "Fish not found in the aquarium.",
+        "Jumlah ×{} · {} kg" to "Amount ×{} · {} kg",
+        "Kenyang {}% · {}" to "Fullness {}% · {}",
+        "Mati dalam ±{} hari {} jam" to "Dies in ±{} days {} hours",
+        "Pakan Standar (×{})" to "Standard Feed (×{})",
+        "Pakan Premium (×{})" to "Premium Feed (×{})",
+        "{} ikan lapar" to "{} hungry fish",
+        "Selesai! Klaim 1 umpan emas dan 2 pakan." to "Done! Claim 1 golden bait and 2 feed.",
+        "Peta ▾" to "Map ▾",
+        "▴  Sembunyikan" to "▴  Hide",
+        "+{} Pakan Standar" to "+{} Standard Feed",
+        "+{} Pakan Premium" to "+{} Premium Feed",
     )
 }

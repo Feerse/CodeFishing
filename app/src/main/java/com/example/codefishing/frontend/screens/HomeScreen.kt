@@ -1,6 +1,10 @@
 package com.example.codefishing.frontend.screens
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,15 +17,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,18 +37,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Sfx
+import com.example.codefishing.core.data.IkanMati
+import com.example.codefishing.core.data.StatusIkan
 import com.example.codefishing.core.data.TantanganData
 import com.example.codefishing.core.data.formatKailSetengah
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.core.nav.Screen
+import com.example.codefishing.frontend.components.ChipKantong
+import com.example.codefishing.frontend.components.DialogIkanMati
 import com.example.codefishing.frontend.components.gambarIkanKecil
 import com.example.codefishing.frontend.components.GambarKontras
 import com.example.codefishing.frontend.components.BarProgres
@@ -50,6 +64,7 @@ import com.example.codefishing.frontend.components.Kartu
 import com.example.codefishing.frontend.components.TombolSekunder
 import com.example.codefishing.frontend.components.TombolUtama
 import com.example.codefishing.frontend.components.gambarIkan
+import com.example.codefishing.frontend.components.rememberKantong
 import com.example.codefishing.frontend.panduan.KunciPanduan
 import com.example.codefishing.frontend.panduan.panduanAnchor
 import com.example.codefishing.pemula.JenisLanjut
@@ -59,6 +74,8 @@ import com.example.codefishing.pemula.ProgresPeta
 import com.example.codefishing.pemula.tentukanTujuanLanjut
 import com.example.codefishing.ui.theme.LocalWarna
 import com.example.codefishing.ui.theme.masuk
+import com.example.codefishing.ui.theme.skalaTekan
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -99,6 +116,23 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
     val terkumpul = statistik?.ikan_terkumpul ?: 0
     val totalIkan by produceState<Int?>(null) { value = c.game.jumlahIkan() }
 
+    // Kantong + kelaparan ikan dipajang: dihitung dari waktu nyata, tanpa proses latar.
+    val kantong = rememberKantong()
+    val akuariumFlow = remember(c) { c.game.observeAkuarium() }
+    val ikanAkuarium by akuariumFlow.collectAsState(emptyList())
+    var sekarang by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var ikanMati by remember { mutableStateOf<List<IkanMati>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val t = System.currentTimeMillis()
+            val mati = c.game.perbaruiKelaparan(t)
+            if (mati.isNotEmpty()) ikanMati = mati
+            sekarang = t
+            delay(30_000L)
+        }
+    }
+    val jumlahLapar = ikanAkuarium.count { it.status(sekarang) != StatusIkan.Kenyang }
+
     Box(Modifier.fillMaxSize().padding(padding).testTag(TagUji.LAYAR_HOME)) {
         Box(
             Modifier
@@ -135,7 +169,30 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                 }
             }
 
-            Kartu(Modifier.fillMaxWidth().masuk(1)) {
+            Row(
+                Modifier.fillMaxWidth().masuk(1),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ChipKantong(
+                    kantong = kantong,
+                    onClick = {
+                        c.audio.play(Sfx.Klik)
+                        nav.go(Screen.Toko)
+                    },
+                )
+                if (jumlahLapar > 0) {
+                    PilLapar(
+                        jumlah = jumlahLapar,
+                        onClick = {
+                            c.audio.play(Sfx.Klik)
+                            nav.go(Screen.Akuarium)
+                        },
+                    )
+                }
+            }
+
+            Kartu(Modifier.fillMaxWidth().masuk(2)) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -163,7 +220,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
             }
 
             if (harian != null) {
-                Kartu(Modifier.fillMaxWidth().masuk(2), warna = warna.kartuTinggi) {
+                Kartu(Modifier.fillMaxWidth().masuk(3), warna = warna.kartuTinggi) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         GambarKontras(gambarIkanKecil(harian!!.ikan.gambar), harian!!.ikan.nama, Modifier.size(52.dp))
                         Column(Modifier.weight(1f)) {
@@ -171,7 +228,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                             Text(t("Tangkap {}", harian!!.ikan.nama), style = MaterialTheme.typography.titleMedium)
                             Text(
                                 when (harian!!.row.status) {
-                                    "selesai" -> t("Selesai! Klaim 1 umpan emas.")
+                                    "selesai" -> t("Selesai! Klaim 1 umpan emas dan 2 pakan.")
                                     "diklaim" -> t("Hadiah hari ini sudah diklaim.")
                                     else -> t("Selesaikan stage atau tangkap di Sandbox.")
                                 },
@@ -201,7 +258,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                 }
             }
 
-            Kartu(Modifier.fillMaxWidth().masuk(3), warna = warna.kartu) {
+            Kartu(Modifier.fillMaxWidth().masuk(4), warna = warna.kartu) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(t("Lanjutkan perjalanan"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
                     Text(judulLanjut, style = MaterialTheme.typography.titleLarge)
@@ -249,7 +306,7 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                 }
             }
 
-            Kartu(Modifier.fillMaxWidth().masuk(4)) {
+            Kartu(Modifier.fillMaxWidth().masuk(5)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Gambar(Art.ikan_hiu_merah, t("Hiu Merah"), Modifier.size(56.dp))
                     Column(Modifier.weight(1f)) {
@@ -266,5 +323,43 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
             }
             Spacer(Modifier.height(8.dp))
         }
+    }
+
+    DialogIkanMati(mati = ikanMati, onTutup = { ikanMati = emptyList() })
+}
+
+/** Pil peringatan "n ikan lapar": ketuk untuk membuka akuarium. */
+@Composable
+private fun PilLapar(jumlah: Int, onClick: () -> Unit) {
+    val warna = LocalWarna.current
+    val interaksi = remember { MutableInteractionSource() }
+    val skala = skalaTekan(interaksi)
+    val bentuk = RoundedCornerShape(50)
+    Row(
+        Modifier
+            .graphicsLayer {
+                scaleX = skala
+                scaleY = skala
+            }
+            .background(warna.peringatanLatar, bentuk)
+            .border(1.dp, warna.peringatanTeks.copy(alpha = 0.55f), bentuk)
+            .clickable(
+                interactionSource = interaksi,
+                indication = LocalIndication.current,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Gambar(Art.ikon_beri_makan, null, Modifier.size(16.dp))
+        Text(
+            t("{} ikan lapar", jumlah),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = warna.peringatanTeks,
+            maxLines = 1,
+        )
     }
 }

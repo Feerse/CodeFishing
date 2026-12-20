@@ -166,6 +166,41 @@ fun HasilStageScreen(
                     LabelNilai(t("Benar"), "${hasil.benar}/${hasil.total}")
                     LabelNilai("XP", "+${hasil.xpDidapat}")
                 }
+                if (hasil.pakanStandar > 0 || hasil.pakanPremium > 0) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (hasil.pakanStandar > 0) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Gambar(Art.ikon_pakan_standar, null, Modifier.size(22.dp))
+                                Text(
+                                    t("+{} Pakan Standar", hasil.pakanStandar),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                )
+                            }
+                        }
+                        if (hasil.pakanPremium > 0) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Gambar(Art.ikon_pakan_premium, null, Modifier.size(22.dp))
+                                Text(
+                                    t("+{} Pakan Premium", hasil.pakanPremium),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                )
+                            }
+                        }
+                    }
+                }
 
                 if (hasil.umpanTerpakaiSetengah > 0) {
                     Text(

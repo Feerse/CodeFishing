@@ -90,6 +90,10 @@ data class HasilStageData(
     val umpanTerpakaiSetengah: Int = 0,
     /** Ikan tanpa stage yang ikut tertangkap pada stage ini (0 atau 1 ekor). */
     val sampingan: List<TangkapanData> = emptyList(),
+    /** Hadiah pakan standar yang ditambahkan ke inventaris (hanya saat pertama kali lulus). */
+    val pakanStandar: Int = 0,
+    /** Hadiah pakan premium yang ditambahkan ke inventaris (boss, pertama kali lulus). */
+    val pakanPremium: Int = 0,
 )
 
 data class TantanganData(
@@ -106,6 +110,31 @@ data class TangkapanMasuk(
 data class HasilProgramData(
     val hasil: HasilProgramEntity,
     val tangkapan: List<TangkapanData>,
+    /** Hadiah pakan standar yang ditambahkan ke inventaris (hanya saat pertama kali misi sukses). */
+    val pakanStandar: Int = 0,
+)
+
+/** Hasil penjualan ikan di Toko. */
+data class HasilJual(
+    val terjual: Int,
+    val koin: Int,
+)
+
+enum class HasilBeli { Berhasil, KoinKurang, TidakAda }
+
+enum class HasilMakan { Berhasil, SudahKenyang, PakanHabis, TidakAda }
+
+data class HasilMakanSemua(
+    val diberi: Int,
+    val sudahKenyang: Int,
+    /** Masih ada ikan yang mau makan tetapi stok pakan tidak cukup. */
+    val kurangPakan: Boolean,
+)
+
+/** Satu ekor ikan yang mati kelaparan dan sudah dihapus dari akuarium. */
+data class IkanMati(
+    val nama: String,
+    val spesies: String,
 )
 
 /** Ringkasan hasil alat pengembang "Buka semua progres" (hanya untuk build debug). */
@@ -138,6 +167,7 @@ class GameRepository(
     private val settingsDao = db.settingsDao()
     private val historyDao = db.historyDao()
     private val dailyDao = db.dailyDao()
+    private val inventarisDao = db.inventarisDao()
 
     // ---------- Profil, stage, pengaturan ----------
 
@@ -147,6 +177,9 @@ class GameRepository(
     fun observeStageList(): Flow<List<StageEntity>> = stageDao.observeSemua()
     fun observeSettings(): Flow<PengaturanEntity?> = settingsDao.observe()
     fun observeAkurasi(): Flow<AkurasiRow> = historyDao.observeAkurasi()
+    fun observeKoin(): Flow<Int> = playerDao.observe().map { it?.koin ?: 0 }
+    fun observeInventaris(): Flow<Map<String, Int>> =
+        inventarisDao.observeSemua().map { rows -> rows.associate { it.item to it.jumlah } }
 
     suspend fun player(): PemainEntity = playerDao.get() ?: PemainEntity()
     suspend fun statistik(): StatistikPemainView? = playerDao.statistik()
@@ -356,6 +389,8 @@ class GameRepository(
         val skor = if (total == 0) 0 else (benar * 100) / total
         val lulus = skor >= (if (stage.tipe == "boss") 80 else stage.skor_lulus)
         val lama = stageDao.progres(stageId)
+        /** Lulus pertama kali untuk stage ini: satu-satunya saat XP stage dan hadiah pakan diberikan. */
+        val pertamaKali = lulus && lama?.status != "selesai"
         val rekorBaru = lulus && (lama == null || skor > lama.skor_terbaik)
         val status = if (lulus || lama?.status == "selesai") "selesai" else "aktif"
         stageDao.simpanProgres(
@@ -368,9 +403,23 @@ class GameRepository(
             ),
         )
         var xp = 0
-        if (lulus && lama?.status != "selesai") xp += stage.xp_reward
+        if (pertamaKali) xp += stage.xp_reward
         if (rekorBaru && lulus) xp += 10
         tambahXp(xp)
+
+        val hadiah = Ekonomi.hadiahStage(boss = stage.tipe == "boss", pertamaKali = pertamaKali)
+        if (!hadiah.kosong) {
+            db.withTransaction {
+                if (hadiah.standar > 0) {
+                    inventarisDao.pastikanBaris(Ekonomi.ITEM_PAKAN_STANDAR)
+                    inventarisDao.tambahRaw(Ekonomi.ITEM_PAKAN_STANDAR, hadiah.standar)
+                }
+                if (hadiah.premium > 0) {
+                    inventarisDao.pastikanBaris(Ekonomi.ITEM_PAKAN_PREMIUM)
+                    inventarisDao.tambahRaw(Ekonomi.ITEM_PAKAN_PREMIUM, hadiah.premium)
+                }
+            }
+        }
 
         var tangkapan: TangkapanData? = null
         var naikTier = false
@@ -452,6 +501,8 @@ class GameRepository(
             stageBerikutData = stageBerikut,
             umpanTerpakaiSetengah = umpanTerpakaiSetengah,
             sampingan = sampingan,
+            pakanStandar = hadiah.standar,
+            pakanPremium = hadiah.premium,
         )
         hasilStageTerakhir = data
         return data
@@ -491,7 +542,15 @@ class GameRepository(
         combine(akuariumDao.observe(), collectionDao.observeDimiliki()) { slots, dimiliki ->
             val peta = dimiliki.associateBy { it.ikan_id }
             slots.mapNotNull { slot ->
-                peta[slot.ikan_id]?.let { IkanAkuarium(slot.id, it, slot.nama) }
+                peta[slot.ikan_id]?.let { ikan ->
+                    IkanAkuarium(
+                        slotId = slot.id,
+                        ikan = ikan,
+                        nama = slot.nama,
+                        kenyangPoin = slot.kenyang,
+                        kenyangWaktu = slot.kenyang_waktu,
+                    )
+                }
             }
         }
 
@@ -598,11 +657,147 @@ class GameRepository(
         )
     }
 
-    suspend fun beriMakan(ikanId: Int, now: Long = System.currentTimeMillis()) {
-        val k = collectionDao.koleksi(ikanId) ?: return
-        val baru = minOf(100, k.kenyang + 25)
-        collectionDao.beriMakan(ikanId, baru, now)
+    // ---------- Pakan, kelaparan, dan Toko ----------
+
+    suspend fun jumlahPakan(item: String): Int = inventarisDao.jumlah(item) ?: 0
+
+    /** Tambah stok pakan (hadiah stage/misi/harian). */
+    suspend fun tambahPakan(item: String, n: Int) {
+        if (n <= 0) return
+        db.withTransaction {
+            inventarisDao.pastikanBaris(item)
+            inventarisDao.tambahRaw(item, n)
+        }
     }
+
+    /** Beli pakan di Toko dengan koin; semua-atau-tidak-sama-sekali dalam satu transaksi. */
+    suspend fun beliPakan(item: String, jumlah: Int = 1): HasilBeli {
+        val pakan = Ekonomi.pakan(item) ?: return HasilBeli.TidakAda
+        if (jumlah <= 0) return HasilBeli.TidakAda
+        return db.withTransaction {
+            val biaya = pakan.harga * jumlah
+            if (playerDao.kurangiKoin(biaya) == 0) return@withTransaction HasilBeli.KoinKurang
+            inventarisDao.pastikanBaris(item)
+            inventarisDao.tambahRaw(item, jumlah)
+            HasilBeli.Berhasil
+        }
+    }
+
+    private fun hariPasar(now: Long): Long =
+        Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+
+    /**
+     * Jual [jumlah] ekor ikan ke pedagang. Ikan yang sedang dipajang di akuarium tidak ikut
+     * terjual; bila [jumlah] melebihi yang bisa dijual, hanya sisanya yang terjual.
+     * Baris koleksi tetap ada (stok bisa menjadi 0).
+     */
+    suspend fun jualIkan(
+        ikanId: Int,
+        jumlah: Int,
+        now: Long = System.currentTimeMillis(),
+    ): HasilJual {
+        if (jumlah <= 0) return HasilJual(0, 0)
+        return db.withTransaction {
+            val koleksi = collectionDao.koleksi(ikanId) ?: return@withTransaction HasilJual(0, 0)
+            val ikan = contentDao.ikan(ikanId) ?: return@withTransaction HasilJual(0, 0)
+            val diAkuarium = akuariumDao.jumlahSpesies(ikanId)
+            val n = minOf(jumlah, Ekonomi.bisaDijual(koleksi.jumlah, diAkuarium))
+            if (n <= 0) return@withTransaction HasilJual(0, 0)
+            if (collectionDao.kurangiStokJual(ikanId, n, now) == 0) return@withTransaction HasilJual(0, 0)
+            val tier = koleksi.tier_didapat.ifBlank { ikan.tier }
+            val koin = Ekonomi.hargaJual(tier, hariPasar(now)) * n
+            playerDao.tambahKoin(koin)
+            HasilJual(terjual = n, koin = koin)
+        }
+    }
+
+    /** Jual semua duplikat: sisakan satu ekor per spesies (atau yang dipajang bila lebih banyak). */
+    suspend fun jualSemuaDuplikat(now: Long = System.currentTimeMillis()): HasilJual =
+        db.withTransaction {
+            val hari = hariPasar(now)
+            var terjual = 0
+            var koin = 0
+            for (koleksi in collectionDao.semuaKoleksi()) {
+                val diAkuarium = akuariumDao.jumlahSpesies(koleksi.ikan_id)
+                val n = Ekonomi.duplikatDijual(koleksi.jumlah, diAkuarium)
+                if (n <= 0) continue
+                val ikan = contentDao.ikan(koleksi.ikan_id) ?: continue
+                if (collectionDao.kurangiStokJual(koleksi.ikan_id, n, now) == 0) continue
+                val tier = koleksi.tier_didapat.ifBlank { ikan.tier }
+                koin += Ekonomi.hargaJual(tier, hari) * n
+                terjual += n
+            }
+            if (koin > 0) playerDao.tambahKoin(koin)
+            HasilJual(terjual = terjual, koin = koin)
+        }
+
+    /** Beri makan satu ekor ikan di akuarium memakai 1 pakan dari inventaris. */
+    suspend fun beriMakanIkan(
+        slotId: Long,
+        item: String,
+        now: Long = System.currentTimeMillis(),
+    ): HasilMakan {
+        val pakan = Ekonomi.pakan(item) ?: return HasilMakan.TidakAda
+        return db.withTransaction {
+            val slot = akuariumDao.satu(slotId) ?: return@withTransaction HasilMakan.TidakAda
+            if (statusIkan(slot.kenyang, slot.kenyang_waktu, now) == StatusIkan.Mati) {
+                return@withTransaction HasilMakan.TidakAda
+            }
+            val kenyang = kenyangSekarang(slot.kenyang, slot.kenyang_waktu, now)
+            if (!bolehMakan(kenyang)) return@withTransaction HasilMakan.SudahKenyang
+            if (inventarisDao.kurangi(item, 1) == 0) return@withTransaction HasilMakan.PakanHabis
+            akuariumDao.setKenyang(slotId, poinSetelahMakan(kenyang, pakan.poinKenyang), now)
+            HasilMakan.Berhasil
+        }
+    }
+
+    /** Beri makan semua ikan yang mau makan, paling lapar dulu, 1 pakan per ekor sampai stok habis. */
+    suspend fun beriMakanSemua(
+        item: String,
+        now: Long = System.currentTimeMillis(),
+    ): HasilMakanSemua {
+        val pakan = Ekonomi.pakan(item) ?: return HasilMakanSemua(0, 0, false)
+        return db.withTransaction {
+            val slotHidup = akuariumDao.semua()
+                .filter { statusIkan(it.kenyang, it.kenyang_waktu, now) != StatusIkan.Mati }
+            val perSlot = slotHidup.map { it.id to kenyangSekarang(it.kenyang, it.kenyang_waktu, now) }
+            val sudahKenyang = perSlot.count { !bolehMakan(it.second) }
+            val stok = inventarisDao.jumlah(item) ?: 0
+            val rencana = rencanaMakanSemua(perSlot, stok)
+            var diberi = 0
+            for (slotId in rencana) {
+                val slot = slotHidup.firstOrNull { it.id == slotId } ?: continue
+                if (inventarisDao.kurangi(item, 1) == 0) break
+                val kenyang = kenyangSekarang(slot.kenyang, slot.kenyang_waktu, now)
+                akuariumDao.setKenyang(slotId, poinSetelahMakan(kenyang, pakan.poinKenyang), now)
+                diberi++
+            }
+            HasilMakanSemua(
+                diberi = diberi,
+                sudahKenyang = sudahKenyang,
+                kurangPakan = diberi < perSlot.size - sudahKenyang,
+            )
+        }
+    }
+
+    /**
+     * Hapus ikan yang sudah mati kelaparan dari akuarium dan kurangi stok koleksinya 1 ekor
+     * (baris koleksi tetap ada). Mengembalikan daftar ikan yang mati agar bisa diberitahukan.
+     */
+    suspend fun perbaruiKelaparan(now: Long = System.currentTimeMillis()): List<IkanMati> =
+        db.withTransaction {
+            val mati = mutableListOf<IkanMati>()
+            for (slot in akuariumDao.semua()) {
+                if (statusIkan(slot.kenyang, slot.kenyang_waktu, now) != StatusIkan.Mati) continue
+                akuariumDao.hapus(slot.id)
+                collectionDao.kurangiStokMati(slot.ikan_id, 1, now)
+                val ikan = contentDao.ikan(slot.ikan_id)
+                val spesies = ikan?.nama ?: "ikan"
+                val nama = slot.nama?.trim()?.takeIf { it.isNotEmpty() } ?: spesies
+                mati.add(IkanMati(nama = nama, spesies = spesies))
+            }
+            mati
+        }
 
     // ---------- Tantangan harian ----------
 
@@ -630,6 +825,7 @@ class GameRepository(
             reward_umpan_emas = 1,
             status = "tersedia",
             expires_at = expires,
+            reward_pakan = Ekonomi.HADIAH_HARIAN_PAKAN,
         )
         val id = dailyDao.simpan(row)
         return TantanganData(row.copy(id = id), target)
@@ -646,8 +842,12 @@ class GameRepository(
     suspend fun klaimHarian(now: Long = System.currentTimeMillis()): Boolean {
         val t = pastikanHarian(now) ?: return false
         if (t.row.status != "selesai") return false
-        dailyDao.setStatus(t.row.id, "diklaim")
-        tambahUmpanEmas(t.row.reward_umpan_emas)
+        db.withTransaction {
+            dailyDao.setStatus(t.row.id, "diklaim")
+            playerDao.tambahUmpanEmas(t.row.reward_umpan_emas)
+            inventarisDao.pastikanBaris(Ekonomi.ITEM_PAKAN_STANDAR)
+            inventarisDao.tambahRaw(Ekonomi.ITEM_PAKAN_STANDAR, Ekonomi.HADIAH_HARIAN_PAKAN)
+        }
         return true
     }
 
@@ -674,6 +874,7 @@ class GameRepository(
         val bintang = if (sukses) Scoring.bintang(ticks, Scoring.parEfektif(misi?.par_tick)) else 0
         val sebelum = misiId?.let { resultDao.bintangTerbaik(it) } ?: 0
         val xpMisi = if (sukses && sebelum == 0) (misi?.xp_reward ?: 0) else 0
+        val hadiahMisi = Ekonomi.hadiahMisi(pertamaKali = sukses && sebelum == 0)
         val bonus = Scoring.bonusTigaBintang(sukses, bintang, sebelum)
         val xp = xpMisi + bonus
         // Dibaca SEBELUM run ini disimpan: spesies yang sudah pernah membayar XP di misi ini.
@@ -715,10 +916,16 @@ class GameRepository(
         }
         if (rows.isNotEmpty()) resultDao.simpanTangkapan(rows)
         if (xp > 0) tambahXp(xp)
+        if (!hadiahMisi.kosong) {
+            db.withTransaction {
+                inventarisDao.pastikanBaris(Ekonomi.ITEM_PAKAN_STANDAR)
+                inventarisDao.tambahRaw(Ekonomi.ITEM_PAKAN_STANDAR, hadiahMisi.standar)
+            }
+        }
         // Selesai Sandbox: kembali ke mode Expert tanpa menghapus posisi belajar terakhir.
         masukMode(MODE_EXPERT)
         val hasil = resultDao.hasil(hasilId) ?: return null
-        return HasilProgramData(hasil, data)
+        return HasilProgramData(hasil, data, pakanStandar = hadiahMisi.standar)
     }
 
     suspend fun hasilProgram(id: Long): HasilProgramData? {
@@ -751,6 +958,8 @@ class GameRepository(
             resultDao.reset()
             dailyDao.reset()
             historyDao.reset()
+            inventarisDao.reset()
+            inventarisDao.isiAwal(Ekonomi.ITEM_PAKAN_STANDAR, Ekonomi.PAKAN_AWAL)
             playerDao.resetProfil()
             baitDao.isiPenuh()
             val stages = stageDao.semua()
@@ -820,6 +1029,20 @@ class GameRepository(
             jumlahIkanBaru = ikanBaru,
             tambahanXp = tambahanXp,
         )
+    }
+
+    /**
+     * Tambah koin dari panel cheat build debug. Tidak dipakai alur permainan normal: koin
+     * sesungguhnya hanya didapat dengan menjual ikan di Toko.
+     */
+    suspend fun tambahKoinCheat(n: Int) {
+        if (n > 0) playerDao.tambahKoin(n)
+    }
+
+    /** Isi umpan sampai penuh dari panel cheat build debug. */
+    suspend fun isiUmpanPenuhCheat(now: Long = System.currentTimeMillis()) {
+        muatUmpan(now)
+        baitDao.isiPenuh()
     }
 
     suspend fun seedIfNeeded(loader: com.example.codefishing.core.db.SeedLoader) {

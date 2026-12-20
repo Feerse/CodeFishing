@@ -109,6 +109,45 @@ fun Modifier.masuk(
 }
 
 /**
+ * Versi [masuk] untuk item daftar yang didaur ulang (LazyColumn/LazyVerticalGrid).
+ *
+ * Animasi masuk hanya dijalankan sekali per [kunci]: kunci yang sudah tercatat di [sudah]
+ * (MutableSet yang dipegang pemanggil selama layar hidup) tidak dianimasikan lagi saat item
+ * keluar-masuk komposisi karena digulir. Di mode Hemat animasi dilewati dan kunci tidak dicatat.
+ */
+fun Modifier.masukSekali(
+    sudah: MutableSet<Any>,
+    kunci: Any,
+    indeks: Int = 0,
+    jarak: Dp = 14.dp,
+    durasi: Int = Gerak.PINDAH,
+): Modifier = composed {
+    val hemat = LocalEfekVisual.current.hemat
+    if (hemat) return@composed this
+    val baru = remember(kunci) { sudah.add(kunci) }
+    if (!baru) return@composed this
+    var aktif by remember(kunci) { mutableStateOf(false) }
+    LaunchedEffect(kunci) { aktif = true }
+    val p by animateFloatAsState(
+        targetValue = if (aktif) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = durasi,
+            delayMillis = (indeks % 8) * Gerak.JEDA_ITEM,
+            easing = LinearOutSlowInEasing,
+        ),
+        label = "masuk-sekali",
+    )
+    if (p >= 1f) return@composed this
+    graphicsLayer {
+        alpha = p
+        translationY = (1f - p) * jarak.toPx()
+        val s = 0.96f + 0.04f * p
+        scaleX = s
+        scaleY = s
+    }
+}
+
+/**
  * Denyut halus untuk elemen yang perlu terasa hidup (ikon hadiah, lencana baru).
  * Nilainya dibaca di fase gambar sehingga tidak ada rekomposisi.
  */

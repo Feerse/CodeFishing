@@ -47,6 +47,7 @@ import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Bgm
 import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.data.EfekVisual
+import com.example.codefishing.core.data.Ekonomi
 import com.example.codefishing.core.data.ThemeMode
 import com.example.codefishing.core.db.PengaturanEntity
 import com.example.codefishing.core.i18n.Bahasa
@@ -92,7 +93,7 @@ fun PengaturanScreen(
     val totalMisi = remember { SandboxContent.misi(ctx).size }
     var konfirmasi by remember { mutableStateOf(false) }
     var konfirmasiBuka by remember { mutableStateOf(false) }
-    var hasilBuka by remember { mutableStateOf<String?>(null) }
+    var pesanCheat by remember { mutableStateOf<String?>(null) }
     var pengalaman by remember { mutableStateOf(c.progress.pengalamanPython) }
 
     val pengaturan = tersimpan ?: PengaturanEntity()
@@ -390,17 +391,64 @@ fun PengaturanScreen(
             konfirmasi = true
         })
         if (debug) {
-            Text(t("Pengembang"), style = MaterialTheme.typography.titleMedium)
+            Text(t("Mode Cheat (debug)"), style = MaterialTheme.typography.titleMedium)
             Text(
                 t("Alat bantu pengembangan; tidak muncul di build rilis."),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            TombolSekunder(t("Tambah 1.000 koin"), {
+                c.audio.play(Sfx.Klik)
+                scope.launch {
+                    c.game.tambahKoinCheat(1_000)
+                    pesanCheat = teks.format(
+                        "Koin +1.000. Sekarang {} koin.",
+                        c.game.player().koin,
+                    )
+                }
+            })
+            TombolSekunder(t("Tambah 10 pakan standar"), {
+                c.audio.play(Sfx.Klik)
+                scope.launch {
+                    c.game.tambahPakan(Ekonomi.ITEM_PAKAN_STANDAR, 10)
+                    pesanCheat = teks.format(
+                        "Pakan standar +10. Sekarang {} di tas.",
+                        c.game.jumlahPakan(Ekonomi.ITEM_PAKAN_STANDAR),
+                    )
+                }
+            })
+            TombolSekunder(t("Tambah 10 pakan premium"), {
+                c.audio.play(Sfx.Klik)
+                scope.launch {
+                    c.game.tambahPakan(Ekonomi.ITEM_PAKAN_PREMIUM, 10)
+                    pesanCheat = teks.format(
+                        "Pakan premium +10. Sekarang {} di tas.",
+                        c.game.jumlahPakan(Ekonomi.ITEM_PAKAN_PREMIUM),
+                    )
+                }
+            })
+            TombolSekunder(t("Isi umpan penuh"), {
+                c.audio.play(Sfx.Klik)
+                scope.launch {
+                    c.game.isiUmpanPenuhCheat()
+                    pesanCheat = teks("Umpan diisi penuh.")
+                }
+            })
+            TombolSekunder(t("Tambah 1.000 XP (+10 level)"), {
+                c.audio.play(Sfx.Klik)
+                scope.launch {
+                    c.game.tambahXp(1_000)
+                    pesanCheat = teks.format(
+                        "XP +1.000. Sekarang level {}.",
+                        c.game.player().level,
+                    )
+                }
+            })
             TombolSekunder(t("Buka semua progres (debug)"), {
                 c.audio.play(Sfx.Klik)
                 konfirmasiBuka = true
             })
-            hasilBuka?.let { pesan ->
+            pesanCheat?.let { pesan ->
                 Text(
                     pesan,
                     style = MaterialTheme.typography.bodySmall,
@@ -459,7 +507,7 @@ fun PengaturanScreen(
                     scope.launch {
                         val hasil = c.game.bukaSemuaProgres()
                         c.audio.play(Sfx.Benar)
-                        hasilBuka = teks.format(
+                        pesanCheat = teks.format(
                             "Terbuka: {} stage, {} ikan baru, +{} XP.",
                             hasil.jumlahStage,
                             hasil.jumlahIkanBaru,
