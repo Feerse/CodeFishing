@@ -71,4 +71,59 @@ class AquariumDisplayTest {
         assertEquals(listOf(3, 2, 2), jumlahPerBaris(7))
         assertEquals(emptyList<Int>(), jumlahPerBaris(0))
     }
+
+    @Test
+    fun karantinaMenolakTambahanSelamaBelumBerakhir() {
+        val selesai = 1_000_000L
+        assertEquals(
+            HasilTambahAkuarium.Karantina,
+            cekTambahAkuarium(
+                jumlahDiAkuarium = 0,
+                stokKoleksi = 5,
+                totalDiAkuarium = 2,
+                karantinaSampai = selesai,
+                sekarang = selesai - 1,
+            ),
+        )
+        // Stok lengkap tetap tidak bisa dipakai menambah selama karantina.
+        assertEquals(
+            HasilTambahAkuarium.Karantina,
+            cekTambahAkuarium(
+                jumlahDiAkuarium = 0,
+                stokKoleksi = 5,
+                totalDiAkuarium = 2,
+                karantinaSampai = selesai,
+                sekarang = 0,
+            ),
+        )
+    }
+
+    @Test
+    fun tambahanDiizinkanLagiSaatKarantinaBerakhir() {
+        val selesai = 1_000_000L
+        assertEquals(
+            HasilTambahAkuarium.Berhasil,
+            cekTambahAkuarium(
+                jumlahDiAkuarium = 0,
+                stokKoleksi = 1,
+                totalDiAkuarium = 2,
+                karantinaSampai = selesai,
+                sekarang = selesai,
+            ),
+        )
+    }
+
+    @Test
+    fun penuhDidahulukanSebelumKarantina() {
+        assertEquals(
+            HasilTambahAkuarium.Penuh,
+            cekTambahAkuarium(
+                jumlahDiAkuarium = 0,
+                stokKoleksi = 5,
+                totalDiAkuarium = KAPASITAS_AKUARIUM,
+                karantinaSampai = 1_000_000L,
+                sekarang = 0,
+            ),
+        )
+    }
 }

@@ -29,15 +29,21 @@ data class IkanAkuarium(
 //   Lapar     15..39     perlu diberi makan
 //   Kelaparan 1..14      lemas (tampilan memudar)
 //   Sekarat   0          kenyang habis; masih bisa diselamatkan selama masa tenggang
-//   Mati      0 + 24 jam ikan hilang dari akuarium dan dari stok koleksi
+//   Mati      0 + 24 jam ikan keluar dari akuarium, tetapi stok koleksi tetap tersimpan dan
+//            ikan tidak bisa ditambahkan kembali selama masa karantina
 //
 // Dari kenyang penuh sampai habis butuh 72 jam, ditambah 24 jam tenggang: ikan mati paling cepat
-// 4 hari setelah terakhir diberi makan penuh.
+// 4 hari setelah terakhir diberi makan penuh. Setelah mati, karantina 24 jam lagi sebelum ikan
+// yang sama boleh dipajang kembali di akuarium.
 // ---------------------------------------------------------------------------------------------
 
 const val KENYANG_MAKS = 100
 const val JAM_PENUH_KE_KOSONG = 72
 const val JAM_TENGGANG = 24
+
+/** Lama ikan yang mati tidak bisa ditambahkan kembali ke akuarium. */
+const val JAM_KARANTINA_MATI = 24
+
 const val BATAS_KENYANG = 40
 const val BATAS_LAPAR = 15
 
@@ -48,6 +54,9 @@ private const val MS_PER_JAM = 3_600_000L
 
 /** Lama (ms) kenyang turun satu poin. */
 const val MS_PER_POIN_KENYANG: Long = JAM_PENUH_KE_KOSONG * MS_PER_JAM / KENYANG_MAKS
+
+/** Lama (ms) karantina ikan mati sebelum boleh ditambahkan lagi ke akuarium. */
+const val MS_KARANTINA_MATI: Long = JAM_KARANTINA_MATI * MS_PER_JAM
 
 enum class StatusIkan { Kenyang, Lapar, Kelaparan, Sekarat, Mati }
 
@@ -101,19 +110,29 @@ enum class HasilTambahAkuarium {
     Penuh,
     StokHabis,
     TidakDimiliki,
+
+    /** Spesies ini baru saja mati dan masih dalam masa karantina. */
+    Karantina,
 }
+
+/** Apakah ikan masih dalam masa karantina setelah mati pada waktu [sekarang]? */
+fun sedangKarantina(karantinaSampai: Long?, sekarang: Long): Boolean =
+    karantinaSampai != null && sekarang < karantinaSampai
 
 /**
  * Cek apakah masih boleh menambah satu ekor dari spesies ini.
- * Kapasitas penuh didahulukan sebelum stok spesies habis.
+ * Kapasitas penuh didahulukan sebelum karantina dan stok spesies habis.
  */
 fun cekTambahAkuarium(
     jumlahDiAkuarium: Int,
     stokKoleksi: Int,
     totalDiAkuarium: Int,
     kapasitas: Int = KAPASITAS_AKUARIUM,
+    karantinaSampai: Long? = null,
+    sekarang: Long = 0L,
 ): HasilTambahAkuarium = when {
     totalDiAkuarium >= kapasitas -> HasilTambahAkuarium.Penuh
+    sedangKarantina(karantinaSampai, sekarang) -> HasilTambahAkuarium.Karantina
     jumlahDiAkuarium >= stokKoleksi.coerceAtLeast(0) -> HasilTambahAkuarium.StokHabis
     else -> HasilTambahAkuarium.Berhasil
 }

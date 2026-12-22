@@ -9,6 +9,7 @@ import com.example.codefishing.core.db.HasilRingkasRow
 import com.example.codefishing.core.db.HasilTangkapanEntity
 import com.example.codefishing.core.db.IkanAkuariumEntity
 import com.example.codefishing.core.db.IkanEntity
+import com.example.codefishing.core.db.IkanMatiEntity
 import com.example.codefishing.core.db.KoleksiIkanEntity
 import com.example.codefishing.core.db.KoleksiLengkapView
 import com.example.codefishing.core.db.MisiEntity
@@ -133,8 +134,15 @@ data class HasilMakanSemua(
 
 /** Satu ekor ikan yang mati kelaparan dan sudah dihapus dari akuarium. */
 data class IkanMati(
+    val id: Long = 0,
+    val ikanId: Int,
     val nama: String,
     val spesies: String,
+    val gambar: String? = null,
+    /** Waktu sebenarnya ikan mati, dipakai untuk keterangan dan awal karantina. */
+    val matiPada: Long,
+    /** Spesies ini boleh ditambahkan lagi ke akuarium setelah waktu ini. */
+    val karantinaSampai: Long,
 )
 
 /** Ringkasan hasil alat pengembang "Buka semua progres" (hanya untuk build debug). */
@@ -168,6 +176,7 @@ class GameRepository(
     private val historyDao = db.historyDao()
     private val dailyDao = db.dailyDao()
     private val inventarisDao = db.inventarisDao()
+    private val ikanMatiDao = db.ikanMatiDao()
 
     // ---------- Profil, stage, pengaturan ----------
 
@@ -559,6 +568,36 @@ class GameRepository(
             rows.associate { it.ikan_id to it.jumlah }
         }
 
+    /** Laporan ikan mati yang belum dibaca; ditampilkan sebagai dialog saat masuk Akuarium. */
+    fun observeLaporanMati(): Flow<List<IkanMati>> =
+        ikanMatiDao.observeBelumDilaporkan().map { rows ->
+            rows.map {
+                IkanMati(
+                    id = it.id,
+                    ikanId = it.ikan_id,
+                    nama = it.nama,
+                    spesies = it.spesies,
+                    gambar = it.gambar,
+                    matiPada = it.mati_pada,
+                    karantinaSampai = it.karantina_sampai,
+                )
+            }
+        }
+
+    /** Batas akhir karantina per spesies (epoch ms); abaikan bila sudah lewat waktu sekarang. */
+    fun observeKarantina(): Flow<Map<Int, Long>> =
+        ikanMatiDao.observeKarantina().map { rows ->
+            rows.associate { it.ikan_id to it.karantina_sampai }
+        }
+
+    /** Tandai semua laporan ikan mati sudah dibaca, lalu buang baris yang karantinanya selesai. */
+    suspend fun tandaiLaporanMatiDibaca(now: Long = System.currentTimeMillis()) {
+        db.withTransaction {
+            ikanMatiDao.tandaiDilaporkan(now)
+            ikanMatiDao.bersihkanKadaluarsa(now)
+        }
+    }
+
     suspend fun tambahIkanKeAkuarium(
         ikanId: Int,
         now: Long = System.currentTimeMillis(),
@@ -567,12 +606,25 @@ class GameRepository(
             ?: return@withTransaction HasilTambahAkuarium.TidakDimiliki
         val total = akuariumDao.jumlah()
         val diAkuarium = akuariumDao.jumlahSpesies(ikanId)
-        when (val cek = cekTambahAkuarium(diAkuarium, koleksi.jumlah, total)) {
+        val karantinaSampai = ikanMatiDao.karantinaSampai(ikanId, now)
+        when (
+            val cek = cekTambahAkuarium(
+                jumlahDiAkuarium = diAkuarium,
+                stokKoleksi = koleksi.jumlah,
+                totalDiAkuarium = total,
+                karantinaSampai = karantinaSampai,
+                sekarang = now,
+            )
+        ) {
             HasilTambahAkuarium.Berhasil -> {
                 akuariumDao.tambah(
                     IkanAkuariumEntity(
                         ikan_id = ikanId,
                         ditambahkan_pada = now,
+                        // Ikan baru masuk akuarium dalam keadaan kenyang penuh sejak saat ini;
+                        // tanpa kenyang_waktu ia akan terbaca sudah lama kelaparan.
+                        kenyang = KENYANG_MAKS,
+                        kenyang_waktu = now,
                     ),
                 )
                 HasilTambahAkuarium.Berhasil
@@ -781,20 +833,43 @@ class GameRepository(
     }
 
     /**
-     * Hapus ikan yang sudah mati kelaparan dari akuarium dan kurangi stok koleksinya 1 ekor
-     * (baris koleksi tetap ada). Mengembalikan daftar ikan yang mati agar bisa diberitahukan.
+     * Hapus ikan yang sudah mati kelaparan dari akuarium tanpa mengurangi stok koleksi, lalu
+     * catat laporannya dan mulai masa karantina spesies selama [MS_KARANTINA_MATI].
+     * Mengembalikan daftar ikan yang baru mati agar bisa diberitahukan.
      */
     suspend fun perbaruiKelaparan(now: Long = System.currentTimeMillis()): List<IkanMati> =
         db.withTransaction {
+            ikanMatiDao.bersihkanKadaluarsa(now)
             val mati = mutableListOf<IkanMati>()
             for (slot in akuariumDao.semua()) {
                 if (statusIkan(slot.kenyang, slot.kenyang_waktu, now) != StatusIkan.Mati) continue
-                akuariumDao.hapus(slot.id)
-                collectionDao.kurangiStokMati(slot.ikan_id, 1, now)
                 val ikan = contentDao.ikan(slot.ikan_id)
                 val spesies = ikan?.nama ?: "ikan"
                 val nama = slot.nama?.trim()?.takeIf { it.isNotEmpty() } ?: spesies
-                mati.add(IkanMati(nama = nama, spesies = spesies))
+                val matiPada = waktuMati(slot.kenyang, slot.kenyang_waktu)
+                val karantinaSampai = matiPada + MS_KARANTINA_MATI
+                val id = ikanMatiDao.catat(
+                    IkanMatiEntity(
+                        ikan_id = slot.ikan_id,
+                        nama = nama,
+                        spesies = spesies,
+                        gambar = ikan?.gambar,
+                        mati_pada = matiPada,
+                        karantina_sampai = karantinaSampai,
+                    ),
+                )
+                akuariumDao.hapus(slot.id)
+                mati.add(
+                    IkanMati(
+                        id = id,
+                        ikanId = slot.ikan_id,
+                        nama = nama,
+                        spesies = spesies,
+                        gambar = ikan?.gambar,
+                        matiPada = matiPada,
+                        karantinaSampai = karantinaSampai,
+                    ),
+                )
             }
             mati
         }
@@ -955,6 +1030,7 @@ class GameRepository(
             stageDao.resetProgres()
             collectionDao.reset()
             akuariumDao.reset()
+            ikanMatiDao.reset()
             resultDao.reset()
             dailyDao.reset()
             historyDao.reset()

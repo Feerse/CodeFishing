@@ -3,15 +3,18 @@ package com.example.codefishing.data
 import com.example.codefishing.core.data.BATAS_KENYANG
 import com.example.codefishing.core.data.BATAS_LAPAR
 import com.example.codefishing.core.data.BATAS_MAU_MAKAN
+import com.example.codefishing.core.data.JAM_KARANTINA_MATI
 import com.example.codefishing.core.data.JAM_PENUH_KE_KOSONG
 import com.example.codefishing.core.data.JAM_TENGGANG
 import com.example.codefishing.core.data.KENYANG_MAKS
+import com.example.codefishing.core.data.MS_KARANTINA_MATI
 import com.example.codefishing.core.data.MS_PER_POIN_KENYANG
 import com.example.codefishing.core.data.StatusIkan
 import com.example.codefishing.core.data.bolehMakan
 import com.example.codefishing.core.data.kenyangSekarang
 import com.example.codefishing.core.data.poinSetelahMakan
 import com.example.codefishing.core.data.rencanaMakanSemua
+import com.example.codefishing.core.data.sedangKarantina
 import com.example.codefishing.core.data.sisaHidupMs
 import com.example.codefishing.core.data.statusIkan
 import com.example.codefishing.core.data.waktuKenyangHabis
@@ -88,6 +91,17 @@ class KelaparanTest {
         assertEquals(StatusIkan.Sekarat, statusIkan(100, t0, habis))
         val baru = poinSetelahMakan(kenyangSekarang(100, t0, habis), 50)
         assertEquals(StatusIkan.Kenyang, statusIkan(baru, habis, habis))
+    }
+
+    @Test
+    fun karantinaIkanMatiBerlakuSatuHariSetelahMati() {
+        val mati = waktuMati(100, t0)
+        val selesai = mati + JAM_KARANTINA_MATI * jam
+        assertEquals(MS_KARANTINA_MATI, JAM_KARANTINA_MATI * jam)
+        assertTrue(sedangKarantina(selesai, mati))
+        assertTrue(sedangKarantina(selesai, selesai - 1))
+        assertFalse(sedangKarantina(selesai, selesai))
+        assertFalse(sedangKarantina(null, mati))
     }
 
     @Test

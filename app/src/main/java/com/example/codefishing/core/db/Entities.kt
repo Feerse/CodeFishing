@@ -361,3 +361,30 @@ data class InventarisEntity(
     @PrimaryKey val item: String,
     val jumlah: Int,
 )
+
+/**
+ * Catatan ikan yang mati kelaparan: laporan yang belum dibaca di akuarium sekaligus masa
+ * karantina spesiesnya. Baris tidak mengurangi stok koleksi; ikan hanya dikeluarkan dari akuarium.
+ */
+@Entity(
+    tableName = "ikan_mati",
+    foreignKeys = [
+        ForeignKey(entity = PemainEntity::class, parentColumns = ["id"], childColumns = ["pemain_id"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = IkanEntity::class, parentColumns = ["id"], childColumns = ["ikan_id"], onDelete = ForeignKey.RESTRICT),
+    ],
+    indices = [Index("pemain_id"), Index("ikan_id"), Index("dilaporkan_pada")],
+)
+data class IkanMatiEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val pemain_id: Int = 1,
+    val ikan_id: Int,
+    val nama: String,
+    val spesies: String,
+    val gambar: String? = null,
+    /** Waktu sebenarnya ikan melewati batas mati, bukan waktu aplikasi dibuka. */
+    val mati_pada: Long,
+    /** Ikan spesies ini boleh ditambahkan lagi ke akuarium setelah waktu ini. */
+    val karantina_sampai: Long,
+    /** Waktu laporan dibaca di layar Akuarium; null berarti belum dilaporkan. */
+    val dilaporkan_pada: Long? = null,
+)

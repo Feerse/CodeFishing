@@ -325,15 +325,6 @@ interface CollectionDao {
     )
     suspend fun kurangiStokJual(ikanId: Int, n: Int, now: Long): Int
 
-    /** Kurangi stok karena ikan mati kelaparan; baris koleksi tetap ada (boleh 0). */
-    @Query(
-        """
-        UPDATE koleksi_ikan SET jumlah = MAX(0, jumlah - :n), diperbarui_pada = :now
-        WHERE pemain_id = 1 AND ikan_id = :ikanId AND :n > 0
-        """
-    )
-    suspend fun kurangiStokMati(ikanId: Int, n: Int, now: Long)
-
     @Query("SELECT COUNT(*) FROM koleksi_ikan WHERE pemain_id = 1")
     suspend fun jumlahDimiliki(): Int
 
@@ -345,6 +336,12 @@ interface CollectionDao {
 data class JumlahAkuariumRow(
     val ikan_id: Int,
     val jumlah: Int,
+)
+
+/** Batas akhir karantina paling lama untuk satu spesies. */
+data class KarantinaIkanRow(
+    val ikan_id: Int,
+    val karantina_sampai: Long,
 )
 
 @Dao
@@ -383,6 +380,34 @@ interface AkuariumDao {
     suspend fun setKenyang(id: Long, poin: Int, waktu: Long)
 
     @Query("DELETE FROM ikan_akuarium WHERE pemain_id = 1")
+    suspend fun reset()
+}
+
+/**
+ * Catatan ikan mati: laporan yang belum dibaca untuk dialog Akuarium dan batas karantina
+ * per spesies. Stok koleksi tidak disentuh, jadi ikan bisa ditambahkan lagi setelah karantina.
+ */
+@Dao
+interface IkanMatiDao {
+    @Insert
+    suspend fun catat(mati: IkanMatiEntity): Long
+
+    @Query("SELECT * FROM ikan_mati WHERE pemain_id = 1 AND dilaporkan_pada IS NULL ORDER BY mati_pada DESC, id DESC")
+    fun observeBelumDilaporkan(): Flow<List<IkanMatiEntity>>
+
+    @Query("SELECT ikan_id, MAX(karantina_sampai) AS karantina_sampai FROM ikan_mati WHERE pemain_id = 1 GROUP BY ikan_id")
+    fun observeKarantina(): Flow<List<KarantinaIkanRow>>
+
+    @Query("SELECT MAX(karantina_sampai) FROM ikan_mati WHERE pemain_id = 1 AND ikan_id = :ikanId AND karantina_sampai > :now")
+    suspend fun karantinaSampai(ikanId: Int, now: Long): Long?
+
+    @Query("UPDATE ikan_mati SET dilaporkan_pada = :now WHERE pemain_id = 1 AND dilaporkan_pada IS NULL")
+    suspend fun tandaiDilaporkan(now: Long)
+
+    @Query("DELETE FROM ikan_mati WHERE pemain_id = 1 AND dilaporkan_pada IS NOT NULL AND karantina_sampai <= :now")
+    suspend fun bersihkanKadaluarsa(now: Long)
+
+    @Query("DELETE FROM ikan_mati WHERE pemain_id = 1")
     suspend fun reset()
 }
 

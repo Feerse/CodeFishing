@@ -757,5 +757,39 @@ internal object KamusInggris {
         "▴  Sembunyikan" to "▴  Hide",
         "+{} Pakan Standar" to "+{} Standard Feed",
         "+{} Pakan Premium" to "+{} Premium Feed",
+
+        // Laporan ikan mati, karantina, dan pengingat pakan
+        "Ketuk untuk melihat laporan lengkap di Akuarium." to
+            "Tap to see the full report in the Aquarium.",
+        "Mati kelaparan {}" to "Starved to death {}",
+        "Boleh ditambahkan lagi mulai {}" to "Can be added again from {}",
+        "Ikan dikeluarkan dari akuarium, tetapi stoknya tetap tersimpan di Koleksi. Spesies yang sama baru bisa ditambahkan lagi setelah masa karantina berakhir." to
+            "The fish was removed from the aquarium, but its stock is still kept in the Collection. The same species can only be added again after the quarantine period ends.",
+        "Spesies ini dikarantina sampai {}. Boleh ditambahkan lagi dalam {}." to
+            "This species is quarantined until {}. It can be added again in {}.",
+        "Ikan ini baru mati. Tunggu sampai {} untuk menambahkannya lagi." to
+            "This fish just died. Wait until {} to add it again.",
+        "Ikan ini baru mati dan masih dalam masa karantina." to
+            "This fish just died and is still in quarantine.",
+        "Spesies ini sedang dikarantina setelah ikan mati." to
+            "This species is in quarantine after a fish died.",
+        "Notifikasi" to "Notifications",
+        "Kirim pengingat sekali sehari pukul 09.00 bila ada ikan lapar di akuarium." to
+            "Send a daily reminder at 09:00 when there are hungry fish in the aquarium.",
+        "Pengingat pakan" to "Feeding reminder",
+        "Izin notifikasi belum aktif. Pengingat tidak akan tampil sampai notifikasi diizinkan." to
+            "Notification permission is not active. Reminders will not appear until notifications are allowed.",
+        "Buka pengaturan notifikasi" to "Open notification settings",
+        "Izin notifikasi diperlukan" to "Notification permission needed",
+        "Pengingat pakan membutuhkan izin notifikasi. Aktifkan notifikasi untuk CodeFishing di pengaturan sistem." to
+            "Feeding reminders require notification permission. Enable notifications for CodeFishing in system settings.",
+        "Nanti" to "Later",
+        "Pengingat untuk memberi makan ikan di akuarium." to
+            "Reminder to feed the fish in your aquarium.",
+        "Seekor ikan di akuarium lapar. Buka CodeFishing untuk memberi makan." to
+            "A fish in the aquarium is hungry. Open CodeFishing to feed it.",
+        "{} ikan di akuarium lapar. Buka CodeFishing untuk memberi makan." to
+            "{} fish in the aquarium are hungry. Open CodeFishing to feed them.",
+        "Waktunya memberi makan ikan" to "Time to feed the fish",
     )
 }

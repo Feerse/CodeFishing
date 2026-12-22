@@ -28,7 +28,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,7 +46,6 @@ import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.audio.Sfx
-import com.example.codefishing.core.data.IkanMati
 import com.example.codefishing.core.data.StatusIkan
 import com.example.codefishing.core.data.TantanganData
 import com.example.codefishing.core.data.formatKailSetengah
@@ -55,7 +53,6 @@ import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.core.nav.Screen
 import com.example.codefishing.frontend.components.ChipKantong
-import com.example.codefishing.frontend.components.DialogIkanMati
 import com.example.codefishing.frontend.components.gambarIkanKecil
 import com.example.codefishing.frontend.components.GambarKontras
 import com.example.codefishing.frontend.components.BarProgres
@@ -120,13 +117,16 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
     val kantong = rememberKantong()
     val akuariumFlow = remember(c) { c.game.observeAkuarium() }
     val ikanAkuarium by akuariumFlow.collectAsState(emptyList())
+    // Laporan ikan mati yang belum dibaca: ditampilkan lengkap di Akuarium; di sini hanya
+    // peringatan yang mengarah ke sana tanpa menandai laporannya sudah dibaca.
+    val laporanFlow = remember(c) { c.game.observeLaporanMati() }
+    val laporanMati by laporanFlow.collectAsState(emptyList())
     var sekarang by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var ikanMati by remember { mutableStateOf<List<IkanMati>>(emptyList()) }
     LaunchedEffect(Unit) {
         while (true) {
             val t = System.currentTimeMillis()
-            val mati = c.game.perbaruiKelaparan(t)
-            if (mati.isNotEmpty()) ikanMati = mati
+            // Membersihkan ikan mati dan mencatat laporannya; stok koleksi tidak dikurangi.
+            c.game.perbaruiKelaparan(t)
             sekarang = t
             delay(30_000L)
         }
@@ -189,6 +189,43 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
                             nav.go(Screen.Akuarium)
                         },
                     )
+                }
+            }
+
+            if (laporanMati.isNotEmpty()) {
+                Kartu(
+                    Modifier
+                        .fillMaxWidth()
+                        .masuk(2)
+                        .clickable {
+                            c.audio.play(Sfx.Klik)
+                            nav.go(Screen.Akuarium)
+                        },
+                    warna = warna.peringatanLatar,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Gambar(Art.ikon_beri_makan, null, Modifier.size(24.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                if (laporanMati.size == 1) {
+                                    t("Seekor ikan mati")
+                                } else {
+                                    t("{} ikan mati", laporanMati.size)
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = warna.peringatanTeks,
+                            )
+                            Text(
+                                t("Ketuk untuk melihat laporan lengkap di Akuarium."),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = warna.peringatanTeks,
+                            )
+                        }
+                    }
                 }
             }
 
@@ -324,8 +361,6 @@ fun HomeScreen(nav: AppNavigator, padding: PaddingValues) {
             Spacer(Modifier.height(8.dp))
         }
     }
-
-    DialogIkanMati(mati = ikanMati, onTutup = { ikanMati = emptyList() })
 }
 
 /** Pil peringatan "n ikan lapar": ketuk untuk membuka akuarium. */

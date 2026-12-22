@@ -74,7 +74,6 @@ import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.data.Ekonomi
 import com.example.codefishing.core.data.HasilMakan
 import com.example.codefishing.core.data.IkanAkuarium
-import com.example.codefishing.core.data.IkanMati
 import com.example.codefishing.core.data.KAPASITAS_AKUARIUM
 import com.example.codefishing.core.data.KENYANG_MAKS
 import com.example.codefishing.core.data.LocalEfekVisual
@@ -176,12 +175,13 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
 
     // Jam untuk menghitung kenyang; diperbarui tiap 30 detik bersama pembersihan ikan mati.
     var sekarang by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var ikanMati by remember { mutableStateOf<List<IkanMati>>(emptyList()) }
+    // Laporan ikan mati yang belum dibaca, ditampilkan sebagai dialog saat masuk Akuarium.
+    val laporanFlow = remember(c) { c.game.observeLaporanMati() }
+    val laporanMati by laporanFlow.collectAsState(emptyList())
     LaunchedEffect(Unit) {
         while (true) {
             val t = System.currentTimeMillis()
-            val mati = c.game.perbaruiKelaparan(t)
-            if (mati.isNotEmpty()) ikanMati = mati
+            c.game.perbaruiKelaparan(t)
             sekarang = t
             delay(30_000L)
         }
@@ -781,8 +781,12 @@ fun AkuariumScreen(nav: AppNavigator, padding: PaddingValues) {
         )
     }
 
-    // Ikan yang mati kelaparan: stok koleksi sudah dikurangi 1 dan barisnya dihapus dari akuarium.
-    DialogIkanMati(mati = ikanMati, onTutup = { ikanMati = emptyList() })
+    // Laporan ikan mati yang belum dibaca: ditandai terbaca saat dialog ditutup sehingga tidak
+    // muncul lagi saat masuk berikutnya. Ikan sudah keluar dari akuarium tanpa mengurangi stok.
+    DialogIkanMati(
+        mati = laporanMati,
+        onTutup = { scope.launch { c.game.tandaiLaporanMatiDibaca() } },
+    )
 }
 
 /**

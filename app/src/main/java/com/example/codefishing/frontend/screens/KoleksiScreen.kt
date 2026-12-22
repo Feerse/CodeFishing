@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -53,6 +54,8 @@ import com.example.codefishing.core.audio.Sfx
 import com.example.codefishing.core.data.HasilTambahAkuarium
 import com.example.codefishing.core.data.KAPASITAS_AKUARIUM
 import com.example.codefishing.core.data.cekTambahAkuarium
+import com.example.codefishing.core.data.formatDurasi
+import com.example.codefishing.core.data.formatWaktu
 import com.example.codefishing.core.db.IkanEntity
 import com.example.codefishing.core.db.KoleksiLengkapView
 import com.example.codefishing.core.i18n.LocalTeks
@@ -80,6 +83,7 @@ import com.example.codefishing.pemula.WilayahIkan
 import com.example.codefishing.pemula.WilayahIkanAturan
 import com.example.codefishing.ui.theme.LocalWarna
 import com.example.codefishing.ui.theme.masukSekali
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val filterTier = listOf(
@@ -116,6 +120,8 @@ fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
     val list by c.game.observeKoleksi(filter).collectAsState(emptyList())
     val statistik by c.game.observeStatistik().collectAsState(null)
     val jumlahAkuarium by c.game.observeJumlahAkuarium().collectAsState(emptyMap())
+    val karantinaFlow = remember(c) { c.game.observeKarantina() }
+    val karantina by karantinaFlow.collectAsState(emptyMap())
     val totalAkuarium = jumlahAkuarium.values.sum()
     var dipilih by remember { mutableStateOf<KoleksiLengkapView?>(null) }
     val dimiliki = statistik?.ikan_terkumpul ?: list.count { it.dimiliki == 1 }
@@ -344,6 +350,7 @@ fun KoleksiScreen(nav: AppNavigator, padding: PaddingValues) {
                 wilayah = wilayahIkan[k.ikan_id],
                 jumlahDiAkuarium = jumlahAkuarium[k.ikan_id] ?: 0,
                 totalDiAkuarium = totalAkuarium,
+                karantinaSampai = karantina[k.ikan_id],
                 onTutup = { dipilih = null },
                 onLihatAkuarium = {
                     c.audio.play(Sfx.Klik)
@@ -522,6 +529,7 @@ private fun DetailIkan(
     wilayah: WilayahIkan?,
     jumlahDiAkuarium: Int,
     totalDiAkuarium: Int,
+    karantinaSampai: Long?,
     onTutup: () -> Unit,
     onLihatAkuarium: () -> Unit,
     onJualDiToko: () -> Unit,
@@ -533,8 +541,24 @@ private fun DetailIkan(
     val dimiliki = ikan.dimiliki == 1
     val palet = LocalWarna.current
     var pesan by remember { mutableStateOf<String?>(null) }
-    val bisaTambah = cekTambahAkuarium(jumlahDiAkuarium, ikan.jumlah, totalDiAkuarium) ==
-        HasilTambahAkuarium.Berhasil
+    // Jam untuk hitung mundur karantina; berhenti sendiri begitu karantina selesai.
+    var sekarang by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(ikan.ikan_id, karantinaSampai) {
+        sekarang = System.currentTimeMillis()
+        val batas = karantinaSampai ?: return@LaunchedEffect
+        while (sekarang < batas) {
+            delay(1000L)
+            sekarang = System.currentTimeMillis()
+        }
+    }
+    val batasKarantina = karantinaSampai?.takeIf { it > sekarang }
+    val bisaTambah = cekTambahAkuarium(
+        jumlahDiAkuarium = jumlahDiAkuarium,
+        stokKoleksi = ikan.jumlah,
+        totalDiAkuarium = totalDiAkuarium,
+        karantinaSampai = batasKarantina,
+        sekarang = sekarang,
+    ) == HasilTambahAkuarium.Berhasil
 
     Column(
         Modifier
@@ -602,6 +626,17 @@ private fun DetailIkan(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (batasKarantina != null) {
+                        Text(
+                            tr.format(
+                                "Spesies ini dikarantina sampai {}. Boleh ditambahkan lagi dalam {}.",
+                                formatWaktu(batasKarantina),
+                                formatDurasi(batasKarantina - sekarang),
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -630,6 +665,12 @@ private fun DetailIkan(
                                         )
                                         HasilTambahAkuarium.StokHabis -> tr("Semua ekor jenis ini sudah ada di akuarium.")
                                         HasilTambahAkuarium.TidakDimiliki -> tr("Ikan ini belum ada di koleksi.")
+                                        HasilTambahAkuarium.Karantina -> batasKarantina?.let {
+                                            tr.format(
+                                                "Ikan ini baru mati. Tunggu sampai {} untuk menambahkannya lagi.",
+                                                formatWaktu(it),
+                                            )
+                                        } ?: tr("Ikan ini baru mati dan masih dalam masa karantina.")
                                     }
                                 }
                             },
@@ -644,6 +685,12 @@ private fun DetailIkan(
                     } else if (totalDiAkuarium >= KAPASITAS_AKUARIUM) {
                         Text(
                             t("Akuarium penuh. Keluarkan ikan lain dulu."),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    } else if (batasKarantina != null) {
+                        Text(
+                            t("Spesies ini sedang dikarantina setelah ikan mati."),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.error,
                         )

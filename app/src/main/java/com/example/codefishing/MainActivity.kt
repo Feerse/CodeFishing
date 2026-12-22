@@ -26,6 +26,7 @@ import com.example.codefishing.core.data.ThemeStore
 import com.example.codefishing.core.i18n.LocalTeks
 import com.example.codefishing.core.i18n.Teks
 import com.example.codefishing.core.i18n.t
+import com.example.codefishing.core.notifikasi.PengingatPakan
 import com.example.codefishing.frontend.App
 import com.example.codefishing.frontend.components.PemuatAset
 import com.example.codefishing.frontend.components.Pembuka
@@ -59,6 +60,8 @@ class MainActivity : ComponentActivity() {
         )
         enableEdgeToEdge()
         container = AppContainer(applicationContext, theme)
+        // Jadwalkan ulang pengingat pakan (atau batalkan bila sedang nonaktif) setiap app dibuka.
+        PengingatPakan.sinkronkan(applicationContext)
         // Muat seluruh katalog aset di thread latar selama layar pembuka diputar. Gerbang di bawah
         // memastikan layar utama baru dibuka setelah semuanya siap, sehingga tidak ada gambar yang
         // muncul terlambat atau kosong saat pemain mulai memakai aplikasi.

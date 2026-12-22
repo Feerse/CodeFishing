@@ -27,9 +27,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         RiwayatJawabanEntity::class,
         TantanganHarianEntity::class,
         InventarisEntity::class,
+        IkanMatiEntity::class,
     ],
     views = [KoleksiLengkapView::class, StatistikPemainView::class],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class CodeFishingDatabase : RoomDatabase() {
@@ -44,6 +45,7 @@ abstract class CodeFishingDatabase : RoomDatabase() {
     abstract fun historyDao(): HistoryDao
     abstract fun dailyDao(): DailyDao
     abstract fun inventarisDao(): InventarisDao
+    abstract fun ikanMatiDao(): IkanMatiDao
 
     companion object {
         @Volatile
@@ -111,6 +113,35 @@ abstract class CodeFishingDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Versi 6: catatan ikan mati untuk laporan masuk Akuarium dan karantina per spesies.
+         * Data lama tidak disentuh; stok koleksi tidak lagi dikurangi saat ikan mati.
+         */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `ikan_mati` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `pemain_id` INTEGER NOT NULL,
+                        `ikan_id` INTEGER NOT NULL,
+                        `nama` TEXT NOT NULL,
+                        `spesies` TEXT NOT NULL,
+                        `gambar` TEXT,
+                        `mati_pada` INTEGER NOT NULL,
+                        `karantina_sampai` INTEGER NOT NULL,
+                        `dilaporkan_pada` INTEGER,
+                        FOREIGN KEY(`pemain_id`) REFERENCES `pemain`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+                        FOREIGN KEY(`ikan_id`) REFERENCES `ikan`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ikan_mati_pemain_id` ON `ikan_mati` (`pemain_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ikan_mati_ikan_id` ON `ikan_mati` (`ikan_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_ikan_mati_dilaporkan_pada` ON `ikan_mati` (`dilaporkan_pada`)")
+            }
+        }
+
         fun get(context: Context): CodeFishingDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -118,7 +149,7 @@ abstract class CodeFishingDatabase : RoomDatabase() {
                     CodeFishingDatabase::class.java,
                     "codefishing.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                     .build()
                     .also { INSTANCE = it }
             }

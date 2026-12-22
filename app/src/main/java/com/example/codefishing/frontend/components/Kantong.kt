@@ -14,10 +14,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +50,7 @@ import com.example.codefishing.core.art.Art
 import com.example.codefishing.core.data.Ekonomi
 import com.example.codefishing.core.data.IkanMati
 import com.example.codefishing.core.data.LocalEfekVisual
+import com.example.codefishing.core.data.formatWaktu
 import com.example.codefishing.core.data.hemat
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.ui.theme.LocalWarna
@@ -224,8 +228,9 @@ private fun PemisahKantong() {
 }
 
 /**
- * Dialog pemberitahuan ikan yang mati kelaparan. [mati] berisi nama panggilan dan spesies;
- * nama yang sama dengan spesies tidak ditulis dua kali.
+ * Laporan ikan yang mati kelaparan saat pemain masuk Akuarium: gambar, nama/spesies, waktu
+ * kematian, penjelasan bahwa stok koleksi tetap ada, dan batas akhir karantina spesiesnya.
+ * Daftar bisa digulir bila ikan yang mati banyak.
  */
 @Composable
 fun DialogIkanMati(mati: List<IkanMati>, onTutup: () -> Unit) {
@@ -240,23 +245,65 @@ fun DialogIkanMati(mati: List<IkanMati>, onTutup: () -> Unit) {
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(
+                Modifier
+                    .heightIn(max = 430.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 mati.forEach { m ->
-                    Text(
-                        if (m.nama == m.spesies) {
-                            t("• {} mati kelaparan", m.nama)
-                        } else {
-                            t("• {} ({}) mati kelaparan", m.nama, m.spesies)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        GambarKontras(
+                            gambarIkanKecil(m.gambar),
+                            m.nama,
+                            Modifier.size(52.dp),
+                        )
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                m.nama,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            if (m.nama != m.spesies) {
+                                Text(
+                                    m.spesies,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Text(
+                                t("Mati kelaparan {}", formatWaktu(m.matiPada)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            Text(
+                                t("Boleh ditambahkan lagi mulai {}", formatWaktu(m.karantinaSampai)),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
+                Text(
+                    t(
+                        "Ikan dikeluarkan dari akuarium, tetapi stoknya tetap tersimpan di Koleksi. " +
+                            "Spesies yang sama baru bisa ditambahkan lagi setelah masa karantina berakhir.",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
                 Text(
                     t("Beri makan ikan secara rutin sebelum kenyangnya habis, atau beli pakan di Toko."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
                 )
             }
         },

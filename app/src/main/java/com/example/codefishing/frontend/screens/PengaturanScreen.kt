@@ -1,6 +1,14 @@
 package com.example.codefishing.frontend.screens
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -28,6 +36,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +51,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import com.example.codefishing.core.LocalContainer
 import com.example.codefishing.core.TagUji
 import com.example.codefishing.core.art.Art
@@ -55,6 +68,7 @@ import com.example.codefishing.core.i18n.LocalTeks
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.core.nav.Screen
+import com.example.codefishing.core.notifikasi.PengingatPakan
 import com.example.codefishing.expert.SandboxContent
 import com.example.codefishing.frontend.components.BarProgres
 import com.example.codefishing.frontend.components.Gambar
@@ -95,6 +109,49 @@ fun PengaturanScreen(
     var konfirmasiBuka by remember { mutableStateOf(false) }
     var pesanCheat by remember { mutableStateOf<String?>(null) }
     var pengalaman by remember { mutableStateOf(c.progress.pengalamanPython) }
+
+    // Pengingat pakan: saklar baru tersimpan setelah izin notifikasi benar-benar aktif.
+    val pengingat by c.notifikasi.pengingat.collectAsState()
+    var izinNotif by remember { mutableStateOf(PengingatPakan.notifikasiAktif(ctx)) }
+    var dialogIzin by remember { mutableStateOf(false) }
+    val niatAktifkan = remember { mutableStateOf(false) }
+    val mintaIzinNotif = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { diberikan ->
+        val efektif = diberikan && PengingatPakan.notifikasiAktif(ctx)
+        izinNotif = efektif
+        if (efektif) {
+            niatAktifkan.value = false
+            c.notifikasi.setPengingat(true)
+            PengingatPakan.sinkronkan(ctx)
+            dialogIzin = false
+        } else {
+            dialogIzin = true
+        }
+    }
+    // Segarkan status izin saat kembali dari pengaturan sistem; aktifkan pengingat bila tadi
+    // pemain memang sedang menyalakannya lalu memberi izin lewat pengaturan.
+    val lifecycleOwner = ctx as? LifecycleOwner
+    DisposableEffect(lifecycleOwner) {
+        val pengamat = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val aktif = PengingatPakan.notifikasiAktif(ctx)
+                izinNotif = aktif
+                if (aktif && niatAktifkan.value) {
+                    niatAktifkan.value = false
+                    c.notifikasi.setPengingat(true)
+                    PengingatPakan.sinkronkan(ctx)
+                    dialogIzin = false
+                }
+            }
+        }
+        lifecycleOwner?.lifecycle?.addObserver(pengamat)
+        onDispose { lifecycleOwner?.lifecycle?.removeObserver(pengamat) }
+    }
+    // Nama kanal notifikasi mengikuti bahasa aplikasi saat ini.
+    LaunchedEffect(bahasa) {
+        if (c.notifikasi.pengingatAktif) PengingatPakan.pastikanKanal(ctx)
+    }
 
     val pengaturan = tersimpan ?: PengaturanEntity()
 
@@ -372,6 +429,55 @@ fun PengaturanScreen(
             ubah(pengaturan.copy(pewarnaan_sintaks = if (it) 1 else 0))
         }
 
+        Text(t("Notifikasi"), style = MaterialTheme.typography.titleMedium)
+        Text(
+            t("Kirim pengingat sekali sehari pukul 09.00 bila ada ikan lapar di akuarium."),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BarisSaklar(
+            Art.ikon_beri_makan,
+            Art.ikon_beri_makan,
+            t("Pengingat pakan"),
+            pengingat,
+        ) { aktif ->
+            c.audio.play(Sfx.Klik)
+            if (!aktif) {
+                niatAktifkan.value = false
+                c.notifikasi.setPengingat(false)
+                PengingatPakan.sinkronkan(ctx)
+            } else if (PengingatPakan.notifikasiAktif(ctx)) {
+                niatAktifkan.value = false
+                c.notifikasi.setPengingat(true)
+                PengingatPakan.sinkronkan(ctx)
+                izinNotif = true
+            } else {
+                niatAktifkan.value = true
+                izinNotif = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !PengingatPakan.izinDiberikan(ctx)
+                ) {
+                    mintaIzinNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    // Izin runtime sudah ada tetapi notifikasi dimatikan di pengaturan sistem.
+                    dialogIzin = true
+                }
+            }
+        }
+        if (pengingat && !izinNotif) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    t("Izin notifikasi belum aktif. Pengingat tidak akan tampil sampai notifikasi diizinkan."),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                TombolSekunder(t("Buka pengaturan notifikasi"), {
+                    c.audio.play(Sfx.Klik)
+                    bukaPengaturanNotifikasi(ctx)
+                })
+            }
+        }
+
         Text(t("Tentang"), style = MaterialTheme.typography.titleMedium)
         TombolSekunder(t("Lihat Pengenalan"), {
             c.audio.play(Sfx.Klik)
@@ -487,6 +593,36 @@ fun PengaturanScreen(
         )
     }
 
+    if (dialogIzin) {
+        AlertDialog(
+            onDismissRequest = {
+                dialogIzin = false
+                niatAktifkan.value = false
+            },
+            title = { Text(t("Izin notifikasi diperlukan")) },
+            text = {
+                Text(
+                    t(
+                        "Pengingat pakan membutuhkan izin notifikasi. " +
+                            "Aktifkan notifikasi untuk CodeFishing di pengaturan sistem.",
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton({
+                    dialogIzin = false
+                    bukaPengaturanNotifikasi(ctx)
+                }) { Text(t("Buka pengaturan notifikasi")) }
+            },
+            dismissButton = {
+                TextButton({
+                    dialogIzin = false
+                    niatAktifkan.value = false
+                }) { Text(t("Nanti")) }
+            },
+        )
+    }
+
     if (konfirmasiBuka) {
         AlertDialog(
             onDismissRequest = { konfirmasiBuka = false },
@@ -518,6 +654,30 @@ fun PengaturanScreen(
             },
             dismissButton = { TextButton({ konfirmasiBuka = false }) { Text(t("Batal")) } },
         )
+    }
+}
+
+/**
+ * Buka pengaturan notifikasi aplikasi ini di sistem. Bila layar khusus notifikasi tidak
+ * tersedia di perangkat, jatuh ke halaman detail aplikasi.
+ */
+private fun bukaPengaturanNotifikasi(ctx: Context) {
+    val app = ctx.applicationContext
+    val utama = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, app.packageName)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        app.startActivity(utama)
+    } catch (_: Exception) {
+        val cadangan = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", app.packageName, null),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            app.startActivity(cadangan)
+        } catch (_: Exception) {
+            // Tidak ada layar pengaturan yang bisa dibuka; biarkan pemain menutup dialog.
+        }
     }
 }
 

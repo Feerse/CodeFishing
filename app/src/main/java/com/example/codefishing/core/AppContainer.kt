@@ -8,6 +8,7 @@ import com.example.codefishing.core.data.EfekVisualStore
 import com.example.codefishing.core.data.AudioStore
 import com.example.codefishing.core.data.GameRepository
 import com.example.codefishing.core.i18n.BahasaStore
+import com.example.codefishing.core.data.NotifikasiStore
 import com.example.codefishing.core.data.ProgressRepository
 import com.example.codefishing.core.data.ThemeStore
 import com.example.codefishing.core.db.CodeFishingDatabase
@@ -34,6 +35,8 @@ class AppContainer(
     val efekVisual = EfekVisualStore(appContext)
     /** Bahasa antarmuka; juga dibaca sebelum database siap. */
     val bahasa = BahasaStore(appContext)
+    /** Preferensi pengingat pakan; disimpan di SharedPreferences agar bisa dibaca receiver. */
+    val notifikasi = NotifikasiStore(appContext)
 
     private val _siap = MutableStateFlow(false)
     val siap = _siap.asStateFlow()
