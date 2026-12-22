@@ -68,6 +68,7 @@ import com.example.codefishing.core.i18n.LocalTeks
 import com.example.codefishing.core.i18n.t
 import com.example.codefishing.core.nav.AppNavigator
 import com.example.codefishing.core.nav.Screen
+import com.example.codefishing.core.notifikasi.OptimasiBaterai
 import com.example.codefishing.core.notifikasi.PengingatPakan
 import com.example.codefishing.expert.SandboxContent
 import com.example.codefishing.frontend.components.BarProgres
@@ -129,6 +130,9 @@ fun PengaturanScreen(
             dialogIzin = true
         }
     }
+    // Status pengecualian optimasi baterai & mode hemat daya, disegarkan saat kembali dari sistem.
+    var bebasOptimasi by remember { mutableStateOf(OptimasiBaterai.dikecualikan(ctx)) }
+    var hematDaya by remember { mutableStateOf(OptimasiBaterai.modeHematDayaAktif(ctx)) }
     // Segarkan status izin saat kembali dari pengaturan sistem; aktifkan pengingat bila tadi
     // pemain memang sedang menyalakannya lalu memberi izin lewat pengaturan.
     val lifecycleOwner = ctx as? LifecycleOwner
@@ -137,6 +141,8 @@ fun PengaturanScreen(
             if (event == Lifecycle.Event.ON_RESUME) {
                 val aktif = PengingatPakan.notifikasiAktif(ctx)
                 izinNotif = aktif
+                bebasOptimasi = OptimasiBaterai.dikecualikan(ctx)
+                hematDaya = OptimasiBaterai.modeHematDayaAktif(ctx)
                 if (aktif && niatAktifkan.value) {
                     niatAktifkan.value = false
                     c.notifikasi.setPengingat(true)
@@ -476,6 +482,46 @@ fun PengaturanScreen(
                     bukaPengaturanNotifikasi(ctx)
                 })
             }
+        }
+
+        // Pengecualian optimasi baterai: alarm pengingat tidak ditunda sistem saat mode hemat daya.
+        Text(
+            t("Mode hemat daya"),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Text(
+            if (bebasOptimasi) {
+                t(
+                    "CodeFishing sudah dikecualikan dari optimasi baterai. " +
+                        "Pengingat tetap berjalan saat mode hemat daya.",
+                )
+            } else {
+                t(
+                    "Agar pengingat tidak tertunda saat mode hemat daya, " +
+                        "kecualikan CodeFishing dari optimasi baterai.",
+                )
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (hematDaya) {
+            Text(
+                t("Mode hemat daya sedang aktif."),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        if (bebasOptimasi) {
+            TombolSekunder(t("Buka pengaturan baterai"), {
+                c.audio.play(Sfx.Klik)
+                OptimasiBaterai.bukaPengaturanBaterai(ctx)
+            })
+        } else {
+            TombolSekunder(t("Kecualikan dari optimasi baterai"), {
+                c.audio.play(Sfx.Klik)
+                OptimasiBaterai.mintaPengecualian(ctx)
+            })
         }
 
         Text(t("Tentang"), style = MaterialTheme.typography.titleMedium)

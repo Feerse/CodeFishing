@@ -791,5 +791,13 @@ internal object KamusInggris {
         "{} ikan di akuarium lapar. Buka CodeFishing untuk memberi makan." to
             "{} fish in the aquarium are hungry. Open CodeFishing to feed them.",
         "Waktunya memberi makan ikan" to "Time to feed the fish",
+        "Mode hemat daya" to "Power saving mode",
+        "Mode hemat daya sedang aktif." to "Power saving mode is currently active.",
+        "CodeFishing sudah dikecualikan dari optimasi baterai. Pengingat tetap berjalan saat mode hemat daya." to
+            "CodeFishing is already excluded from battery optimization. Reminders keep running in power saving mode.",
+        "Agar pengingat tidak tertunda saat mode hemat daya, kecualikan CodeFishing dari optimasi baterai." to
+            "So reminders are not delayed in power saving mode, exclude CodeFishing from battery optimization.",
+        "Kecualikan dari optimasi baterai" to "Exclude from battery optimization",
+        "Buka pengaturan baterai" to "Open battery settings",
     )
 }

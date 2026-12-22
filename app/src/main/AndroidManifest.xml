@@ -6,6 +6,9 @@
          ulang setelah perangkat menyala atau aplikasi diperbarui. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Pemain bisa mengecualikan CodeFishing dari optimasi baterai/mode hemat daya agar
+         pengingat pakan tidak ditunda oleh sistem. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:allowBackup="true"
