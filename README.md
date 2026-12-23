@@ -28,8 +28,8 @@ Unduh APK dari halaman **[Releases](https://github.com/Feerse/CodeFishing/releas
 
 | Berkas | Ukuran | Untuk |
 |---|---|---|
-| `CodeFishing-1.0-release.apk` | ±20 MB | **Disarankan** — sudah dioptimalkan (R8 + baseline profile), paling ringan dan paling mulus |
-| `CodeFishing-1.0-debug.apk` | ±32 MB | Pengujian/QA — lebih lambat karena tanpa optimasi |
+| `CodeFishing-1.0-release.apk` | ±25 MB | **Disarankan** — sudah dioptimalkan (R8 + baseline profile), paling ringan dan paling mulus |
+| `CodeFishing-1.0-debug.apk` | ±38 MB | Pengujian/QA — lebih lambat karena tanpa optimasi, menyertakan panel cheat khusus debug |
 
 Syarat: Android 8.0 (API 26) ke atas. Saat pertama memasang dari luar Play Store, izinkan **Instal dari sumber tidak dikenal** untuk aplikasi file manager atau browser yang dipakai.
 
@@ -42,7 +42,7 @@ Syarat: Android 8.0 (API 26) ke atas. Saat pertama memasang dari luar Play Store
 
 ### Catatan rilis
 
-Versi Room ini menggantikan penyimpanan progres prototipe di `SharedPreferences` (`codefishing_progress`). Status pengenalan dan preferensi suara tetap dipertahankan, tetapi progres stage, umpan, bintang misi, dan koleksi lama **tidak dimigrasikan**; permainan dimulai dari progres baru di Room. Database Room memakai versi 1 tanpa migrasi destruktif, jadi data Room yang sudah ada tidak dihapus saat pembaruan konten seed.
+Database Room sudah mencapai versi 6 dengan migrasi bertahap non-destruktif, jadi data pemain dari versi lama (termasuk progres stage, umpan, bintang misi, koleksi, dan ikan) tetap aman saat aplikasi diperbarui. Fitur terbaru: pengingat pakan harian jam 09:00 dengan izin notifikasi Android 13+, pengecualian optimasi baterai (mode hemat daya), laporan ikan mati dengan karantina 24 jam, serta animasi transisi siang-malam yang langsung terlihat di Beranda setelah mengganti tema.
 
 ## Dokumen
 
