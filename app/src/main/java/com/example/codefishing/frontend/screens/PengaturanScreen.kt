@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,6 +98,7 @@ fun PengaturanScreen(
     val statistik by c.game.observeStatistik().collectAsState(null)
     val stages by c.game.observeStages().collectAsState(emptyList())
     val tema by c.theme.mode.collectAsState()
+    val sistemGelap = isSystemInDarkTheme()
     val efekPilihan by c.efekVisual.pilihan.collectAsState()
     val efekAktif by c.efekVisual.aktifSekarang.collectAsState()
     val bahasa by c.bahasa.pilihan.collectAsState()
@@ -266,7 +268,7 @@ fun PengaturanScreen(
 
         Text(t("Tampilan"), style = MaterialTheme.typography.titleMedium)
         Text(
-            t("Pilih tema terang, gelap, atau ikuti pengaturan perangkat."),
+            t("Pilih tema terang, gelap, atau ikuti pengaturan perangkat. Bila warna berubah, kamu langsung dibawa ke Beranda."),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -276,7 +278,11 @@ fun PengaturanScreen(
                     selected = tema == mode,
                     onClick = {
                         c.audio.play(Sfx.Klik)
+                        // Bila warna benar-benar berganti siang/malam, langsung pulang ke Beranda
+                        // supaya transisi bisa dinikmati di layar utama, bukan tertahan di Pengaturan.
+                        val berubah = mode.gelap(sistemGelap) != tema.gelap(sistemGelap)
                         c.theme.pilih(mode)
+                        if (berubah) nav.resetTo(Screen.Home)
                     },
                     shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
                     label = { Text(t(mode.label)) },

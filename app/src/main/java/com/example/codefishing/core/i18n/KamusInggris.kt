@@ -398,8 +398,8 @@ internal object KamusInggris {
         "Efek visual" to "Visual effects",
         "Berjalan sekarang: {}. Mode Otomatis menyesuaikan sendiri dari waktu frame perangkat." to
             "Running now: {}. Auto mode adapts to your device's frame time.",
-        "Pilih tema terang, gelap, atau ikuti pengaturan perangkat." to
-            "Pick light, dark, or follow the device setting.",
+        "Pilih tema terang, gelap, atau ikuti pengaturan perangkat. Bila warna berubah, kamu langsung dibawa ke Beranda." to
+            "Pick light, dark, or follow the device setting. If the colors change, you are taken straight to Home.",
         "Ketajaman gambar tetap sama di semua pilihan. Yang berkurang hanya jumlah animasi dan partikel." to
             "Image sharpness stays the same in every option. Only the amount of animation and particles is reduced.",
         "Otomatis" to "Automatic",
